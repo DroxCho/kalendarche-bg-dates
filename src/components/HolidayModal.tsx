@@ -18,6 +18,7 @@ import { ShareButtons } from './ShareButtons';
 import { CustomEventEditor } from './CustomEventEditor';
 import { useCustomEventsContext } from '@/hooks/useCustomEventsContext';
 import { useTranslation } from 'react-i18next';
+import { NamedayDetails } from './NamedayDetails';
 
 interface HolidayModalProps {
   open: boolean;
@@ -239,13 +240,14 @@ export function HolidayModal({
                       {getHolidayTypeName(holiday.type, t)}
                     </span>
                     {(() => {
-                      const desc = translateHolidayDescription(holiday.name, lang, holidayDescriptions);
+                      const desc = holiday.description ? undefined : translateHolidayDescription(holiday.name, lang, holidayDescriptions);
                       return desc ? (
                         <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
                           {desc}
                         </p>
                       ) : null;
                     })()}
+                    <NamedayDetails holiday={holiday} language={lang} />
                   </div>
                 </div>
               </div>

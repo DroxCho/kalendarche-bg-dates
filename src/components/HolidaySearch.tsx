@@ -60,7 +60,7 @@ export function HolidaySearch({ onNavigateToMonth }: HolidaySearchProps) {
     return allHolidays
       .filter(h => {
         const translatedName = translateHolidayName(h.name, i18n.language);
-        const nameMatch = h.name.toLowerCase().includes(lowerQuery) || translatedName.toLowerCase().includes(lowerQuery);
+        const nameMatch = h.name.toLowerCase().includes(lowerQuery) || translatedName.toLowerCase().includes(lowerQuery) || h.namedayNames?.some(name => name.toLowerCase().includes(lowerQuery));
         
         if (nameMatch) return true;
         

@@ -1,3 +1,5 @@
+import { getNamedaySupplements } from './namedaySupplement';
+
 export type HolidayType = 'national' | 'orthodox' | 'nonworking' | 'nameday' | 'folk' | 'fasting';
 
 export interface Holiday {
@@ -5,6 +7,9 @@ export interface Holiday {
   name: string;
   type: HolidayType;
   nonWorking?: boolean; // Official non-working public holiday
+  namedayNames?: string[];
+  description?: string;
+  sourceUrl?: string;
 }
 
 // Bulgarian month names
@@ -397,6 +402,27 @@ function getHolidaysForYear(year: number): Holiday[] {
     });
 
   holidays.push(...substitutes);
+
+  // Supplement existing records rather than replacing previously verified traditions.
+  for (const supplement of getNamedaySupplements(year, easter)) {
+    const existing = holidays.find(holiday => holiday.type === 'nameday' && holiday.date === supplement.date &&
+      supplement.names.some(name => holiday.name.split(/[–,—]/).map(part => part.trim().toLocaleLowerCase('bg')).includes(name.toLocaleLowerCase('bg'))));
+    if (existing) {
+      const originalNames = existing.name.includes('–') ? existing.name.split('–').slice(1).join('–').split(',').map(name => name.trim()) : existing.name.split(',').map(name => name.trim());
+      existing.namedayNames = [...new Set([...originalNames, ...supplement.names])];
+      existing.description = supplement.description;
+      existing.sourceUrl = supplement.sourceUrl;
+    } else {
+      holidays.push({
+        date: supplement.date,
+        name: `${supplement.title} – ${supplement.names.slice(0, 4).join(', ')}`,
+        type: 'nameday',
+        namedayNames: supplement.names,
+        description: supplement.description,
+        sourceUrl: supplement.sourceUrl,
+      });
+    }
+  }
 
   return holidays;
 

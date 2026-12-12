@@ -18,6 +18,7 @@ import { BirthdayEditor } from './BirthdayEditor';
 import { RecurringEventEditor } from './RecurringEventEditor';
 import { ShareButtons } from './ShareButtons';
 import { CustomEventEditor } from './CustomEventEditor';
+import { NamedayDetails } from './NamedayDetails';
 import { useCustomEventsContext } from '@/hooks/useCustomEventsContext';
 import { CalendarNote } from '@/hooks/useCalendarNotes';
 import { Birthday } from '@/hooks/useBirthdays';
@@ -141,7 +142,7 @@ export function DayView(props: DayViewProps) {
         ) : (
           holidays.map((holiday, idx) => {
             const Icon = getHolidayIcon(holiday.type);
-            const desc = translateHolidayDescription(holiday.name, i18n.language, {});
+            const desc = holiday.description ? undefined : translateHolidayDescription(holiday.name, i18n.language, {});
             return (
               <div
                 key={idx}
@@ -168,6 +169,7 @@ export function DayView(props: DayViewProps) {
                   <h3 className="font-semibold text-foreground">{translateHolidayName(holiday.name, i18n.language)}</h3>
                   <p className="text-xs text-muted-foreground capitalize mt-0.5">{t(`holidays.${holiday.type}`)}</p>
                   {desc && <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{desc}</p>}
+                  <NamedayDetails holiday={holiday} language={i18n.language} />
                 </div>
               </div>
             );
