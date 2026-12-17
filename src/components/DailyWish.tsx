@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ExternalLink, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useCurrentDate } from '@/hooks/useCurrentDate';
 
@@ -29,10 +29,6 @@ export function DailyWish({ language }: { language: string }) {
         <p>{english ? 'Today’s wish is temporarily unavailable.' : 'Днешното пожелание временно не е достъпно.'}</p>
         <button type="button" onClick={() => refetch()} className="text-primary underline underline-offset-4">{english ? 'Try again' : 'Опитай отново'}</button>
       </div>}
-      <a href="https://imenidni.eu/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary underline underline-offset-4">
-        {english ? 'Today on imenidni.eu (Bulgarian)' : 'Днес в imenidni.eu'}
-        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-      </a>
     </section>
   );
 }
