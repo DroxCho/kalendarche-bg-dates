@@ -20,6 +20,8 @@ import { CustomEventEditor } from './CustomEventEditor';
 import { useCustomEventsContext } from '@/hooks/useCustomEventsContext';
 import { useTranslation } from 'react-i18next';
 import { NamedayDetails } from './NamedayDetails';
+import { FolkHolidayDetails } from './FolkHolidayDetails';
+import { getFolkHolidayDetails } from '@/data/folkHolidayDetails';
 import { DailyWish } from './DailyWish';
 import { SuggestedLeaveButton } from './SuggestedLeaveButton';
 import { isSuggestedLeaveFullySaved } from '@/data/suggestedLeave';
@@ -278,6 +280,7 @@ export function HolidayModal({
                       {getHolidayTypeName(holiday.type, t)}
                     </span>
                     {(() => {
+                      if (holiday.type === 'folk' && getFolkHolidayDetails(holiday.name)) return null;
                       const desc = holiday.type === 'vacation' ? (lang === 'en' ? holiday.descriptionEn : holiday.description) : holiday.description ? undefined : translateHolidayDescription(holiday.name, lang, holidayDescriptions);
                       return desc ? (
                         <p className={cn("text-sm mt-2 leading-relaxed", holiday.type === 'nameday' ? "text-[hsl(var(--holiday-nameday))]" : "text-muted-foreground")}>
@@ -286,6 +289,7 @@ export function HolidayModal({
                       ) : null;
                     })()}
                     <NamedayDetails holiday={holiday} language={lang} />
+                    {holiday.type === 'folk' && <FolkHolidayDetails name={holiday.name} language={lang} />}
                     {holiday.type === 'vacation' && <SuggestedLeaveButton holiday={holiday} />}
                   </div>
                 </div>

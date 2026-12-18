@@ -1,4 +1,5 @@
 # Tasks
+- [x] Add sourced details for 28 folk holidays in Bulgarian and English; verify all 28 desktop date dialogs and representative phone and English dialogs.
 - [x] Place leave suggestions first in date dialogs without saved leave; verify suggestion, saved leave and deletion states on desktop and phone.
 - [x] Show saved personal Leave first among date-dialog sections; verify populated, empty and partially saved states on desktop and phone.
 - [x] Hide fully saved leave suggestions in date dialogs; verify adding, reloading and restoring after deletion on desktop and phone.
