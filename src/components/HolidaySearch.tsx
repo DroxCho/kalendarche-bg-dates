@@ -13,7 +13,7 @@ const ENGLISH_MONTHS = [
 ];
 
 interface HolidaySearchProps {
-  onNavigateToMonth: (year: number, month: number) => void;
+  onSelectDate: (dateString: string) => void;
 }
 
 function getHolidayIcon(type: Holiday['type']) {
@@ -27,7 +27,7 @@ function getHolidayIcon(type: Holiday['type']) {
   }
 }
 
-export function HolidaySearch({ onNavigateToMonth }: HolidaySearchProps) {
+export function HolidaySearch({ onSelectDate }: HolidaySearchProps) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
   const allHolidays = useMemo(() => getAllHolidays(), []);
@@ -89,10 +89,7 @@ export function HolidaySearch({ onNavigateToMonth }: HolidaySearchProps) {
   }, [query, allHolidays, i18n.language]);
 
   const handleResultClick = (holiday: Holiday) => {
-    const [yearStr, monthStr] = holiday.date.split('-');
-    const year = parseInt(yearStr, 10);
-    const month = parseInt(monthStr, 10) - 1;
-    onNavigateToMonth(year, month);
+    onSelectDate(holiday.date);
     setQuery('');
   };
 

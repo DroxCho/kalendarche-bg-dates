@@ -117,12 +117,18 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
     }
   }, [months]);
 
-  const handleNavigateToMonth = useCallback((year: number, month: number) => {
+  const handleSearchDateSelect = useCallback((dateString: string) => {
+    const [year, monthNumber, day] = dateString.split('-').map(Number);
+    const month = monthNumber - 1;
+    const date = new Date(year, month, day);
     const index = months.findIndex(m => m.year === year && m.month === month);
     if (index !== -1) {
       setCurrentIndex(index);
       setViewMode('month');
     }
+    setFocusDate(date);
+    setSharedDate(date);
+    setSharedModalOpen(true);
   }, [months, setViewMode]);
 
   // Find current month index for "Today" button
@@ -200,7 +206,7 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
         portalTarget
       )}
       <div className="print:hidden">
-        <HolidaySearch onNavigateToMonth={handleNavigateToMonth} />
+        <HolidaySearch onSelectDate={handleSearchDateSelect} />
       </div>
       
       {(viewMode === 'month' || viewMode === 'year') && (
