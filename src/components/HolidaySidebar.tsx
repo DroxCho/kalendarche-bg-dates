@@ -2,6 +2,7 @@ import { useMemo, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getAllHolidays, BULGARIAN_MONTHS, Holiday } from '@/data/bulgarianHolidays';
 import { translateHolidayName } from '@/data/holidayTranslations';
+import { getSidebarHolidays } from '@/data/sidebarHolidays';
 import { Calendar, Cross, Flag, Star, Leaf, Flower2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -49,13 +50,7 @@ export function HolidaySidebar({ year, month }: HolidaySidebarProps) {
   };
 
   const monthHolidays = useMemo(() => {
-    const allHolidays = getAllHolidays();
-    const monthStr = String(month + 1).padStart(2, '0');
-    const yearMonthPrefix = `${year}-${monthStr}`;
-    
-    return allHolidays
-      .filter(h => h.date.startsWith(yearMonthPrefix))
-      .sort((a, b) => a.date.localeCompare(b.date));
+    return getSidebarHolidays(getAllHolidays(), year, month);
   }, [year, month]);
 
   const nextUpcomingDate = useMemo(() => {

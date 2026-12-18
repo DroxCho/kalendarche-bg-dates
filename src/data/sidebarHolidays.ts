@@ -1,0 +1,25 @@
+import type { Holiday } from './bulgarianHolidays';
+
+// Daily entries remain available in the calendar, but not in its summary list.
+const intermediateFasts = new Set([
+  'Великопостен ден',
+  'Петров пост',
+  'Богородичен пост',
+  'Коледен пост',
+  'Сряда - постен ден',
+  'Петък - постен ден',
+]);
+
+export function getSidebarHolidays(holidays: Holiday[], year: number, month: number): Holiday[] {
+  const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+  const fastingDates = new Set<string>();
+
+  return holidays.filter(holiday => {
+    if (!holiday.date.startsWith(prefix)) return false;
+    if (holiday.type !== 'fasting') return true;
+    if (intermediateFasts.has(holiday.name) || fastingDates.has(holiday.date)) return false;
+    // Great Lent has two descriptions of each boundary; show each date once.
+    fastingDates.add(holiday.date);
+    return true;
+  }).sort((a, b) => a.date.localeCompare(b.date));
+}
