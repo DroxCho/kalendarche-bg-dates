@@ -20,6 +20,7 @@ import { useCustomEventsContext } from '@/hooks/useCustomEventsContext';
 import { useTranslation } from 'react-i18next';
 import { NamedayDetails } from './NamedayDetails';
 import { DailyWish } from './DailyWish';
+import { SuggestedLeaveButton } from './SuggestedLeaveButton';
 
 interface HolidayModalProps {
   open: boolean;
@@ -256,6 +257,7 @@ export function HolidayModal({
                       ) : null;
                     })()}
                     <NamedayDetails holiday={holiday} language={lang} />
+                    {holiday.type === 'vacation' && <SuggestedLeaveButton holiday={holiday} />}
                   </div>
                 </div>
               </div>

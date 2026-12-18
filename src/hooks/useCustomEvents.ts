@@ -120,6 +120,27 @@ export function useCustomEvents() {
     }
   }, [user, saveLocal]);
 
+  const addCustomEvents = useCallback(async (inputs: CustomEventInput[]): Promise<boolean> => {
+    if (!inputs.length || inputs.some(input => !input.title.trim())) return false;
+    const events = inputs.map(input => ({ ...input, id: crypto.randomUUID(), title: input.title.trim() }));
+    try {
+      if (user) {
+        const { data, error } = await supabase.from('custom_events')
+          .insert(events.map(event => ({ id: event.id, user_id: user.id, ...toRow(event) })))
+          .select();
+        if (error || !data || data.length !== events.length) return false;
+        setCustomEvents(prev => [...prev, ...(data as Row[]).map(mapRow)]);
+      } else {
+        const next = [...customEvents, ...events];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        setCustomEvents(next);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }, [user, customEvents]);
+
   const updateCustomEvent = useCallback(async (id: string, input: CustomEventInput) => {
     if (!input.title.trim()) return;
     if (user) {
@@ -153,6 +174,7 @@ export function useCustomEvents() {
     customEvents,
     loading,
     addCustomEvent,
+    addCustomEvents,
     updateCustomEvent,
     deleteCustomEvent,
     getCustomEventsForDate,

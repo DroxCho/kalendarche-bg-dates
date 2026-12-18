@@ -11,6 +11,7 @@ export interface Holiday {
   namedayNames?: string[];
   description?: string;
   descriptionEn?: string;
+  vacationDates?: string[]; // Working dates belonging to the same leave suggestion
   sourceUrl?: string;
 }
 
