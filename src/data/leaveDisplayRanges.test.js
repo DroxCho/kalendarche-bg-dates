@@ -1,9 +1,31 @@
 import { describe, expect, test } from 'bun:test';
-import { mergeLeaveDisplayEvents, getSuggestedLeaveDisplayEvents } from './leaveDisplayRanges';
+import { mergeLeaveDisplayEvents, getSuggestedLeaveDisplayEvents, isSavedLeaveDate } from './leaveDisplayRanges';
 
 const event = (id, startDate, endDate = startDate) => ({ id, title: 'Отпуска', startDate, endDate, color: 'green', allDay: true });
 
 describe('continuous leave display ranges', () => {
+  const dates = ['2026-03-02', '2026-03-04', '2026-03-05', '2026-03-06'];
+  const suggestion = [{ date: dates[0], name: 'Предложение за отпуска', type: 'vacation', vacationDates: dates }];
+  test('hides a fully covered suggestion after grouping saved leave', () => {
+    const saved = dates.map((date, i) => ({ ...event(String(i), date), description: 'Same proposed week' }));
+    const merged = mergeLeaveDisplayEvents(saved, date => date === '2026-03-03');
+    expect(getSuggestedLeaveDisplayEvents(suggestion, merged)).toEqual([]);
+    expect(saved.map(e => e.startDate)).toEqual(dates);
+  });
+  test('keeps only uncovered portions of a partially overlapping suggestion', () => {
+    const result = getSuggestedLeaveDisplayEvents(suggestion, [event('saved', '2026-03-04')]);
+    expect(result.map(e => [e.startDate, e.endDate])).toEqual([
+      ['2026-03-02', '2026-03-03'], ['2026-03-05', '2026-03-06'],
+    ]);
+  });
+  test('does not hide suggestions for unrelated dates or timed events', () => {
+    expect(getSuggestedLeaveDisplayEvents(suggestion, [event('other', '2026-04-02')])).toHaveLength(1);
+    expect(getSuggestedLeaveDisplayEvents(suggestion, [{ ...event('timed', '2026-03-02', '2026-03-06'), allDay: false }])).toHaveLength(1);
+  });
+  test('detects saved all-day leave for weekly cells, including ranges', () => {
+    expect(isSavedLeaveDate('2026-03-04', [event('saved', '2026-03-02', '2026-03-06')])).toBe(true);
+    expect(isSavedLeaveDate('2026-03-09', [event('saved', '2026-03-02', '2026-03-06')])).toBe(false);
+  });
   test('joins consecutive saved leave dates without modifying their records', () => {
     const saved = [event('1', '2026-09-21'), event('2', '2026-09-22'), event('3', '2026-09-23')];
     expect(mergeLeaveDisplayEvents(saved, () => false)).toEqual([event('1', '2026-09-21', '2026-09-23')]);

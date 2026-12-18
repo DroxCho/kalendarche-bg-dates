@@ -238,12 +238,13 @@ export function CalendarGrid({
   // Build per-cell slot layout so multi-day custom events render as one continuous
   // bar across all the days they cover (splitting only at week-row boundaries).
   const customEventSegments = useMemo<(CustomEventSegData | null)[][]>(() => {
-    const events = [
-      ...mergeLeaveDisplayEvents(customEventsCtx?.customEvents ?? [], date => {
+    const savedLeave = mergeLeaveDisplayEvents(customEventsCtx?.customEvents ?? [], date => {
         const day = new Date(`${date}T00:00:00Z`).getUTCDay();
         return day === 0 || day === 6 || hasNonWorkingHoliday(date);
-      }),
-      ...(activeFilters?.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays)) : []),
+      });
+    const events = [
+      ...savedLeave,
+      ...(activeFilters?.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays), savedLeave) : []),
     ];
     const byCell: (CustomEventSegData | null)[][] = Array.from({ length: 42 }, () => []);
     if (!events.length) return byCell;

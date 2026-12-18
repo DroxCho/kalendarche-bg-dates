@@ -13,6 +13,7 @@ import {
 } from '@/data/bulgarianHolidays';
 import { translateHolidayName } from '@/data/holidayTranslations';
 import { isIntermediateFastingDay } from '@/data/sidebarHolidays';
+import { isSavedLeaveDate } from '@/data/leaveDisplayRanges';
 import { HolidayType } from './HolidayFilter';
 import { HolidayModal } from './HolidayModal';
 import { CalendarNote } from '@/hooks/useCalendarNotes';
@@ -152,7 +153,10 @@ export function WeekView(props: WeekViewProps) {
         {days.map((date, idx) => {
           const ds = formatDateString(date);
           const allHolidays = getHolidaysForDate(ds);
-          const visibleHolidays = filterHolidays(allHolidays).filter(h => !isIntermediateFastingDay(h));
+          const visibleHolidays = filterHolidays(allHolidays).filter(h =>
+            !isIntermediateFastingDay(h) &&
+            !(h.type === 'vacation' && isSavedLeaveDate(ds, customEventsCtx?.customEvents ?? []))
+          );
           const hasFasting = allHolidays.some(h => h.type === 'fasting');
           const hasNonWorking = hasNonWorkingHoliday(ds);
           const dayNotes = notes[ds] || [];

@@ -1,4 +1,5 @@
 # Tasks
+- [x] Hide overlapping leave suggestions in calendar cells in favor of saved leave; verify full and partial overlap and restoration after deletion.
 - [x] Show multi-day fasting labels only at boundaries and retain upper-right icons on intermediate calendar dates; verify desktop, phone and date details.
 - [x] Join multi-day suggested and saved leave indicators using continuous calendar bars and verify borders, saved dates and row boundaries on desktop and phone.
 - [x] Place populated personal Leave directly below its suggestion and verify empty, added, reopened and deleted states on desktop and phone.
