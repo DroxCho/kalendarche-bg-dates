@@ -3,38 +3,36 @@ import type { Holiday } from './bulgarianHolidays';
 const dateKey = (date: Date) => date.toISOString().slice(0, 10);
 const shift = (date: Date, days: number) => new Date(date.getTime() + days * 86400000);
 
-// Bridge at most two working days between existing breaks. At least one
-// adjacent break must contain an official holiday, not just a weekend.
+// Complete Monday–Friday with up to four leave days when that week
+// contains an official non-working weekday.
 export function getVacationSuggestions(holidays: Holiday[], firstYear: number, lastYear: number): Holiday[] {
   const official = new Set(holidays.filter(h => h.nonWorking).map(h => h.date));
   const isOff = (date: Date) => date.getUTCDay() === 0 || date.getUTCDay() === 6 || official.has(dateKey(date));
   const result: Holiday[] = [];
   const end = new Date(Date.UTC(lastYear + 1, 0, 1));
 
-  for (let day = new Date(Date.UTC(firstYear, 0, 1)); day < end; day = shift(day, 1)) {
-    if (isOff(day) || !isOff(shift(day, -1))) continue;
+  const firstDay = new Date(Date.UTC(firstYear, 0, 1));
+  const firstMonday = shift(firstDay, -((firstDay.getUTCDay() + 6) % 7));
+  for (let monday = firstMonday; monday < end; monday = shift(monday, 7)) {
     const working: Date[] = [];
-    let after = day;
-    while (!isOff(after) && working.length < 3) {
-      working.push(after);
-      after = shift(after, 1);
+    let hasOfficialWeekday = false;
+    for (let offset = 0; offset < 5; offset++) {
+      const day = shift(monday, offset);
+      if (official.has(dateKey(day))) hasOfficialWeekday = true;
+      else working.push(day);
     }
-    if (working.length > 2 || !isOff(after)) continue;
-    let start = shift(day, -1);
+    if (!hasOfficialWeekday || working.length === 0 || working.length > 4) continue;
+    let start = monday;
     while (isOff(shift(start, -1))) start = shift(start, -1);
-    let finish = after;
+    let finish = shift(monday, 6);
     while (isOff(shift(finish, 1))) finish = shift(finish, 1);
-    let hasOfficial = false;
-    for (let cursor = start; cursor <= finish; cursor = shift(cursor, 1)) {
-      if (official.has(dateKey(cursor))) hasOfficial = true;
-    }
-    if (!hasOfficial) continue;
     const total = Math.round((finish.getTime() - start.getTime()) / 86400000) + 1;
     for (const date of working) {
+      if (date < firstDay || date >= end) continue;
       result.push({
         date: dateKey(date), name: 'Предложение за отпуска', type: 'vacation',
-        description: `${working.length} ${working.length === 1 ? 'ден' : 'дни'} отпуска за ${total} последователни дни почивка (${dateKey(start)} – ${dateKey(finish)}). Предложение за стандартна работна седмица понеделник–петък, не официален почивен ден.`,
-        descriptionEn: `${working.length} day(s) of leave for ${total} consecutive days off (${dateKey(start)} – ${dateKey(finish)}). Suggested for a Monday–Friday workweek; not an official non-working day.`,
+        description: `${working.length} ${working.length === 1 ? 'ден' : 'дни'} отпуска за цяла свободна седмица и ${total} последователни дни почивка (${dateKey(start)} – ${dateKey(finish)}). Предложение за стандартна работна седмица понеделник–петък, не официален почивен ден.`,
+        descriptionEn: `${working.length} day(s) of leave to complete a full week off and get ${total} consecutive days off (${dateKey(start)} – ${dateKey(finish)}). Suggested for a Monday–Friday workweek; not an official non-working day.`,
       });
     }
   }

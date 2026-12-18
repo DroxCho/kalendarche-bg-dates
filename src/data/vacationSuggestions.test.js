@@ -6,16 +6,16 @@ const holiday = date => ({ date, name: 'Празник', type: 'national', nonWo
 const dates = holidays => getVacationSuggestions(holidays, 2026, 2026).map(h => h.date);
 
 describe('leave suggestions around official holidays', () => {
-  test('bridges a single working day between a Thursday holiday and the weekend', () => {
+  test('completes a holiday week at the year boundary without emitting dates outside the range', () => {
     expect(dates([holiday('2026-01-01')])).toEqual(['2026-01-02']);
   });
-  test('bridges up to two working days but not three', () => {
-    expect(dates([holiday('2026-03-03')])).toEqual(['2026-03-02']);
+  test('suggests all four working days around a Tuesday or Wednesday holiday', () => {
+    expect(dates([holiday('2026-03-03')])).toEqual(['2026-03-02', '2026-03-04', '2026-03-05', '2026-03-06']);
     expect(dates([holiday('2026-05-06')])).toEqual(['2026-05-04', '2026-05-05', '2026-05-07', '2026-05-08']);
   });
   test('does not suggest regular weeks, weekends or official days off', () => {
     expect(dates([])).toEqual([]);
-    expect(dates([holiday('2026-05-01')])).toEqual([]);
+    expect(dates([holiday('2026-05-01')])).toEqual(['2026-04-27', '2026-04-28', '2026-04-29', '2026-04-30']);
     expect(dates([holiday('2026-01-01')])).not.toContain('2026-01-01');
     expect(dates([holiday('2026-01-01')])).not.toContain('2026-01-03');
   });
@@ -23,7 +23,22 @@ describe('leave suggestions around official holidays', () => {
     expect(dates([holiday('2026-01-01'), holiday('2026-01-02')])).toEqual([]);
     const suggestion = getHolidaysForDate('2026-03-02').find(h => h.type === 'vacation');
     expect(suggestion?.nonWorking).toBeUndefined();
-    expect(suggestion?.description).toContain('4 последователни дни');
+    expect(suggestion?.description).toContain('4 дни отпуска');
+    expect(suggestion?.description).toContain('9 последователни дни');
     expect(suggestion?.descriptionEn).toContain('not an official non-working day');
+  });
+  test('does not qualify a week with only a weekend holiday or a working holiday', () => {
+    expect(dates([holiday('2026-05-02')])).toEqual([]);
+    expect(dates([{ ...holiday('2026-05-06'), nonWorking: false }])).toEqual([]);
+  });
+  test('suggests fewer days with several weekday holidays and none for an already free week', () => {
+    expect(dates([holiday('2026-05-04'), holiday('2026-05-06')])).toEqual(['2026-05-05', '2026-05-07', '2026-05-08']);
+    expect(dates(['04', '05', '06', '07', '08'].map(day => holiday(`2026-05-${day}`)))).toEqual([]);
+  });
+  test('includes substitute weekdays and spans months without duplicate suggestions', () => {
+    expect(dates([holiday('2026-05-23'), holiday('2026-05-25')])).toEqual(['2026-05-26', '2026-05-27', '2026-05-28', '2026-05-29']);
+    const result = dates([holiday('2026-04-30'), holiday('2026-05-01')]);
+    expect(result).toEqual(['2026-04-27', '2026-04-28', '2026-04-29']);
+    expect(new Set(result).size).toBe(result.length);
   });
 });

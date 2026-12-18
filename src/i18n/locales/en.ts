@@ -191,7 +191,7 @@ const en = {
     folk: 'Folk',
     fasting: 'Fasting',
     vacation: 'Leave',
-    vacationHint: 'Suggestions for 1–2 leave days between breaks around an official holiday (Monday–Friday workweek).',
+    vacationHint: 'Up to 4 leave days to complete a full week off when there is a non-working weekday (Monday–Friday workweek).',
     nonworking: 'Non-working day',
     holiday: 'Holiday',
     noHolidays: 'No holidays registered for this day.',
