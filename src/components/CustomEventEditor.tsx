@@ -2,12 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { CalendarRange, Plus, Trash2, Edit2, Check, X, Clock } from 'lucide-react';
-import { CustomEvent, CustomEventInput, CustomEventColor } from '@/hooks/useCustomEvents';
+import { CustomEvent, CustomEventInput } from '@/hooks/useCustomEvents';
 import { CUSTOM_EVENT_COLORS } from './customEventColors';
 import { cn } from '@/lib/utils';
 
@@ -68,9 +66,9 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
   };
 
   const handleSave = () => {
-    if (!form.title.trim()) return;
     const normalized: CustomEventInput = {
       ...form,
+      title: form.title.trim() || t('customEvents.title'),
       endDate: form.endDate < form.startDate ? form.startDate : form.endDate,
     };
     if (editingId) onUpdate(editingId, normalized);
@@ -80,21 +78,6 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
 
   const renderForm = () => (
     <div className="space-y-3 rounded-lg border bg-muted/40 p-3">
-      <Input
-        value={form.title}
-        onChange={e => set('title', e.target.value)}
-        placeholder={t('customEvents.titlePlaceholder')}
-        className="h-8 text-sm"
-        maxLength={120}
-        autoFocus
-      />
-      <Textarea
-        value={form.description || ''}
-        onChange={e => set('description', e.target.value)}
-        placeholder={t('customEvents.descriptionPlaceholder')}
-        className="min-h-[60px] text-sm"
-        maxLength={500}
-      />
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">{t('customEvents.startDate')}</Label>
@@ -124,23 +107,11 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
         </div>
       )}
 
-      <div className="flex items-center gap-2">
-        <Select value={form.color} onValueChange={v => set('color', v as CustomEventColor)}>
-          <SelectTrigger className="h-8 flex-1 text-xs">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="blue">{t('events.colorBlue')}</SelectItem>
-            <SelectItem value="green">{t('events.colorGreen')}</SelectItem>
-            <SelectItem value="purple">{t('events.colorPurple')}</SelectItem>
-            <SelectItem value="orange">{t('events.colorOrange')}</SelectItem>
-            <SelectItem value="red">{t('events.colorRed')}</SelectItem>
-          </SelectContent>
-        </Select>
-        <Button size="sm" className="h-8" onClick={handleSave} disabled={!form.title.trim()}>
+      <div className="flex items-center justify-end gap-2">
+        <Button size="sm" className="h-8" onClick={handleSave} aria-label={t('common.save')}>
           <Check className="h-3.5 w-3.5" />
         </Button>
-        <Button size="sm" variant="ghost" className="h-8" onClick={closeForm}>
+        <Button size="sm" variant="ghost" className="h-8" onClick={closeForm} aria-label={t('common.cancel')}>
           <X className="h-3.5 w-3.5" />
         </Button>
       </div>
