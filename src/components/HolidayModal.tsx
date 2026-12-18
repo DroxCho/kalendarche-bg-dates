@@ -255,7 +255,16 @@ export function HolidayModal({
                     {getHolidayIcon(holiday.type)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-foreground">{translateHolidayName(holiday.name, lang)}</h3>
+                    <h3 className={cn(
+                      "font-semibold",
+                      holiday.type === 'national' && "text-primary",
+                      holiday.type === 'orthodox' && "text-accent",
+                      holiday.type === 'nonworking' && "text-destructive",
+                      holiday.type === 'nameday' && "text-secondary-foreground",
+                      holiday.type === 'folk' && "text-orange-600",
+                      holiday.type === 'fasting' && "text-purple-600",
+                      holiday.type === 'vacation' && "text-[hsl(var(--holiday-vacation))]"
+                    )}>{translateHolidayName(holiday.name, lang)}</h3>
                     <span className={cn(
                       "inline-block text-xs px-2 py-0.5 rounded-full mt-1",
                       holiday.type === 'national' && "bg-primary/20 text-primary",

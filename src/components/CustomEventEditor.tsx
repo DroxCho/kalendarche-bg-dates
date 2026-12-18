@@ -147,7 +147,7 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
               <div key={event.id} className="flex items-start gap-2 rounded-lg border p-2">
                 <span className={cn('mt-1 h-full min-h-[28px] w-1 rounded-full', CUSTOM_EVENT_COLORS[event.color].bar)} />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{event.title}</p>
+                  <p className="text-sm font-medium truncate text-[hsl(var(--holiday-vacation))]">{event.title}</p>
                   <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                     <span className={cn('text-[11px] px-1.5 py-0.5 rounded', CUSTOM_EVENT_COLORS[event.color].chip)}>
                       {event.startDate === event.endDate
