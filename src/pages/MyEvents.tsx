@@ -38,7 +38,7 @@ const emptyForm = (): CustomEventInput => ({
   allDay: true,
   startTime: '09:00',
   endTime: '10:00',
-  color: 'blue',
+  color: 'green',
 });
 
 const MyEvents = () => {

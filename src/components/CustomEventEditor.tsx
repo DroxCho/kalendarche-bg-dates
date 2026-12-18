@@ -26,7 +26,7 @@ const emptyForm = (date: string): CustomEventInput => ({
   allDay: true,
   startTime: '09:00',
   endTime: '10:00',
-  color: 'blue',
+  color: 'green',
 });
 
 export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, compact = false }: CustomEventEditorProps) {
