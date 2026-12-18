@@ -68,10 +68,10 @@ function getHolidaysForYear(year: number): Holiday[] {
     { date: `${year}-03-03`, name: 'Ден на Освобождението', type: 'national', nonWorking: true },
     { date: `${year}-05-01`, name: 'Ден на труда', type: 'national', nonWorking: true },
     { date: `${year}-05-06`, name: 'Гергьовден - Ден на храбростта', type: 'national', nonWorking: true },
-    { date: `${year}-05-24`, name: 'Ден на славянската писменост', type: 'national', nonWorking: true },
+    { date: `${year}-05-24`, name: 'Ден на Светите братя Кирил и Методий, на българската азбука, просвета и култура и на славянската книжовност', type: 'national', nonWorking: true },
     { date: `${year}-09-06`, name: 'Ден на Съединението', type: 'national', nonWorking: true },
     { date: `${year}-09-22`, name: 'Ден на Независимостта', type: 'national', nonWorking: true },
-    { date: `${year}-11-01`, name: 'Ден на народните будители', type: 'national', nonWorking: true },
+    { date: `${year}-11-01`, name: 'Ден на народните будители', type: 'national' },
     { date: `${year}-12-24`, name: 'Бъдни вечер', type: 'national', nonWorking: true },
     { date: `${year}-12-25`, name: 'Коледа', type: 'national', nonWorking: true },
     { date: `${year}-12-26`, name: 'Коледа (втори ден)', type: 'national', nonWorking: true },
@@ -118,7 +118,7 @@ function getHolidaysForYear(year: number): Holiday[] {
     { date: formatDate(ascension), name: 'Спасовден', type: 'orthodox' },
     { date: formatDate(pentecostSaturday), name: 'Черешова (Духовска) задушница', type: 'orthodox' },
     { date: formatDate(pentecost), name: 'Петдесетница', type: 'orthodox' },
-    { date: formatDate(holySpirit), name: 'Духовден', type: 'orthodox', nonWorking: true },
+    { date: formatDate(holySpirit), name: 'Духовден', type: 'orthodox' },
     { date: formatDate(rusalskaNedelya), name: 'Русалска неделя', type: 'folk' },
     { date: formatDate(archangelSaturday), name: 'Архангелова задушница', type: 'orthodox' },
   );
@@ -362,13 +362,13 @@ function getHolidaysForYear(year: number): Holiday[] {
 
   // Официални почивни дни при празник, съвпадащ със събота или неделя
   // (чл. 154, ал. 2 КТ) — първият следващ работен ден е почивен.
-  // Великденските празници са изключение и не се компенсират.
-  const easterRelated = new Set([
-    formatDate(goodFriday),
-    formatDate(holySaturday),
-    formatDate(easter),
-    formatDate(easterMonday),
-    formatDate(holySpirit),
+  // Изключение са само самите Великденски празници: официален празник,
+  // който съвпада с Великденска дата (напр. 1 май с Велика събота), се компенсира.
+  const easterHolidayNames = new Set([
+    'Разпети петък',
+    'Велика събота',
+    'Великден',
+    'Великден (втори ден)',
   ]);
 
   const substitutes: Holiday[] = [];
@@ -377,7 +377,7 @@ function getHolidaysForYear(year: number): Holiday[] {
   );
 
   holidays
-    .filter(h => h.nonWorking && !easterRelated.has(h.date))
+    .filter(h => h.nonWorking && !easterHolidayNames.has(h.name))
     .sort((a, b) => a.date.localeCompare(b.date))
     .forEach(h => {
       const [y, m, d] = h.date.split('-').map(Number);
