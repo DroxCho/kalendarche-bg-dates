@@ -1,4 +1,5 @@
 # Tasks
+- [x] Widen date dialogs and verify today's automatic opening while preserving shared dates and closing behavior.
 - [x] Add and verify the leave-suggestion filter with distinct styling and explanatory details.
 - [x] Extend the calendar through January 2028 inclusive and verify navigation and holiday data.
 - [x] Show the current imenidni.eu daily wish at the top of the date dialog and verify live loading.

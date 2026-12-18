@@ -18,6 +18,7 @@ import { useRecurringEvents, ImportResult as EventsImportResult } from '@/hooks/
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { parseUrlDate } from '@/lib/sharing';
+import { getCalendarOpeningDate } from '@/lib/calendarOpeningDate';
 import { HolidayModal } from './HolidayModal';
 import { ExportPrintButtons } from './ExportPrintButtons';
 
@@ -59,8 +60,8 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
   });
 
   const [printAll, setPrintAll] = useState(false);
-  const [sharedDate, setSharedDate] = useState<Date | null>(null);
-  const [sharedModalOpen, setSharedModalOpen] = useState(false);
+  const [sharedDate, setSharedDate] = useState<Date | null>(() => getCalendarOpeningDate(parseUrlDate()));
+  const [sharedModalOpen, setSharedModalOpen] = useState(true);
   const [printPreviewOpen, setPrintPreviewOpen] = useState(false);
   const [printPreviewMode, setPrintPreviewMode] = useState<'month' | 'year'>('month');
   const { toast } = useToast();
