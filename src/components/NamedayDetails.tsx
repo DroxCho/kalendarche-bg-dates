@@ -8,13 +8,13 @@ export function NamedayDetails({ holiday, language }: { holiday: Holiday; langua
   return (
     <div className="mt-3 space-y-2 text-sm">
       {holiday.namedayNames && holiday.namedayNames.length > 0 && (
-        <p className="text-foreground break-words leading-relaxed">
+        <p className={holiday.type === 'nameday' ? "text-[hsl(var(--holiday-nameday))] break-words leading-relaxed" : "text-foreground break-words leading-relaxed"}>
           <span className="font-medium">{english ? 'Name day celebrants: ' : 'Имен ден празнуват: '}</span>
           {holiday.namedayNames.join(', ')}
         </p>
       )}
       {holiday.description && (
-        <p className="text-muted-foreground leading-relaxed whitespace-pre-line break-words" lang="bg">
+        <p className={holiday.type === 'nameday' ? "text-[hsl(var(--holiday-nameday))] leading-relaxed whitespace-pre-line break-words" : "text-muted-foreground leading-relaxed whitespace-pre-line break-words"} lang="bg">
           {holiday.description}
         </p>
       )}

@@ -247,7 +247,7 @@ export function HolidayModal({
                     holiday.type === 'national' && "bg-primary/10 text-primary",
                     holiday.type === 'orthodox' && "bg-accent/10 text-accent",
                     holiday.type === 'nonworking' && "bg-destructive/10 text-destructive",
-                    holiday.type === 'nameday' && "bg-secondary/80 text-secondary-foreground",
+                    holiday.type === 'nameday' && "bg-secondary/80 text-[hsl(var(--holiday-nameday))]",
                     holiday.type === 'folk' && "bg-orange-500/10 text-orange-600",
                     holiday.type === 'fasting' && "bg-purple-500/10 text-purple-600",
                     holiday.type === 'vacation' && "bg-[hsl(var(--holiday-vacation))]/10 text-[hsl(var(--holiday-vacation))]"
@@ -260,7 +260,7 @@ export function HolidayModal({
                       holiday.type === 'national' && "text-primary",
                       holiday.type === 'orthodox' && "text-accent",
                       holiday.type === 'nonworking' && "text-destructive",
-                      holiday.type === 'nameday' && "text-secondary-foreground",
+                      holiday.type === 'nameday' && "text-[hsl(var(--holiday-nameday))]",
                       holiday.type === 'folk' && "text-orange-600",
                       holiday.type === 'fasting' && "text-purple-600",
                       holiday.type === 'vacation' && "text-[hsl(var(--holiday-vacation))]"
@@ -270,7 +270,7 @@ export function HolidayModal({
                       holiday.type === 'national' && "bg-primary/20 text-primary",
                       holiday.type === 'orthodox' && "bg-accent/20 text-accent",
                       holiday.type === 'nonworking' && "bg-destructive/20 text-destructive",
-                      holiday.type === 'nameday' && "bg-secondary text-secondary-foreground",
+                      holiday.type === 'nameday' && "bg-secondary text-[hsl(var(--holiday-nameday))]",
                       holiday.type === 'folk' && "bg-orange-500/20 text-orange-700",
                       holiday.type === 'fasting' && "bg-purple-500/20 text-purple-700",
                       holiday.type === 'vacation' && "bg-[hsl(var(--holiday-vacation))]/20 text-[hsl(var(--holiday-vacation))]"
@@ -280,7 +280,7 @@ export function HolidayModal({
                     {(() => {
                       const desc = holiday.type === 'vacation' ? (lang === 'en' ? holiday.descriptionEn : holiday.description) : holiday.description ? undefined : translateHolidayDescription(holiday.name, lang, holidayDescriptions);
                       return desc ? (
-                        <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
+                        <p className={cn("text-sm mt-2 leading-relaxed", holiday.type === 'nameday' ? "text-[hsl(var(--holiday-nameday))]" : "text-muted-foreground")}>
                           {desc}
                         </p>
                       ) : null;
