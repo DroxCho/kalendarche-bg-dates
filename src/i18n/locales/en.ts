@@ -2,7 +2,7 @@ const en = {
   // App general
   app: {
     title: 'Bulgarian Calendar',
-    subtitle: 'December 2025 – January 2027',
+    subtitle: 'December 2025 – January 2028',
     description: 'National, Orthodox and Non-working days',
     copyright: '© 2025 Bulgarian Calendar',
     loading: 'Loading...',

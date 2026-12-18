@@ -428,14 +428,15 @@ function getHolidaysForYear(year: number): Holiday[] {
 
 }
 
-// Generate all holidays from December 2025 to January 2027
+// Generate holiday data for every year covered by the calendar.
 export function getAllHolidays(): Holiday[] {
   const holidays: Holiday[] = [];
   
-  // Get holidays for 2025, 2026, and 2027
+  // Include 2028 so January has holidays and name day details too.
   holidays.push(...getHolidaysForYear(2025));
   holidays.push(...getHolidaysForYear(2026));
   holidays.push(...getHolidaysForYear(2027));
+  holidays.push(...getHolidaysForYear(2028));
   
   return holidays;
 }
@@ -456,20 +457,22 @@ export function isWeekend(date: Date): boolean {
   return day === 0 || day === 6;
 }
 
-// Generate list of months from December 2025 to January 2027
+// Generate list of months from December 2025 to January 2028 inclusive.
 export function getMonthRange(): { year: number; month: number }[] {
   const months: { year: number; month: number }[] = [];
   
   // December 2025
   months.push({ year: 2025, month: 11 });
   
-  // All of 2026
-  for (let m = 0; m < 12; m++) {
-    months.push({ year: 2026, month: m });
+  // All of 2026 and 2027
+  for (let year = 2026; year <= 2027; year++) {
+    for (let month = 0; month < 12; month++) {
+      months.push({ year, month });
+    }
   }
   
-  // January 2027
-  months.push({ year: 2027, month: 0 });
+  // January 2028
+  months.push({ year: 2028, month: 0 });
   
   return months;
 }
