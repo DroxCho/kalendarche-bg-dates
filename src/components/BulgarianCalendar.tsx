@@ -21,17 +21,13 @@ import { parseUrlDate } from '@/lib/sharing';
 import { getCalendarOpeningDate } from '@/lib/calendarOpeningDate';
 import { HolidayModal } from './HolidayModal';
 import { ExportPrintButtons } from './ExportPrintButtons';
+import { PrintPreview } from './PrintPreview';
+import { PrintAllCalendar } from './PrintAllCalendar';
 
 
 const YearView = lazy(() => import('./YearView').then((module) => ({ default: module.YearView })));
 const WeekView = lazy(() => import('./WeekView').then((module) => ({ default: module.WeekView })));
 const DayView = lazy(() => import('./DayView').then((module) => ({ default: module.DayView })));
-const PrintAllCalendar = lazy(() =>
-  import('./PrintAllCalendar').then((module) => ({ default: module.PrintAllCalendar }))
-);
-const PrintPreview = lazy(() =>
-  import('./PrintPreview').then((module) => ({ default: module.PrintPreview }))
-);
 
 const ALL_HOLIDAY_TYPES: HolidayType[] = ['national', 'orthodox', 'nameday', 'folk', 'fasting', 'vacation'];
 
@@ -251,9 +247,7 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
 
       {/* Print all calendar - only visible when printing all */}
       {printAll && (
-        <Suspense fallback={null}>
-          <PrintAllCalendar activeFilters={activeFilters} notes={notes} />
-        </Suspense>
+        <PrintAllCalendar activeFilters={activeFilters} notes={notes} />
       )}
 
       {/* Regular view - hidden when printing all */}
@@ -386,7 +380,7 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
       />
 
       {/* Print preview modal */}
-      <Suspense fallback={null}>
+      {printPreviewOpen && (
         <PrintPreview
           open={printPreviewOpen}
           onOpenChange={setPrintPreviewOpen}
@@ -396,7 +390,7 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
           notes={notes}
           mode={printPreviewMode}
         />
-      </Suspense>
+      )}
     </div>
   );
 }
