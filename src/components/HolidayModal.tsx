@@ -7,7 +7,7 @@ import {
 import { Holiday, BULGARIAN_DAYS_FULL, BULGARIAN_MONTHS } from '@/data/bulgarianHolidays';
 import { translateHolidayName, translateHolidayDescription } from '@/data/holidayTranslations';
 import { cn } from '@/lib/utils';
-import { Calendar, Cross, Flag, Star, Leaf, Flower2 } from 'lucide-react';
+import { Calendar, Cross, Flag, Star, Leaf, Flower2, Palmtree } from 'lucide-react';
 import { NoteEditor } from './NoteEditor';
 import { BirthdayEditor } from './BirthdayEditor';
 import { RecurringEventEditor } from './RecurringEventEditor';
@@ -130,6 +130,8 @@ function getHolidayIcon(type: Holiday['type']) {
       return <Star className="h-5 w-5" />;
     case 'folk':
       return <Flower2 className="h-5 w-5" />;
+    case 'vacation':
+      return <Palmtree className="h-5 w-5" />;
     case 'fasting':
       return <Leaf className="h-5 w-5" />;
     default:
@@ -145,6 +147,7 @@ function getHolidayTypeName(type: Holiday['type'], t: (key: string) => string): 
     case 'nameday': return t('holidays.nameday');
     case 'folk': return t('holidays.folk');
     case 'fasting': return t('holidays.fasting');
+    case 'vacation': return t('holidays.vacation');
     default: return t('holidays.holiday');
   }
 }
@@ -213,7 +216,8 @@ export function HolidayModal({
                   holiday.type === 'nonworking' && "border-destructive/30 bg-destructive/5",
                   holiday.type === 'nameday' && "border-secondary/30 bg-secondary/5",
                   holiday.type === 'folk' && "border-orange-500/30 bg-orange-500/5",
-                  holiday.type === 'fasting' && "border-purple-500/30 bg-purple-500/5"
+                  holiday.type === 'fasting' && "border-purple-500/30 bg-purple-500/5",
+                  holiday.type === 'vacation' && "border-[hsl(var(--holiday-vacation))]/30 bg-[hsl(var(--holiday-vacation))]/5"
                 )}
               >
                 <div className="flex items-start gap-3">
@@ -224,7 +228,8 @@ export function HolidayModal({
                     holiday.type === 'nonworking' && "bg-destructive/10 text-destructive",
                     holiday.type === 'nameday' && "bg-secondary/80 text-secondary-foreground",
                     holiday.type === 'folk' && "bg-orange-500/10 text-orange-600",
-                    holiday.type === 'fasting' && "bg-purple-500/10 text-purple-600"
+                    holiday.type === 'fasting' && "bg-purple-500/10 text-purple-600",
+                    holiday.type === 'vacation' && "bg-[hsl(var(--holiday-vacation))]/10 text-[hsl(var(--holiday-vacation))]"
                   )}>
                     {getHolidayIcon(holiday.type)}
                   </div>
@@ -237,12 +242,13 @@ export function HolidayModal({
                       holiday.type === 'nonworking' && "bg-destructive/20 text-destructive",
                       holiday.type === 'nameday' && "bg-secondary text-secondary-foreground",
                       holiday.type === 'folk' && "bg-orange-500/20 text-orange-700",
-                      holiday.type === 'fasting' && "bg-purple-500/20 text-purple-700"
+                      holiday.type === 'fasting' && "bg-purple-500/20 text-purple-700",
+                      holiday.type === 'vacation' && "bg-[hsl(var(--holiday-vacation))]/20 text-[hsl(var(--holiday-vacation))]"
                     )}>
                       {getHolidayTypeName(holiday.type, t)}
                     </span>
                     {(() => {
-                      const desc = holiday.description ? undefined : translateHolidayDescription(holiday.name, lang, holidayDescriptions);
+                      const desc = holiday.type === 'vacation' ? (lang === 'en' ? holiday.descriptionEn : holiday.description) : holiday.description ? undefined : translateHolidayDescription(holiday.name, lang, holidayDescriptions);
                       return desc ? (
                         <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
                           {desc}

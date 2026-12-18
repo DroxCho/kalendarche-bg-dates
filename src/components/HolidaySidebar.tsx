@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { getAllHolidays, BULGARIAN_MONTHS, Holiday } from '@/data/bulgarianHolidays';
 import { translateHolidayName } from '@/data/holidayTranslations';
 import { getSidebarHolidays } from '@/data/sidebarHolidays';
-import { Calendar, Cross, Flag, Star, Leaf, Flower2 } from 'lucide-react';
+import { Calendar, Cross, Flag, Star, Leaf, Flower2, Palmtree } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 // English month names
@@ -15,6 +15,7 @@ const ENGLISH_MONTHS = [
 interface HolidaySidebarProps {
   year: number;
   month: number;
+  showVacation?: boolean;
 }
 
 function getHolidayIcon(type: Holiday['type']) {
@@ -27,6 +28,8 @@ function getHolidayIcon(type: Holiday['type']) {
       return Star;
     case 'folk':
       return Flower2;
+    case 'vacation':
+      return Palmtree;
     case 'fasting':
       return Leaf;
     default:
@@ -34,7 +37,7 @@ function getHolidayIcon(type: Holiday['type']) {
   }
 }
 
-export function HolidaySidebar({ year, month }: HolidaySidebarProps) {
+export function HolidaySidebar({ year, month, showVacation = true }: HolidaySidebarProps) {
   const { t, i18n } = useTranslation();
   const isEnglish = i18n.language === 'en';
 
@@ -50,8 +53,9 @@ export function HolidaySidebar({ year, month }: HolidaySidebarProps) {
   };
 
   const monthHolidays = useMemo(() => {
-    return getSidebarHolidays(getAllHolidays(), year, month);
-  }, [year, month]);
+    return getSidebarHolidays(getAllHolidays(), year, month)
+      .filter(h => h.type !== 'vacation' || showVacation);
+  }, [year, month, showVacation]);
 
   const nextUpcomingDate = useMemo(() => {
     const now = new Date();
@@ -104,6 +108,7 @@ export function HolidaySidebar({ year, month }: HolidaySidebarProps) {
                     holiday.type === 'nameday' && "bg-[hsl(var(--holiday-nameday))]/10 border-[hsl(var(--holiday-nameday))]/30",
                     holiday.type === 'folk' && "bg-[hsl(var(--holiday-folk))]/10 border-[hsl(var(--holiday-folk))]/30",
                     holiday.type === 'fasting' && "bg-[hsl(var(--holiday-fasting))]/10 border-[hsl(var(--holiday-fasting))]/30",
+                    holiday.type === 'vacation' && "bg-[hsl(var(--holiday-vacation))]/10 border-[hsl(var(--holiday-vacation))]/30",
                     isNextUpcoming && "ring-2 ring-primary ring-offset-2 ring-offset-card shadow-md"
                   )}
                 >
@@ -116,7 +121,8 @@ export function HolidaySidebar({ year, month }: HolidaySidebarProps) {
                         holiday.type === 'nonworking' && "text-[hsl(var(--holiday-nonworking))]",
                         holiday.type === 'nameday' && "text-[hsl(var(--holiday-nameday))]",
                         holiday.type === 'folk' && "text-[hsl(var(--holiday-folk))]",
-                        holiday.type === 'fasting' && "text-[hsl(var(--holiday-fasting))]"
+                        holiday.type === 'fasting' && "text-[hsl(var(--holiday-fasting))]",
+                        holiday.type === 'vacation' && "text-[hsl(var(--holiday-vacation))]"
                       )}
                     />
                     <div className="flex-1 min-w-0">

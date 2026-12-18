@@ -1,6 +1,7 @@
 import { getNamedaySupplements } from './namedaySupplement';
+import { getVacationSuggestions } from './vacationSuggestions';
 
-export type HolidayType = 'national' | 'orthodox' | 'nonworking' | 'nameday' | 'folk' | 'fasting';
+export type HolidayType = 'national' | 'orthodox' | 'nonworking' | 'nameday' | 'folk' | 'fasting' | 'vacation';
 
 export interface Holiday {
   date: string; // Format: YYYY-MM-DD
@@ -9,6 +10,7 @@ export interface Holiday {
   nonWorking?: boolean; // Official non-working public holiday
   namedayNames?: string[];
   description?: string;
+  descriptionEn?: string;
   sourceUrl?: string;
 }
 
@@ -437,6 +439,7 @@ export function getAllHolidays(): Holiday[] {
   holidays.push(...getHolidaysForYear(2026));
   holidays.push(...getHolidaysForYear(2027));
   holidays.push(...getHolidaysForYear(2028));
+  holidays.push(...getVacationSuggestions(holidays, 2025, 2028));
   
   return holidays;
 }

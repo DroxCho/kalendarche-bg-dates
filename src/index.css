@@ -43,6 +43,7 @@
     --holiday-nameday: 280 60% 55%;
     --holiday-folk: 25 85% 55%;
     --holiday-fasting: 260 50% 50%;
+    --holiday-vacation: 175 75% 30%;
     --day-today: 348 70% 35%;
     --day-saturday: 210 80% 55%;
     --day-saturday-bg: 210 80% 95%;
@@ -94,6 +95,7 @@
     --holiday-nameday: 280 55% 60%;
     --holiday-folk: 25 80% 60%;
     --holiday-fasting: 260 45% 55%;
+    --holiday-vacation: 175 65% 35%;
     --day-today: 348 65% 50%;
     --day-saturday: 210 75% 60%;
     --day-saturday-bg: 210 50% 20%;
@@ -187,6 +189,10 @@
 
   .holiday-folk {
     @apply bg-[hsl(var(--holiday-folk))] text-primary-foreground;
+  }
+
+  .holiday-vacation {
+    @apply bg-[hsl(var(--holiday-vacation))] text-white;
   }
 
   .holiday-fasting {

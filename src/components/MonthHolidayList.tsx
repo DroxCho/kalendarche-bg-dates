@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getAllHolidays, BULGARIAN_MONTHS, Holiday } from '@/data/bulgarianHolidays';
 import { translateHolidayName } from '@/data/holidayTranslations';
-import { Flag, Cross, Star, Leaf, Flower2 } from 'lucide-react';
+import { Flag, Cross, Star, Leaf, Flower2, Palmtree } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { HolidayType } from './HolidayFilter';
 
@@ -18,6 +18,7 @@ function getHolidayIcon(type: Holiday['type']) {
     case 'nameday': return Star;
     case 'folk': return Flower2;
     case 'fasting': return Leaf;
+    case 'vacation': return Palmtree;
     default: return Flag;
   }
 }
@@ -64,7 +65,8 @@ export function MonthHolidayList({ year, month, activeFilters }: MonthHolidayLis
                   h.type === 'orthodox' && "text-[hsl(var(--holiday-orthodox))]",
                   h.type === 'nameday' && "text-[hsl(var(--holiday-nameday))]",
                   h.type === 'folk' && "text-[hsl(var(--holiday-folk))]",
-                  h.type === 'fasting' && "text-[hsl(var(--holiday-fasting))]"
+                  h.type === 'fasting' && "text-[hsl(var(--holiday-fasting))]",
+                  h.type === 'vacation' && "text-[hsl(var(--holiday-vacation))]"
                 )}
               />
               <span className="text-muted-foreground">{formatDay(h.date)}.</span>

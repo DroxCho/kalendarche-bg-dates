@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Holiday } from '@/data/bulgarianHolidays';
-import { Flag, Cross, Star, Leaf, Calendar, Flower2 } from 'lucide-react';
+import { Flag, Cross, Star, Leaf, Calendar, Flower2, Palmtree } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export type HolidayType = Holiday['type'];
@@ -19,6 +19,7 @@ export function HolidayFilter({ activeFilters, onFilterChange }: HolidayFilterPr
     { type: 'nameday', labelKey: 'holidays.nameday', icon: <Star className="w-3 h-3" /> },
     { type: 'folk', labelKey: 'holidays.folk', icon: <Flower2 className="w-3 h-3" /> },
     { type: 'fasting', labelKey: 'holidays.fasting', icon: <Leaf className="w-3 h-3" /> },
+    { type: 'vacation', labelKey: 'holidays.vacation', icon: <Palmtree className="w-3 h-3" /> },
   ];
 
   const toggleFilter = (type: HolidayType) => {
@@ -62,10 +63,13 @@ export function HolidayFilter({ activeFilters, onFilterChange }: HolidayFilterPr
           nameday: "bg-[hsl(var(--holiday-nameday))] text-white border-[hsl(var(--holiday-nameday))]",
           folk: "bg-[hsl(var(--holiday-folk))] text-white border-[hsl(var(--holiday-folk))]",
           fasting: "bg-[hsl(var(--holiday-fasting))] text-white border-[hsl(var(--holiday-fasting))]",
+          vacation: "bg-[hsl(var(--holiday-vacation))] text-white border-[hsl(var(--holiday-vacation))]",
         };
         return (
           <button
             key={type}
+            aria-pressed={isActive}
+            title={type === 'vacation' ? t('holidays.vacationHint') : undefined}
             onClick={() => toggleFilter(type)}
             className={cn(
               "flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full transition-all duration-200 border",

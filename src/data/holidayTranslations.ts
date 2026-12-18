@@ -248,6 +248,7 @@ export const holidayDescriptionTranslations: Record<string, string> = {
  */
 export function translateHolidayName(name: string, language: string): string {
   if (language !== 'en') return name;
+  if (name === 'Предложение за отпуска') return 'Suggested leave day';
   return holidayNameTranslations[name] || name;
 }
 

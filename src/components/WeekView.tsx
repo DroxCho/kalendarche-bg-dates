@@ -216,6 +216,7 @@ export function WeekView(props: WeekViewProps) {
                       h.type === 'nameday' && 'bg-[hsl(var(--holiday-nameday))]',
                       h.type === 'folk' && 'bg-[hsl(var(--holiday-folk))]',
                       h.type === 'fasting' && 'bg-[hsl(var(--holiday-fasting))]',
+                      h.type === 'vacation' && 'bg-[hsl(var(--holiday-vacation))]',
                       h.type === 'nonworking' && 'bg-[hsl(var(--holiday-nonworking))]',
                     )}
                     title={translateHolidayName(h.name, i18n.language)}

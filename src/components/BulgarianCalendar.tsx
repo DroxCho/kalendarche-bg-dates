@@ -32,7 +32,7 @@ const PrintPreview = lazy(() =>
   import('./PrintPreview').then((module) => ({ default: module.PrintPreview }))
 );
 
-const ALL_HOLIDAY_TYPES: HolidayType[] = ['national', 'orthodox', 'nameday', 'folk', 'fasting'];
+const ALL_HOLIDAY_TYPES: HolidayType[] = ['national', 'orthodox', 'nameday', 'folk', 'fasting', 'vacation'];
 
 export type CalendarViewMode = 'day' | 'week' | 'month' | 'year';
 
@@ -280,6 +280,7 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
 
             <div className="lg:w-72 shrink-0 print:hidden">
               <HolidaySidebar
+                showVacation={activeFilters.includes('vacation')}
                 year={currentMonth.year}
                 month={currentMonth.month}
               />

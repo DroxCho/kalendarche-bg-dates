@@ -190,6 +190,8 @@ const en = {
     nameday: 'Name day',
     folk: 'Folk',
     fasting: 'Fasting',
+    vacation: 'Leave',
+    vacationHint: 'Suggestions for 1–2 leave days between breaks around an official holiday (Monday–Friday workweek).',
     nonworking: 'Non-working day',
     holiday: 'Holiday',
     noHolidays: 'No holidays registered for this day.',

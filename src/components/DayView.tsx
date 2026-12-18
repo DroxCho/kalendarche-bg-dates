@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useCurrentDate } from '@/hooks/useCurrentDate';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight, CalendarCheck, Calendar, Flag, Cross, Star, Flower2, Leaf } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CalendarCheck, Calendar, Flag, Cross, Star, Flower2, Leaf, Palmtree } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
@@ -66,6 +66,7 @@ function getHolidayIcon(type: Holiday['type']) {
     case 'nameday': return Star;
     case 'folk': return Flower2;
     case 'fasting': return Leaf;
+    case 'vacation': return Palmtree;
     default: return Calendar;
   }
 }
@@ -142,7 +143,7 @@ export function DayView(props: DayViewProps) {
         ) : (
           holidays.map((holiday, idx) => {
             const Icon = getHolidayIcon(holiday.type);
-            const desc = holiday.description ? undefined : translateHolidayDescription(holiday.name, i18n.language, {});
+            const desc = holiday.type === 'vacation' ? (isEnglish ? holiday.descriptionEn : holiday.description) : holiday.description ? undefined : translateHolidayDescription(holiday.name, i18n.language, {});
             return (
               <div
                 key={idx}
@@ -153,6 +154,7 @@ export function DayView(props: DayViewProps) {
                   holiday.type === 'nameday' && 'bg-[hsl(var(--holiday-nameday))]/10 border-[hsl(var(--holiday-nameday))]/30',
                   holiday.type === 'folk' && 'bg-[hsl(var(--holiday-folk))]/10 border-[hsl(var(--holiday-folk))]/30',
                   holiday.type === 'fasting' && 'bg-[hsl(var(--holiday-fasting))]/10 border-[hsl(var(--holiday-fasting))]/30',
+                  holiday.type === 'vacation' && 'bg-[hsl(var(--holiday-vacation))]/10 border-[hsl(var(--holiday-vacation))]/30',
                   holiday.type === 'nonworking' && 'bg-[hsl(var(--holiday-nonworking))]/10 border-[hsl(var(--holiday-nonworking))]/30',
                 )}
               >
@@ -163,6 +165,7 @@ export function DayView(props: DayViewProps) {
                   holiday.type === 'nameday' && 'text-[hsl(var(--holiday-nameday))]',
                   holiday.type === 'folk' && 'text-[hsl(var(--holiday-folk))]',
                   holiday.type === 'fasting' && 'text-[hsl(var(--holiday-fasting))]',
+                  holiday.type === 'vacation' && 'text-[hsl(var(--holiday-vacation))]',
                   holiday.type === 'nonworking' && 'text-[hsl(var(--holiday-nonworking))]',
                 )} />
                 <div className="flex-1 min-w-0">

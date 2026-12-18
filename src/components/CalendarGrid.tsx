@@ -531,7 +531,8 @@ export function CalendarGrid({
                         holiday.type === 'nonworking' && "holiday-nonworking",
                         holiday.type === 'nameday' && "holiday-nameday",
                         holiday.type === 'folk' && "holiday-folk",
-                        holiday.type === 'fasting' && "holiday-fasting"
+                        holiday.type === 'fasting' && "holiday-fasting",
+                        holiday.type === 'vacation' && "holiday-vacation"
                       )}
                       title={translateHolidayName(holiday.name, i18n.language)}
                     >
