@@ -8,6 +8,7 @@ import { RecurringEvent, EventType, EventIcon, EventColor } from '@/hooks/useRec
 import { cn } from '@/lib/utils';
 
 interface RecurringEventEditorProps {
+  compact?: boolean;
   date: string;
   events: RecurringEvent[];
   onAdd: (name: string, month: number, day: number, eventType: EventType, year?: number, icon?: EventIcon, color?: EventColor) => void;
@@ -65,7 +66,8 @@ export function RecurringEventEditor({
   onUpdate, 
   onDelete,
   currentYear,
-  calculateYears
+  calculateYears,
+  compact = false
 }: RecurringEventEditorProps) {
   const { t } = useTranslation();
   const [isAdding, setIsAdding] = useState(false);
@@ -138,9 +140,9 @@ export function RecurringEventEditor({
   };
 
   return (
-    <div className="border-t pt-4 mt-4">
-      <div className="flex items-center justify-between mb-3">
-        <h4 className="font-medium flex items-center gap-2 text-foreground">
+    <div className={compact ? cn("min-w-0 rounded-lg border border-border bg-muted/20 p-3", (events.length > 0 || isAdding || editingId) && "col-span-full") : "border-t pt-4 mt-4"}>
+      <div className={cn("flex gap-2 mb-3", compact && events.length === 0 && !isAdding ? "flex-col items-start" : "items-center justify-between flex-wrap")}>
+        <h4 className={cn("font-medium flex items-center gap-2 text-foreground", compact && "text-sm")}>
           <Heart className="h-4 w-4 text-purple-500" />
           {t('events.title')}
         </h4>
@@ -351,7 +353,7 @@ export function RecurringEventEditor({
       )}
 
       {events.length === 0 && !isAdding && (
-        <p className="text-sm text-muted-foreground text-center py-2">
+        <p className={compact ? "text-xs leading-relaxed text-muted-foreground" : "text-sm text-muted-foreground text-center py-2"}>
           {t('events.noEvents')}
         </p>
       )}

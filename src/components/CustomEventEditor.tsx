@@ -12,6 +12,7 @@ import { CUSTOM_EVENT_COLORS } from './customEventColors';
 import { cn } from '@/lib/utils';
 
 interface CustomEventEditorProps {
+  compact?: boolean;
   date: string; // YYYY-MM-DD
   events: CustomEvent[];
   onAdd: (input: CustomEventInput) => void;
@@ -30,7 +31,7 @@ const emptyForm = (date: string): CustomEventInput => ({
   color: 'blue',
 });
 
-export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete }: CustomEventEditorProps) {
+export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, compact = false }: CustomEventEditorProps) {
   const { t } = useTranslation();
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -147,9 +148,9 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete }: C
   );
 
   return (
-    <div className="border-t pt-4 mt-4">
-      <div className="flex items-center justify-between mb-3">
-        <h4 className="font-medium flex items-center gap-2 text-foreground">
+    <div className={compact ? cn("min-w-0 rounded-lg border border-border bg-muted/20 p-3", (events.length > 0 || isAdding || editingId) && "col-span-full") : "border-t pt-4 mt-4"}>
+      <div className={cn("flex gap-2 mb-3", compact && events.length === 0 && !isAdding ? "flex-col items-start" : "items-center justify-between flex-wrap")}>
+        <h4 className={cn("font-medium flex items-center gap-2 text-foreground", compact && "text-sm")}>
           <CalendarRange className="h-4 w-4 text-blue-500" />
           {t('customEvents.title')}
         </h4>
@@ -213,7 +214,7 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete }: C
       {isAdding && renderForm()}
 
       {!isAdding && !editingId && events.length === 0 && (
-        <p className="text-sm text-muted-foreground">{t('customEvents.noEvents')}</p>
+        <p className={compact ? "text-xs leading-relaxed text-muted-foreground" : "text-sm text-muted-foreground"}>{t('customEvents.noEvents')}</p>
       )}
     </div>
   );

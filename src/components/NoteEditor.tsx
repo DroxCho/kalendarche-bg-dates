@@ -7,6 +7,7 @@ import { CalendarNote } from '@/hooks/useCalendarNotes';
 import { cn } from '@/lib/utils';
 
 interface NoteEditorProps {
+  compact?: boolean;
   date: string;
   notes: CalendarNote[];
   onAdd: (date: string, text: string) => void;
@@ -14,7 +15,7 @@ interface NoteEditorProps {
   onDelete: (date: string, noteId: string) => void;
 }
 
-export function NoteEditor({ date, notes, onAdd, onUpdate, onDelete }: NoteEditorProps) {
+export function NoteEditor({ date, notes, onAdd, onUpdate, onDelete, compact = false }: NoteEditorProps) {
   const { t } = useTranslation();
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -56,8 +57,8 @@ export function NoteEditor({ date, notes, onAdd, onUpdate, onDelete }: NoteEdito
   };
 
   return (
-    <div className="mt-4 pt-4 border-t border-border">
-      <div className="flex items-center justify-between mb-3">
+    <div className={compact ? cn("min-w-0 rounded-lg border border-border bg-muted/20 p-3", (notes.length > 0 || isAdding || editingId) && "col-span-full") : "mt-4 pt-4 border-t border-border"}>
+      <div className={cn("flex gap-2 mb-3", compact && notes.length === 0 && !isAdding ? "flex-col items-start" : "items-center justify-between flex-wrap")}>
         <div className="flex items-center gap-2">
           <StickyNote className="w-4 h-4 text-amber-500" />
           <span className="text-sm font-medium">{t('notes.title')} ({notes.length})</span>
@@ -107,7 +108,7 @@ export function NoteEditor({ date, notes, onAdd, onUpdate, onDelete }: NoteEdito
 
       {/* Existing notes */}
       {notes.length === 0 && !isAdding ? (
-        <p className="text-sm text-muted-foreground text-center py-2">
+        <p className={compact ? "text-xs leading-relaxed text-muted-foreground" : "text-sm text-muted-foreground text-center py-2"}>
           {t('notes.noNotes')}
         </p>
       ) : (

@@ -263,8 +263,10 @@ export function HolidayModal({
           )}
         </div>
 
+        <div className="grid grid-cols-2 gap-3">
         {onAddNote && onUpdateNote && onDeleteNote && (
           <NoteEditor
+            compact
             date={dateString}
             notes={notes}
             onAdd={onAddNote}
@@ -275,6 +277,7 @@ export function HolidayModal({
 
         {onAddBirthday && onUpdateBirthday && onDeleteBirthday && calculateAge && (
           <BirthdayEditor
+            compact
             date={dateString}
             birthdays={birthdays}
             onAdd={onAddBirthday}
@@ -287,6 +290,7 @@ export function HolidayModal({
 
         {onAddRecurringEvent && onUpdateRecurringEvent && onDeleteRecurringEvent && calculateYears && (
           <RecurringEventEditor
+            compact
             date={dateString}
             events={recurringEvents}
             onAdd={onAddRecurringEvent}
@@ -299,6 +303,7 @@ export function HolidayModal({
 
         {customEventsCtx && (
           <CustomEventEditor
+            compact
             date={dateString}
             events={customEventsCtx.getCustomEventsForDate(dateString)}
             onAdd={customEventsCtx.addCustomEvent}
@@ -306,6 +311,8 @@ export function HolidayModal({
             onDelete={customEventsCtx.deleteCustomEvent}
           />
         )}
+
+        </div>
 
         <ShareButtons date={date} holidays={holidays} />
       </DialogContent>
