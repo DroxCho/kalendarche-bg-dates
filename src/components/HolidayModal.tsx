@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -188,6 +189,19 @@ export function HolidayModal({
   const dayName = isEnglish ? ENGLISH_DAYS_FULL[dayIdx] : BULGARIAN_DAYS_FULL[dayIdx];
   const monthName = isEnglish ? ENGLISH_MONTHS_FULL[date.getMonth()] : BULGARIAN_MONTHS[date.getMonth()];
   const dateString = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const leaveEvents = customEventsCtx?.getCustomEventsForDate(dateString) ?? [];
+  const suggestionIndex = holidays.reduce((last, holiday, index) => holiday.type === 'vacation' ? index : last, -1);
+  const leaveBelowSuggestion = leaveEvents.length > 0 && suggestionIndex >= 0;
+  const leaveEditor = customEventsCtx ? (
+    <CustomEventEditor
+      compact
+      date={dateString}
+      events={leaveEvents}
+      onAdd={customEventsCtx.addCustomEvent}
+      onUpdate={customEventsCtx.updateCustomEvent}
+      onDelete={customEventsCtx.deleteCustomEvent}
+    />
+  ) : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -208,8 +222,8 @@ export function HolidayModal({
             </p>
           ) : (
             holidays.map((holiday, index) => (
+              <Fragment key={index}>
               <div
-                key={index}
                 className={cn(
                   "p-4 rounded-lg border",
                   holiday.type === 'national' && "border-primary/30 bg-primary/5",
@@ -261,6 +275,8 @@ export function HolidayModal({
                   </div>
                 </div>
               </div>
+              {leaveBelowSuggestion && index === suggestionIndex && leaveEditor}
+              </Fragment>
             ))
           )}
         </div>
@@ -303,16 +319,7 @@ export function HolidayModal({
           />
         )}
 
-        {customEventsCtx && (
-          <CustomEventEditor
-            compact
-            date={dateString}
-            events={customEventsCtx.getCustomEventsForDate(dateString)}
-            onAdd={customEventsCtx.addCustomEvent}
-            onUpdate={customEventsCtx.updateCustomEvent}
-            onDelete={customEventsCtx.deleteCustomEvent}
-          />
-        )}
+        {!leaveBelowSuggestion && leaveEditor}
 
         </div>
 

@@ -1,4 +1,5 @@
 # Tasks
+- [x] Place populated personal Leave directly below its suggestion and verify empty, added, reopened and deleted states on desktop and phone.
 - [x] Add a button to save all suggested working dates to personal leave, avoid duplicates, and verify guest saving, reloading and error retry on desktop and phone.
 - [x] Suggest up to four leave days to complete weeks with a non-working weekday and verify dates and calendar details.
 - [x] Widen date dialogs and verify today's automatic opening while preserving shared dates and closing behavior.
