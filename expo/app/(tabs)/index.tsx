@@ -1,0 +1,191 @@
+import { router } from "expo-router";
+import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
+
+import { Icon, KindIcon } from "@/components/calendar/KindIcon";
+import { Numeral } from "@/components/calendar/Numeral";
+import { useNow } from "@/components/native";
+import { TabActionFab } from "@/components/tab-action";
+import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toast";
+import {
+  dayAndMonth,
+  dayKey,
+  daysBetween,
+  holidaysOn,
+  inDays,
+  leaveIdeaSummary,
+  monthName,
+  namedHolidays,
+  nextDayOff,
+  nextLeaveSuggestion,
+  parseKey,
+  rangeLabel,
+  upcomingDays,
+  weekdayName,
+} from "@/lib/calendar";
+import { success } from "@/lib/haptics";
+import { kinds, leaveColor, useKindColor } from "@/lib/kinds";
+import { readable } from "@/lib/layout";
+import { missingLeaveDates, toRanges } from "@/lib/leave";
+import { addLeave, entriesOn, usePersonal, yearsOn } from "@/lib/personal";
+import { tabAction } from "@/lib/tabs";
+import { useTabInsets } from "@/lib/tabInsets";
+import { display, displaySoft, useAppColorScheme, useDepth, useThemeColors } from "@/lib/theme";
+
+const openDay = (date: string) => router.push({ pathname: "/day/[date]", params: { date } });
+
+export default function TodayScreen() {
+  const c = useThemeColors();
+  const scheme = useAppColorScheme();
+  const color = useKindColor();
+  const depth = useDepth();
+  const pad = useTabInsets();
+  const toast = useToast();
+  const personal = usePersonal();
+  const today = dayKey(useNow("hour"));
+
+  const named = namedHolidays(today);
+  const fasting = holidaysOn(today).some((h) => h.type === "fasting");
+  const names = [...new Set(named.flatMap((h) => h.namedayNames ?? []))];
+  const mine = entriesOn(personal, today);
+  const off = nextDayOff(today);
+  const idea = nextLeaveSuggestion(today);
+  const ideaDates = idea?.vacationDates ?? [];
+  const missing = missingLeaveDates(ideaDates, personal.leave);
+  const coming = upcomingDays(today, 10);
+
+  const saveIdea = () => {
+    const undo = addLeave(toRanges(missing));
+    success();
+    toast.show({ message: "Отпуската е записана", action: { label: "Отмени", onPress: undo } });
+  };
+
+  return (
+    <View className="flex-1 bg-background">
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={[readable, pad]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Днес, ${weekdayName(today)}, ${dayAndMonth(today)}. Отвори деня`}
+          onPress={() => openDay(today)}
+          className="px-margin active:opacity-70"
+        >
+          <Text className="text-[22px] font-semibold text-foreground">{weekdayName(today)}</Text>
+          <Text className="text-[15px] text-muted-foreground">
+            {monthName(today)} {parseKey(today).getFullYear()}
+          </Text>
+          <Numeral dayKey={today} size={176} style={{ marginTop: -8, marginLeft: -6, letterSpacing: -2 }} />
+          <View className="gap-stack">
+            {named.length === 0 && !fasting ? <Text className="text-[17px] text-muted-foreground">Обикновен ден, без празник</Text> : null}
+            {named.map((h) => (
+              <View key={`${h.type}|${h.name}`} className="flex-row items-center gap-stack">
+                <KindIcon type={h.type} />
+                <Text className="flex-1 text-[17px] text-foreground">{h.name}</Text>
+              </View>
+            ))}
+            {fasting && !named.some((h) => h.type === "fasting") ? (
+              <View className="flex-row items-center gap-stack">
+                <KindIcon type="fasting" />
+                <Text className="flex-1 text-[17px] text-foreground">Постен ден</Text>
+              </View>
+            ) : null}
+            {names.length ? (
+              <Text className="text-[15px] text-muted-foreground" numberOfLines={3}>
+                Празнуват {names.join(", ")}
+              </Text>
+            ) : null}
+            {mine.birthdays.map((b) => (
+              <Text key={b.id} className="text-[17px] text-foreground">
+                Рожден ден на {b.name}
+                {yearsOn(b, today) ? `, ${yearsOn(b, today)} г.` : ""}
+              </Text>
+            ))}
+            {mine.anniversaries.map((a) => (
+              <Text key={a.id} className="text-[17px] text-foreground">
+                {a.name}
+                {yearsOn(a, today) ? `, ${yearsOn(a, today)} г.` : ""}
+              </Text>
+            ))}
+            {mine.notes.map((n) => (
+              <Text key={n.id} className="text-[15px] text-muted-foreground" numberOfLines={2}>
+                {n.text}
+              </Text>
+            ))}
+          </View>
+        </Pressable>
+
+        {off ? (
+          <Pressable accessibilityRole="button" onPress={() => openDay(off.key)} className="mt-group px-margin active:opacity-70">
+            <Text className="text-[13px] text-muted-foreground">Следващ почивен ден</Text>
+            <Text style={{ fontFamily: displaySoft, fontSize: 28, lineHeight: 34, color: c.primary }}>{inDays(daysBetween(today, off.key))}</Text>
+            <Text className="text-[15px] text-foreground">
+              {off.holiday.name}, {weekdayName(off.key)}, {dayAndMonth(off.key)}
+            </Text>
+          </Pressable>
+        ) : null}
+
+        {idea && missing.length > 0 ? (
+          <View style={depth} className="mx-margin mt-group gap-item rounded-card bg-card p-inset">
+            <View className="flex-row items-start gap-item">
+              <Icon sf={kinds.vacation.sf} android={kinds.vacation.android} color={color("vacation")} size={22} />
+              <View className="flex-1">
+                <Text className="text-[17px] font-semibold text-foreground">Отпуска {rangeLabel(ideaDates[0] ?? "", ideaDates[ideaDates.length - 1] ?? "")}</Text>
+                <Text className="text-[15px] text-muted-foreground">{leaveIdeaSummary(idea)}</Text>
+              </View>
+            </View>
+            <Button onPress={saveIdea} style={{ backgroundColor: color("vacation") }}>
+              Запиши в моята отпуска
+            </Button>
+          </View>
+        ) : idea ? (
+          <View className="mt-group flex-row items-center gap-stack px-margin">
+            <Icon sf="checkmark.circle.fill" android="check_circle" color={leaveColor[scheme]} size={20} />
+            <Text className="flex-1 text-[15px] text-foreground">
+              Отпуската ти {rangeLabel(ideaDates[0] ?? "", ideaDates[ideaDates.length - 1] ?? "")} е записана
+            </Text>
+          </View>
+        ) : null}
+
+        <Text className="mb-item mt-group px-margin text-[22px] font-semibold text-foreground">Предстои</Text>
+        <FlatList
+          horizontal
+          data={coming}
+          keyExtractor={(d) => d.key}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 20, gap: 12, paddingBottom: 8 }}
+          renderItem={({ item }) => {
+            const first = item.holidays[0];
+            return (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${dayAndMonth(item.key)}, ${first?.name ?? ""}`}
+                onPress={() => openDay(item.key)}
+                style={[depth, { width: 148 }]}
+                className="min-h-[168px] rounded-card bg-card p-item active:opacity-70"
+              >
+                <Text className="text-[13px] text-muted-foreground">
+                  {weekdayName(item.key).slice(0, 3)}, {monthName(item.key).slice(0, 3)}
+                </Text>
+                <Numeral dayKey={item.key} size={56} style={{ marginTop: -4 }} />
+                {first ? (
+                  <View className="mt-inline flex-row gap-inline">
+                    <View className="pt-[2px]">
+                      <KindIcon type={first.type} size={13} />
+                    </View>
+                    <Text className="flex-1 text-[15px] text-foreground" numberOfLines={3}>
+                      {first.name}
+                    </Text>
+                  </View>
+                ) : null}
+              </Pressable>
+            );
+          }}
+        />
+
+        <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: 22, lineHeight: 28, color: c.mutedForeground }} className="mt-pause text-center">
+          Българският календар
+        </Text>
+      </ScrollView>
+      <TabActionFab action={tabAction} />
+    </View>
+  );
+}

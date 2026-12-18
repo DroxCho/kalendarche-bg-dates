@@ -1,0 +1,116 @@
+import { router } from "expo-router";
+import { SectionList, Text, View } from "react-native";
+
+import { EntryRow } from "@/components/calendar/EntryRow";
+import { Icon } from "@/components/calendar/KindIcon";
+import { useNow } from "@/components/native";
+import { TabActionFab } from "@/components/tab-action";
+import { Button } from "@/components/ui/Button";
+import { dayAndMonth, dayKey, longDate, rangeLabel } from "@/lib/calendar";
+import { leaveColor, personalColors } from "@/lib/kinds";
+import { readable } from "@/lib/layout";
+import { leaveDayCount, type PersonalKind, usePersonal, type YearlyEntry } from "@/lib/personal";
+import { tabAction } from "@/lib/tabs";
+import { useTabInsets } from "@/lib/tabInsets";
+import { display, useAppColorScheme, useThemeColors } from "@/lib/theme";
+
+type Row = { kind: PersonalKind; id: string; title: string; detail?: string; date: string };
+
+const two = (n: number) => String(n).padStart(2, "0");
+
+/** The next time a yearly date comes round, today included. */
+function nextOccurrence(e: YearlyEntry, today: string) {
+  const year = Number(today.slice(0, 4));
+  const thisYear = `${year}-${two(e.month)}-${two(e.day)}`;
+  return thisYear >= today ? thisYear : `${year + 1}-${two(e.month)}-${two(e.day)}`;
+}
+
+export default function MineScreen() {
+  const c = useThemeColors();
+  const scheme = useAppColorScheme();
+  const pad = useTabInsets();
+  const p = usePersonal();
+  const today = dayKey(useNow("hour"));
+
+  const yearly = (kind: "birthday" | "anniversary", list: YearlyEntry[]): Row[] =>
+    list
+      .map((e) => {
+        const date = nextOccurrence(e, today);
+        const years = e.year ? Number(date.slice(0, 4)) - e.year : null;
+        return { kind, id: e.id, title: e.name, detail: `${dayAndMonth(date)}${years ? `, ${years} г.` : ""}`, date };
+      })
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+  const sections = [
+    {
+      title: "Отпуска",
+      sf: "beach.umbrella.fill" as const,
+      android: "beach_access" as const,
+      color: leaveColor[scheme],
+      data: [...p.leave]
+        .sort((a, b) => a.startDate.localeCompare(b.startDate))
+        .map<Row>((l) => ({ kind: "leave", id: l.id, title: rangeLabel(l.startDate, l.endDate), detail: `${leaveDayCount(l)} ${leaveDayCount(l) === 1 ? "ден" : "дни"}, ${l.startDate.slice(0, 4)} г.`, date: l.startDate })),
+    },
+    { title: "Рождени дни", sf: "gift.fill" as const, android: "redeem" as const, color: personalColors.birthday[scheme], data: yearly("birthday", p.birthdays) },
+    { title: "Годишнини и събития", sf: "heart.fill" as const, android: "favorite" as const, color: personalColors.anniversary[scheme], data: yearly("anniversary", p.anniversaries) },
+    {
+      title: "Бележки",
+      sf: "note.text" as const,
+      android: "sticky_note_2" as const,
+      color: personalColors.note[scheme],
+      data: [...p.notes].sort((a, b) => a.date.localeCompare(b.date)).map<Row>((n) => ({ kind: "note", id: n.id, title: n.text, detail: longDate(n.date), date: n.date })),
+    },
+  ].filter((s) => s.data.length > 0);
+
+  return (
+    <View className="flex-1 bg-background">
+      <SectionList
+        contentInsetAdjustmentBehavior="automatic"
+        sections={sections}
+        keyExtractor={(r) => `${r.kind}-${r.id}`}
+        stickySectionHeadersEnabled={false}
+        contentContainerStyle={[readable, pad, { paddingHorizontal: 20 }]}
+        ListHeaderComponent={
+          <View>
+            <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: 34, lineHeight: 40, color: c.foreground }}>
+              Моите записи
+            </Text>
+            <Text className="mt-inline text-[15px] text-muted-foreground">Пазят се на този телефон.</Text>
+          </View>
+        }
+        ListEmptyComponent={
+          p.ready ? (
+            <View className="mt-group gap-item">
+              <Text className="text-[17px] text-foreground">Тук ще се подредят твоята отпуска, рождените дни, годишнините и бележките.</Text>
+              <Button onPress={() => router.push("/add")}>Добави първия запис</Button>
+            </View>
+          ) : (
+            <View className="mt-group gap-item">
+              <View className="h-[20px] w-2/3 rounded-control bg-muted" />
+              <View className="h-[20px] w-1/2 rounded-control bg-muted" />
+            </View>
+          )
+        }
+        renderSectionHeader={({ section }) => (
+          <View className="mt-group flex-row items-center gap-stack pb-inline">
+            <Icon sf={section.sf} android={section.android} color={section.color} size={18} />
+            <Text style={{ color: section.color }} className="text-[17px] font-semibold">
+              {section.title}
+            </Text>
+          </View>
+        )}
+        ItemSeparatorComponent={() => <View style={{ backgroundColor: c.border }} className="h-hairline" />}
+        renderItem={({ item }) => (
+          <EntryRow
+            kind={item.kind}
+            id={item.id}
+            title={item.title}
+            {...(item.detail ? { detail: item.detail } : {})}
+            onPress={() => router.push({ pathname: "/day/[date]", params: { date: item.date } })}
+          />
+        )}
+      />
+      <TabActionFab action={tabAction} />
+    </View>
+  );
+}
