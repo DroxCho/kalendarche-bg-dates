@@ -192,8 +192,7 @@ export function HolidayModal({
   const dateString = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   const leaveEvents = customEventsCtx?.getCustomEventsForDate(dateString) ?? [];
   const visibleHolidays = holidays.filter(holiday => !isSuggestedLeaveFullySaved(holiday, customEventsCtx?.customEvents ?? []));
-  const suggestionIndex = visibleHolidays.reduce((last, holiday, index) => holiday.type === 'vacation' ? index : last, -1);
-  const leaveBelowSuggestion = leaveEvents.length > 0 && holidays.some(holiday => holiday.type === 'vacation');
+  const leaveFirst = leaveEvents.length > 0;
   const leaveEditor = customEventsCtx ? (
     <CustomEventEditor
       compact
@@ -218,6 +217,7 @@ export function HolidayModal({
         </DialogHeader>
         
         <div className="space-y-4 mt-4">
+          {leaveFirst && leaveEditor}
           {visibleHolidays.length === 0 ? (
             <p className="text-muted-foreground text-center py-4">
               {t('holidays.noHolidays')}
@@ -277,11 +277,9 @@ export function HolidayModal({
                   </div>
                 </div>
               </div>
-              {leaveBelowSuggestion && index === suggestionIndex && leaveEditor}
               </Fragment>
             ))
           )}
-          {leaveBelowSuggestion && suggestionIndex < 0 && leaveEditor}
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -322,7 +320,7 @@ export function HolidayModal({
           />
         )}
 
-        {!leaveBelowSuggestion && leaveEditor}
+        {!leaveFirst && leaveEditor}
 
         </div>
 
