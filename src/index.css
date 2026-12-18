@@ -119,7 +119,7 @@
 }
 
 @layer components {
-  .date-dialog :is(h1, h2, h3, h4, h5, h6) {
+  .date-dialog :is(h1, h2, h3, h4, h5, h6, .date-dialog-heading) {
     font-size: 0.875rem;
     line-height: 1.25rem;
   }

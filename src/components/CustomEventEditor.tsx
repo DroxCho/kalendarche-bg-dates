@@ -121,7 +121,7 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
   return (
     <div className={compact ? cn("min-w-0 rounded-lg border border-border bg-muted/20 p-3", (events.length > 0 || isAdding || editingId) && "col-span-full") : "border-t pt-4 mt-4"}>
       <div className={cn("flex gap-2 mb-3", compact && events.length === 0 && !isAdding ? "flex-col items-start" : "items-center justify-between flex-wrap")}>
-        <h4 className={cn("font-medium flex items-center gap-2 text-[hsl(var(--holiday-vacation))]", compact && "text-sm")}>
+        <h4 className="date-dialog-heading text-sm font-medium flex items-center gap-2 text-[hsl(var(--holiday-vacation))]">
           <Palmtree className="h-4 w-4" />
           {t('customEvents.title')}
         </h4>
@@ -147,7 +147,7 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
               <div key={event.id} className="flex items-start gap-2 rounded-lg border p-2">
                 <span className={cn('mt-1 h-full min-h-[28px] w-1 rounded-full', CUSTOM_EVENT_COLORS[event.color].bar)} />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate text-[hsl(var(--holiday-vacation))]">{event.title}</p>
+                  <p className="date-dialog-heading text-sm font-medium truncate text-[hsl(var(--holiday-vacation))]">{event.title}</p>
                   <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                     <span className={cn('text-[11px] px-1.5 py-0.5 rounded', CUSTOM_EVENT_COLORS[event.color].chip)}>
                       {event.startDate === event.endDate

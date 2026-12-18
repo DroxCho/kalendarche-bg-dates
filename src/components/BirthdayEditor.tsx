@@ -74,7 +74,7 @@ export function BirthdayEditor({
   return (
     <div className={compact ? cn("min-w-0 rounded-lg border border-border bg-muted/20 p-3", (birthdays.length > 0 || isAdding || editingId) && "col-span-full") : "border-t pt-4 mt-4"}>
       <div className={cn("flex gap-2 mb-3", compact && birthdays.length === 0 && !isAdding ? "flex-col items-start" : "items-center justify-between flex-wrap")}>
-        <h4 className={cn("font-medium flex items-center gap-2 text-pink-500", compact && "text-sm")}>
+        <h4 className="date-dialog-heading text-sm font-medium flex items-center gap-2 text-pink-500">
           <Cake className="h-4 w-4 text-pink-500" />
           {t('birthdays.title')}
         </h4>

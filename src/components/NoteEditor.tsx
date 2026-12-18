@@ -61,7 +61,7 @@ export function NoteEditor({ date, notes, onAdd, onUpdate, onDelete, compact = f
       <div className={cn("flex gap-2 mb-3", compact && notes.length === 0 && !isAdding ? "flex-col items-start" : "items-center justify-between flex-wrap")}>
         <div className="flex items-center gap-2">
           <StickyNote className="w-4 h-4 text-amber-500" />
-          <span className="text-sm font-medium text-amber-500">{t('notes.title')} ({notes.length})</span>
+          <span className="date-dialog-heading text-sm font-medium text-amber-500">{t('notes.title')} ({notes.length})</span>
         </div>
         {!isAdding && (
           <Button 
