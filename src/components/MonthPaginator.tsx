@@ -158,7 +158,17 @@ export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showT
           <ChevronRight className="h-5 w-5" />
         </Button>
       </div>
-      <div className="mx-auto flex w-full max-w-sm items-center gap-3 px-1">
+      <div className="mx-auto flex w-full max-w-xs items-center gap-3 px-3">
+        <div className="relative h-6 min-w-0 flex-1 rounded-full focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
+          <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-muted" aria-hidden="true">
+            <span
+              className="absolute top-0 h-1 w-8 rounded-full bg-primary/70 transition-[left,transform] duration-150 motion-reduce:transition-none"
+              style={{
+                left: `${currentIndex / (months.length - 1) * 100}%`,
+                transform: `translateX(-${currentIndex / (months.length - 1) * 100}%)`,
+              }}
+            />
+          </div>
         <input
           type="range"
           min={0}
@@ -168,9 +178,10 @@ export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showT
           onChange={(event) => onIndexChange(Number(event.target.value))}
           aria-label={isEnglish ? 'Position in month selection' : 'Позиция в избора на месец'}
           aria-valuetext={`${getMonthName(currentMonth.month)} ${currentMonth.year}`}
-          className="h-5 min-w-0 flex-1 cursor-pointer accent-primary"
+          className="absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0"
         />
-        <span className="shrink-0 text-xs tabular-nums text-muted-foreground" aria-hidden="true">
+        </div>
+        <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground/70" aria-hidden="true">
           {currentIndex + 1} / {months.length}
         </span>
       </div>
