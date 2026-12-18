@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, CalendarCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -22,6 +23,24 @@ export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showT
   const months = getMonthRange();
   const currentMonth = months[currentIndex];
   const isEnglish = i18n.language === 'en';
+  const sliderRef = useRef<HTMLDivElement>(null);
+  const selectedRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const slider = sliderRef.current;
+    const selected = selectedRef.current;
+    if (!slider || !selected) return;
+    const centerSelection = () => {
+      slider.scrollTo({
+        left: selected.offsetLeft + selected.offsetWidth / 2 - slider.clientWidth / 2,
+        behavior: 'auto',
+      });
+    };
+    centerSelection();
+    const observer = new ResizeObserver(centerSelection);
+    observer.observe(slider);
+    return () => observer.disconnect();
+  }, [currentIndex]);
 
   const getMonthName = (monthIndex: number) => {
     return isEnglish ? ENGLISH_MONTHS[monthIndex] : BULGARIAN_MONTHS[monthIndex];
@@ -86,14 +105,22 @@ export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showT
         </div>
       </div>
 
-      {/* Month pills */}
-      <div className="flex flex-wrap gap-1.5 justify-center w-full print:hidden">
+      {/* Single-row month slider; spacers allow even boundary months to center. */}
+      <div
+        ref={sliderRef}
+        role="region"
+        aria-label={isEnglish ? 'Month selection' : 'Избор на месец'}
+        className="relative flex flex-nowrap gap-1.5 w-full overflow-x-auto overscroll-x-contain py-2 print:hidden [scrollbar-width:thin]"
+      >
+        <span className="shrink-0 w-[calc(50%-2.875rem)]" aria-hidden="true" />
         {months.map((month, index) => (
           <button
             key={`${month.year}-${month.month}`}
+            ref={index === currentIndex ? selectedRef : undefined}
+            aria-pressed={index === currentIndex}
             onClick={() => onIndexChange(index)}
             className={cn(
-              "px-2 py-1 text-xs rounded-full transition-all duration-200",
+              "w-20 shrink-0 whitespace-nowrap px-2 py-1 text-xs rounded-full transition-all duration-200",
               "hover:bg-secondary",
               index === currentIndex
                 ? "bg-primary text-primary-foreground font-medium"
@@ -103,6 +130,7 @@ export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showT
             {getMonthName(month.month).slice(0, 3)} {month.year.toString().slice(2)}
           </button>
         ))}
+        <span className="shrink-0 w-[calc(50%-2.875rem)]" aria-hidden="true" />
       </div>
     </div>
   );
