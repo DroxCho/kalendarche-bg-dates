@@ -431,6 +431,18 @@ function getHolidaysForYear(year: number): Holiday[] {
 
 }
 
+// Compare every stored attribute, independent of object property insertion order.
+// Different holidays on the same date must remain separate.
+export function getUniqueHolidays(holidays: Holiday[]): Holiday[] {
+  const seen = new Set<string>();
+  return holidays.filter(holiday => {
+    const key = JSON.stringify(Object.entries(holiday).sort(([a], [b]) => a.localeCompare(b)));
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 // Generate holiday data for every year covered by the calendar.
 export function getAllHolidays(): Holiday[] {
   const holidays: Holiday[] = [];
@@ -442,7 +454,7 @@ export function getAllHolidays(): Holiday[] {
   holidays.push(...getHolidaysForYear(2028));
   holidays.push(...getVacationSuggestions(holidays, 2025, 2028));
   
-  return holidays;
+  return getUniqueHolidays(holidays);
 }
 
 // Get holidays for a specific date
