@@ -193,6 +193,10 @@ export function HolidayModal({
   const leaveEvents = customEventsCtx?.getCustomEventsForDate(dateString) ?? [];
   const visibleHolidays = holidays.filter(holiday => !isSuggestedLeaveFullySaved(holiday, customEventsCtx?.customEvents ?? []));
   const leaveFirst = leaveEvents.length > 0;
+  const orderedHolidays = leaveFirst ? visibleHolidays : [
+    ...visibleHolidays.filter(holiday => holiday.type === 'vacation'),
+    ...visibleHolidays.filter(holiday => holiday.type !== 'vacation'),
+  ];
   const leaveEditor = customEventsCtx ? (
     <CustomEventEditor
       compact
@@ -223,7 +227,7 @@ export function HolidayModal({
               {t('holidays.noHolidays')}
             </p>
           ) : (
-            visibleHolidays.map((holiday, index) => (
+            orderedHolidays.map((holiday, index) => (
               <Fragment key={index}>
               <div
                 className={cn(
