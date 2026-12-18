@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { CalendarRange, Plus, Trash2, Edit2, Check, X, Clock } from 'lucide-react';
+import { Palmtree, Plus, Trash2, Edit2, Check, X, Clock } from 'lucide-react';
 import { CustomEvent, CustomEventInput } from '@/hooks/useCustomEvents';
 import { CUSTOM_EVENT_COLORS } from './customEventColors';
 import { cn } from '@/lib/utils';
@@ -122,7 +122,7 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
     <div className={compact ? cn("min-w-0 rounded-lg border border-border bg-muted/20 p-3", (events.length > 0 || isAdding || editingId) && "col-span-full") : "border-t pt-4 mt-4"}>
       <div className={cn("flex gap-2 mb-3", compact && events.length === 0 && !isAdding ? "flex-col items-start" : "items-center justify-between flex-wrap")}>
         <h4 className={cn("font-medium flex items-center gap-2 text-foreground", compact && "text-sm")}>
-          <CalendarRange className="h-4 w-4 text-blue-500" />
+          <Palmtree className="h-4 w-4 text-blue-500" />
           {t('customEvents.title')}
         </h4>
         {!isAdding && !editingId && (

@@ -1,4 +1,4 @@
-import { CalendarRange } from 'lucide-react';
+import { Palmtree } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { translateHolidayName } from '@/data/holidayTranslations';
@@ -18,7 +18,7 @@ export function LeaveCellBars({ segments, date, compact = false }: { segments: (
           suggestion ? 'holiday-vacation' : (CUSTOM_EVENT_COLORS[event.color] ?? CUSTOM_EVENT_COLORS.blue).bar,
           isStart && 'rounded-l-sm', isEnd && 'rounded-r-sm')}
         title={title} data-testid={suggestion ? 'suggested-leave-bar' : 'saved-leave-bar'} data-date={date} data-range-id={event.id}>
-        {isStart && <><CalendarRange className={cn('shrink-0', compact ? 'h-2 w-2' : 'h-2.5 w-2.5')} /><span className="truncate">{title}{!event.allDay && event.startTime ? ` ${event.startTime}` : ''}</span></>}
+        {isStart && <><Palmtree className={cn('shrink-0', compact ? 'h-2 w-2' : 'h-2.5 w-2.5')} /><span className="truncate">{title}{!event.allDay && event.startTime ? ` ${event.startTime}` : ''}</span></>}
       </div>;
     })}
   </div>;

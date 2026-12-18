@@ -18,7 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { ArrowLeft, CalendarRange, Check, Clock, Edit2, Plus, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Palmtree, Check, Clock, Edit2, Plus, Trash2, X } from 'lucide-react';
 import { CustomEvent, CustomEventInput, CustomEventColor } from '@/hooks/useCustomEvents';
 import { useCustomEventsContext } from '@/hooks/useCustomEventsContext';
 import { CUSTOM_EVENT_COLORS } from '@/components/customEventColors';
@@ -182,7 +182,7 @@ const MyEvents = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
             <CardTitle className="flex items-center gap-2 text-xl">
-              <CalendarRange className="h-5 w-5 text-blue-500" />
+              <Palmtree className="h-5 w-5 text-blue-500" />
               {t('customEvents.title')}
             </CardTitle>
             {!isAdding && !editingId && (

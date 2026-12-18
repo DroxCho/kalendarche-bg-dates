@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { LogIn, LogOut, User, Settings, CalendarRange } from 'lucide-react';
+import { LogIn, LogOut, User, Settings, Palmtree } from 'lucide-react';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { NotificationToggle } from '@/components/NotificationToggle';
@@ -69,7 +69,7 @@ const Index = () => {
                 onClick={() => navigate('/events')}
                 className="gap-1.5"
               >
-                <CalendarRange className="h-4 w-4" />
+                <Palmtree className="h-4 w-4" />
                 <span className="hidden sm:inline">{t('customEvents.manage')}</span>
               </Button>
             </div>
