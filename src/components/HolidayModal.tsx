@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { NamedayDetails } from './NamedayDetails';
 import { DailyWish } from './DailyWish';
 import { SuggestedLeaveButton } from './SuggestedLeaveButton';
+import { isSuggestedLeaveFullySaved } from '@/data/suggestedLeave';
 
 interface HolidayModalProps {
   open: boolean;
@@ -190,8 +191,9 @@ export function HolidayModal({
   const monthName = isEnglish ? ENGLISH_MONTHS_FULL[date.getMonth()] : BULGARIAN_MONTHS[date.getMonth()];
   const dateString = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   const leaveEvents = customEventsCtx?.getCustomEventsForDate(dateString) ?? [];
-  const suggestionIndex = holidays.reduce((last, holiday, index) => holiday.type === 'vacation' ? index : last, -1);
-  const leaveBelowSuggestion = leaveEvents.length > 0 && suggestionIndex >= 0;
+  const visibleHolidays = holidays.filter(holiday => !isSuggestedLeaveFullySaved(holiday, customEventsCtx?.customEvents ?? []));
+  const suggestionIndex = visibleHolidays.reduce((last, holiday, index) => holiday.type === 'vacation' ? index : last, -1);
+  const leaveBelowSuggestion = leaveEvents.length > 0 && holidays.some(holiday => holiday.type === 'vacation');
   const leaveEditor = customEventsCtx ? (
     <CustomEventEditor
       compact
@@ -216,12 +218,12 @@ export function HolidayModal({
         </DialogHeader>
         
         <div className="space-y-4 mt-4">
-          {holidays.length === 0 ? (
+          {visibleHolidays.length === 0 ? (
             <p className="text-muted-foreground text-center py-4">
               {t('holidays.noHolidays')}
             </p>
           ) : (
-            holidays.map((holiday, index) => (
+            visibleHolidays.map((holiday, index) => (
               <Fragment key={index}>
               <div
                 className={cn(
@@ -279,6 +281,7 @@ export function HolidayModal({
               </Fragment>
             ))
           )}
+          {leaveBelowSuggestion && suggestionIndex < 0 && leaveEditor}
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

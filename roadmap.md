@@ -1,4 +1,5 @@
 # Tasks
+- [x] Hide fully saved leave suggestions in date dialogs; verify adding, reloading and restoring after deletion on desktop and phone.
 - [x] Apply continuous leave bars to weekly and yearly calendars; check row boundaries, overlaps, filters and phone display.
 - [x] Hide overlapping leave suggestions in calendar cells in favor of saved leave; verify full and partial overlap and restoration after deletion.
 - [x] Show multi-day fasting labels only at boundaries and retain upper-right icons on intermediate calendar dates; verify desktop, phone and date details.
