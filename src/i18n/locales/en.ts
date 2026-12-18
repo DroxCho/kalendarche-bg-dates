@@ -276,7 +276,7 @@ const en = {
 
   // Custom multi-day events
   customEvents: {
-    title: 'My events',
+    title: 'Leave',
     add: 'Add',
     titlePlaceholder: 'Event title',
     descriptionPlaceholder: 'Description (optional)',
@@ -289,7 +289,7 @@ const en = {
     delete: 'Delete',
     deleteTitle: 'Delete event',
     deleteConfirm: 'Are you sure you want to delete "{{title}}"? This cannot be undone.',
-    manage: 'My events',
+    manage: 'Leave',
   },
 
   // Search

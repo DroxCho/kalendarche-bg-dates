@@ -276,7 +276,7 @@ const bg = {
 
   // Custom multi-day events
   customEvents: {
-    title: 'Мои събития',
+    title: 'Отпуска',
     add: 'Добави',
     titlePlaceholder: 'Заглавие на събитието',
     descriptionPlaceholder: 'Описание (по избор)',
@@ -289,7 +289,7 @@ const bg = {
     delete: 'Изтрий',
     deleteTitle: 'Изтриване на събитие',
     deleteConfirm: 'Сигурни ли сте, че искате да изтриете „{{title}}“? Действието е необратимо.',
-    manage: 'Мои събития',
+    manage: 'Отпуска',
   },
 
   // Search
