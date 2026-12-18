@@ -247,7 +247,7 @@ export function HolidayModal({
                     holiday.type === 'national' && "bg-primary/10 text-primary",
                     holiday.type === 'orthodox' && "bg-accent/10 text-accent",
                     holiday.type === 'nonworking' && "bg-destructive/10 text-destructive",
-                    holiday.type === 'nameday' && "bg-secondary/80 text-[hsl(var(--holiday-nameday))]",
+                    holiday.type === 'nameday' && "bg-purple-500/10 text-purple-600",
                     holiday.type === 'folk' && "bg-orange-500/10 text-orange-600",
                     holiday.type === 'fasting' && "bg-purple-500/10 text-purple-600",
                     holiday.type === 'vacation' && "bg-[hsl(var(--holiday-vacation))]/10 text-[hsl(var(--holiday-vacation))]"
@@ -270,7 +270,7 @@ export function HolidayModal({
                       holiday.type === 'national' && "bg-primary/20 text-primary",
                       holiday.type === 'orthodox' && "bg-accent/20 text-accent",
                       holiday.type === 'nonworking' && "bg-destructive/20 text-destructive",
-                      holiday.type === 'nameday' && "bg-secondary text-[hsl(var(--holiday-nameday))]",
+                      holiday.type === 'nameday' && "bg-purple-500/20 text-purple-700",
                       holiday.type === 'folk' && "bg-orange-500/20 text-orange-700",
                       holiday.type === 'fasting' && "bg-purple-500/20 text-purple-700",
                       holiday.type === 'vacation' && "bg-[hsl(var(--holiday-vacation))]/20 text-[hsl(var(--holiday-vacation))]"
