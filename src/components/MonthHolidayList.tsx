@@ -44,7 +44,7 @@ export function MonthHolidayList({ year, month, activeFilters }: MonthHolidayLis
   if (holidays.length === 0) return null;
 
   const formatDay = (dateStr: string) => {
-    const day = parseInt(dateStr.split('-')[2], 10);
+    const day = parseInt(dateStr.split('-')[2] ?? '', 10);
     return day;
   };
 

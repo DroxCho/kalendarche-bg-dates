@@ -84,7 +84,7 @@ export function RecurringEventEditor({
   const [editIcon, setEditIcon] = useState<EventIcon>('heart');
   const [editColor, setEditColor] = useState<EventColor>('purple');
 
-  const [, monthStr, dayStr] = date.split('-');
+  const [, monthStr = '', dayStr = ''] = date.split('-');
   const month = parseInt(monthStr, 10);
   const day = parseInt(dayStr, 10);
 

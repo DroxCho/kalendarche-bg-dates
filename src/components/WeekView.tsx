@@ -114,7 +114,7 @@ export function WeekView(props: WeekViewProps) {
   };
   const handleToday = () => onDateChange(new Date());
 
-  const weekEnd = days[6];
+  const weekEnd = days[6] ?? weekStart;
   const sameMonth = weekStart.getMonth() === weekEnd.getMonth();
   const months = isEnglish ? ENGLISH_MONTHS_FULL : BULGARIAN_MONTHS;
   const headerLabel = sameMonth
@@ -216,7 +216,7 @@ export function WeekView(props: WeekViewProps) {
                   {dayEvents.length > 0 && <Heart className="w-3.5 h-3.5 text-purple-500" />}
                 </div>
               </div>
-              <div className="mb-1"><LeaveCellBars segments={leaveSegments[idx]} date={ds} /></div>
+              <div className="mb-1"><LeaveCellBars segments={leaveSegments[idx] ?? []} date={ds} /></div>
               <div className="space-y-1 flex-1">
                 {visibleHolidays.slice(0, 4).map((h, i) => (
                   <div

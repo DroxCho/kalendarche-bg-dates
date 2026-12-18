@@ -9,7 +9,7 @@ export interface Holiday {
   type: HolidayType;
   nonWorking?: boolean; // Official non-working public holiday
   namedayNames?: string[];
-  description?: string;
+  description?: string | undefined;
   descriptionEn?: string;
   vacationDates?: string[]; // Working dates belonging to the same leave suggestion
   sourceUrl?: string;
@@ -380,7 +380,7 @@ function getHolidaysForYear(year: number): Holiday[] {
     .filter(h => h.nonWorking && !easterHolidayNames.has(h.name))
     .sort((a, b) => a.date.localeCompare(b.date))
     .forEach(h => {
-      const [y, m, d] = h.date.split('-').map(Number);
+      const [y = NaN, m = NaN, d = NaN] = h.date.split('-').map(Number);
       const holidayDate = new Date(y, m - 1, d);
       const weekday = holidayDate.getDay();
       if (weekday !== 0 && weekday !== 6) return;

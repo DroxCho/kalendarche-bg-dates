@@ -93,13 +93,13 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
   const { user } = useAuth();
   
   
-  const currentMonth = months[currentIndex];
+  const currentMonth = months[currentIndex] ?? { year: currentDate.getFullYear(), month: currentDate.getMonth() };
 
   // Handle shared URL on mount
   useEffect(() => {
     const dateStr = parseUrlDate();
     if (dateStr) {
-      const [year, month, day] = dateStr.split('-').map(Number);
+      const [year = NaN, month = NaN, day = NaN] = dateStr.split('-').map(Number);
       const date = new Date(year, month - 1, day);
       
       // Navigate to the month
@@ -118,7 +118,7 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
   }, [months]);
 
   const handleSearchDateSelect = useCallback((dateString: string) => {
-    const [year, monthNumber, day] = dateString.split('-').map(Number);
+    const [year = NaN, monthNumber = NaN, day = NaN] = dateString.split('-').map(Number);
     const month = monthNumber - 1;
     const date = new Date(year, month, day);
     const index = months.findIndex(m => m.year === year && m.month === month);
@@ -189,6 +189,7 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
       }, 100);
       return () => clearTimeout(timeout);
     }
+    return undefined;
   }, [printAll]);
 
   const portalTarget = document.getElementById('export-print-portal');

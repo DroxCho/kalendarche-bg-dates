@@ -152,7 +152,7 @@ function MiniMonth({ year, month, onMonthClick, activeFilters }: { year: number;
               title={day.holidays.map(h => h.name).join(', ')}
             >
               <span className="block h-4">{day.dayNumber}</span>
-              {day.isCurrentMonth && <LeaveCellBars segments={leaveSegments[index]} date={formatDateString(day.date)} compact />}
+              {day.isCurrentMonth && <LeaveCellBars segments={leaveSegments[index] ?? []} date={formatDateString(day.date)} compact />}
               {/* Holiday indicators */}
               {day.isCurrentMonth && (hasFasting || hasFolk || hasNameday) && !isToday && (
                 <div className="absolute -top-0.5 -right-0.5 flex gap-0">

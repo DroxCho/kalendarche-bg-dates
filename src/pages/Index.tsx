@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { useTranslation } from 'react-i18next';
 import { BulgarianCalendar, type CalendarViewMode } from '@/components/BulgarianCalendar';
 import { useAuth } from '@/hooks/useAuth';
@@ -42,8 +42,8 @@ const Index = () => {
         
         if (data?.avatar_url) {
           setAvatarUrl(data.avatar_url);
-        } else if (user.user_metadata?.avatar_url) {
-          setAvatarUrl(user.user_metadata.avatar_url);
+        } else if (user.user_metadata?.["avatar_url"]) {
+          setAvatarUrl(user.user_metadata["avatar_url"]);
         }
       } catch (error) {
         console.error('Error loading avatar:', error);
@@ -82,7 +82,7 @@ const Index = () => {
                     <DropdownMenuTrigger asChild>
                       <Avatar className="h-9 w-9 cursor-pointer border-2 border-border hover:border-primary transition-colors">
                         <AvatarImage
-                          src={avatarUrl || user.user_metadata?.avatar_url}
+                          src={avatarUrl || user.user_metadata?.["avatar_url"]}
                           alt={t('profile.avatar')}
                         />
                         <AvatarFallback className="bg-primary/10 text-primary text-sm font-medium">

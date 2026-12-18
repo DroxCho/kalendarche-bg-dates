@@ -41,7 +41,7 @@ export function useCalendarNotes(onImport?: (result: ImportResult) => void) {
             if (!grouped[note.date]) {
               grouped[note.date] = [];
             }
-            grouped[note.date].push({
+            grouped[note.date]!.push({
               id: note.id,
               text: note.text,
               createdAt: new Date(note.created_at).getTime()
@@ -140,7 +140,7 @@ export function useCalendarNotes(onImport?: (result: ImportResult) => void) {
               if (!newNotes[note.date]) {
                 newNotes[note.date] = [];
               }
-              newNotes[note.date].push({
+              newNotes[note.date]!.push({
                 id: note.id,
                 text: note.text,
                 createdAt: new Date(note.created_at).getTime()

@@ -1,0 +1,546 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-ring-offset-background: hsl(var(--background));
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  /* Ported from the pre-migration tailwind.config.ts */
+  --color-holiday-national: hsl(var(--holiday-national));
+  --color-holiday-orthodox: hsl(var(--holiday-orthodox));
+  --color-holiday-nonworking: hsl(var(--holiday-nonworking));
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-fade-in: fade-in 0.3s ease-out;
+  --animate-slide-in: slide-in 0.3s ease-out;
+
+  @keyframes accordion-down {
+    from { height: 0; }
+    to { height: var(--radix-accordion-content-height); }
+  }
+  @keyframes accordion-up {
+    from { height: var(--radix-accordion-content-height); }
+    to { height: 0; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+}
+
+:root {
+  --background: 40 30% 97%;
+  --foreground: 0 20% 15%;
+
+  --card: 40 25% 95%;
+  --card-foreground: 0 20% 15%;
+
+  --popover: 40 30% 97%;
+  --popover-foreground: 0 20% 15%;
+
+  --primary: 348 70% 35%;
+  --primary-foreground: 40 30% 97%;
+
+  --secondary: 40 45% 88%;
+  --secondary-foreground: 0 20% 15%;
+
+  --muted: 40 20% 92%;
+  --muted-foreground: 0 10% 45%;
+
+  --accent: 43 75% 55%;
+  --accent-foreground: 0 20% 15%;
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 40 30% 97%;
+
+  --border: 40 20% 85%;
+  --input: 40 20% 85%;
+  --ring: 348 70% 35%;
+
+  --radius: 0.5rem;
+
+  /* Custom calendar colors */
+  --holiday-national: 348 75% 45%;
+  --holiday-orthodox: 43 80% 50%;
+  --holiday-nonworking: 0 70% 50%;
+  --holiday-nameday: 280 60% 55%;
+  --holiday-folk: 25 85% 55%;
+  --holiday-fasting: 260 50% 50%;
+  --holiday-vacation: 175 75% 30%;
+  --day-today: 348 70% 35%;
+  --day-saturday: 210 80% 55%;
+  --day-saturday-bg: 210 80% 95%;
+  --day-sunday: 0 70% 50%;
+  --day-sunday-bg: 0 70% 95%;
+
+  /* Fonts */
+  --font-display: 'Cormorant Garamond', serif;
+  --font-body: 'Inter', sans-serif;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.05);
+  --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.1), 0 2px 4px -2px hsl(0 0% 0% / 0.1);
+  --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.1), 0 4px 6px -4px hsl(0 0% 0% / 0.1);
+
+  /* shadcn chart and sidebar tokens (template defaults) */
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: 0 15% 10%;
+  --foreground: 40 25% 95%;
+
+  --card: 0 15% 12%;
+  --card-foreground: 40 25% 95%;
+
+  --popover: 0 15% 12%;
+  --popover-foreground: 40 25% 95%;
+
+  --primary: 348 65% 50%;
+  --primary-foreground: 40 30% 97%;
+
+  --secondary: 0 10% 20%;
+  --secondary-foreground: 40 25% 95%;
+
+  --muted: 0 10% 18%;
+  --muted-foreground: 40 15% 60%;
+
+  --accent: 43 70% 50%;
+  --accent-foreground: 0 20% 10%;
+
+  --destructive: 0 62% 30%;
+  --destructive-foreground: 40 30% 97%;
+
+  --border: 0 10% 20%;
+  --input: 0 10% 20%;
+  --ring: 348 65% 50%;
+
+  --holiday-national: 348 70% 55%;
+  --holiday-orthodox: 43 75% 55%;
+  --holiday-nonworking: 0 65% 55%;
+  --holiday-nameday: 280 55% 60%;
+  --holiday-folk: 25 80% 60%;
+  --holiday-fasting: 260 45% 55%;
+  --holiday-vacation: 175 65% 35%;
+  --day-today: 348 65% 50%;
+  --day-saturday: 210 75% 60%;
+  --day-saturday-bg: 210 50% 20%;
+  --day-sunday: 0 65% 55%;
+  --day-sunday-bg: 0 40% 18%;
+
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+}
+
+@utility font-body {
+  font-family: var(--font-body);
+}
+
+/* Ported from tailwind.config.ts: centered container, 2rem padding, 1400px cap */
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  max-width: none;
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
+
+/* Unlayered on purpose: these must win over utility classes, as they did before the upgrade. */
+.date-dialog :is(h1, h2, h3, h4, h5, h6, .date-dialog-heading) {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+.date-dialog button:not(.absolute) {
+  height: auto;
+  min-height: 2rem;
+  min-width: 2rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: calc(var(--radius) - 2px);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  gap: 0.375rem;
+}
+
+.date-dialog button:not(.absolute):is(.w-7, .w-8, .w-10, [aria-label]):has(> svg) {
+  width: 2rem;
+  padding: 0.375rem;
+}
+
+.date-dialog button:not(.absolute) svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+
+@layer components {
+  .calendar-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .calendar-day {
+    @apply relative flex flex-col items-center justify-start p-0.5 sm:p-1 border border-border/50 transition-all duration-200 min-w-0;
+    min-height: clamp(58px, 10vw, 110px);
+  }
+
+  .calendar-day:hover {
+    @apply bg-secondary/50;
+  }
+
+  .calendar-day-number {
+    @apply text-xs sm:text-sm md:text-base font-medium min-h-[1.5rem] sm:min-h-[1.75rem] flex items-center justify-center;
+  }
+
+  .calendar-day-saturday {
+    @apply bg-[hsl(var(--day-saturday-bg))];
+  }
+
+  .calendar-day-sunday {
+    @apply bg-[hsl(var(--day-sunday-bg))];
+  }
+
+  .calendar-day-nonworking {
+    @apply bg-[hsl(var(--day-sunday-bg))];
+  }
+
+  .calendar-day-today {
+    @apply ring-2 ring-[hsl(var(--day-today))] ring-inset;
+  }
+
+  .holiday-badge {
+    @apply text-[9px] sm:text-[10px] md:text-xs px-0.5 sm:px-1 py-0.5 rounded-sm mt-0.5 sm:mt-1 leading-tight w-full flex items-center gap-0.5 overflow-hidden;
+  }
+
+  .custom-event-bar {
+    @apply relative z-10 self-stretch -mx-[3px] sm:-mx-[5px] mt-0.5 px-1 py-0.5 min-h-5 text-[9px] sm:text-[10px] leading-tight text-white overflow-visible flex items-center gap-1;
+  }
+
+
+  .holiday-national {
+    @apply bg-[hsl(var(--holiday-national))] text-primary-foreground;
+  }
+
+  .holiday-orthodox {
+    @apply bg-[hsl(var(--holiday-orthodox))] text-accent-foreground;
+  }
+
+  .holiday-nonworking {
+    @apply bg-[hsl(var(--holiday-nonworking))] text-primary-foreground;
+  }
+
+  .holiday-nameday {
+    @apply bg-[hsl(var(--holiday-nameday))] text-primary-foreground;
+  }
+
+  .holiday-folk {
+    @apply bg-[hsl(var(--holiday-folk))] text-primary-foreground;
+  }
+
+  .holiday-vacation {
+    @apply bg-[hsl(var(--holiday-vacation))] text-white;
+  }
+
+  .holiday-fasting {
+    @apply bg-[hsl(var(--holiday-fasting))] text-primary-foreground;
+  }
+}
+
+/* Hide Netlify public HUD badge */
+iframe[src*="/.netlify/scripts/hud"],
+iframe[src*="app.netlify.com"],
+button[aria-label*="Powered by Netlify"],
+button[title*="Powered by Netlify"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Hide Lovable badge/overlay */
+iframe[src*="lovable.app"],
+iframe[src*="lovable.dev"],
+button[aria-label*="Lovable"],
+button[title*="Lovable"],
+a[aria-label*="Lovable"],
+a[title*="Lovable"],
+a[href*="lovable.app"],
+a[href*="lovable.dev"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Print styles */
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  :root {
+    /* High contrast print-friendly colors */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    --border: 0 0% 70%;
+    --muted-foreground: 0 0% 30%;
+    
+    /* Print-optimized holiday colors - darker for better contrast */
+    --holiday-national: 348 80% 35%;
+    --holiday-orthodox: 43 85% 40%;
+    --holiday-nonworking: 0 75% 40%;
+    --holiday-nameday: 280 65% 45%;
+    --holiday-folk: 25 90% 45%;
+    --holiday-fasting: 260 55% 40%;
+    --day-today: 0 0% 0%;
+    --day-saturday: 210 85% 40%;
+    --day-saturday-bg: 210 30% 92%;
+    --day-sunday: 0 75% 40%;
+    --day-sunday-bg: 0 30% 92%;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  
+  .print\:hidden {
+    display: none !important;
+  }
+  
+  .calendar-day {
+    min-height: 60px;
+    border-color: rgba(0, 0, 0, 0.25) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .calendar-day-number {
+    color: black !important;
+    font-weight: 600 !important;
+  }
+
+  .calendar-day-saturday .calendar-day-number {
+    color: hsl(210, 85%, 35%) !important;
+  }
+
+  .calendar-day-sunday .calendar-day-number {
+    color: hsl(0, 75%, 35%) !important;
+  }
+  
+  .calendar-day-saturday,
+  .calendar-day-sunday,
+  .calendar-day-nonworking {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .calendar-day-today {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  .calendar-day-today .calendar-day-number {
+    background: none !important;
+    color: inherit !important;
+    border-radius: 0 !important;
+  }
+  
+  .holiday-badge {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    font-weight: 500 !important;
+  }
+  
+  .holiday-national,
+  .holiday-orthodox,
+  .holiday-nonworking,
+  .holiday-nameday,
+  .holiday-folk,
+  .holiday-fasting {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    color: white !important;
+  }
+
+  /* Weekday headers */
+  .calendar-header {
+    background: hsl(0, 0%, 95%) !important;
+    color: black !important;
+    font-weight: 700 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Ensure SVG icons are visible in print */
+  svg {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Force legend icons to display */
+  .legend-icon {
+    display: flex !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Legend text */
+  .text-muted-foreground {
+    color: black !important;
+  }
+
+  /* Print all calendar page breaks */
+  .print-month-page {
+    page-break-after: always;
+    break-after: page;
+    padding-bottom: 1rem;
+  }
+
+  .print-month-page:last-child {
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  /* Month title */
+  h2 {
+    color: black !important;
+  }
+
+  /* Fasting icon in corner */
+  .fasting-icon {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Card backgrounds */
+  .bg-card {
+    background: white !important;
+  }
+
+  /* Border styling */
+  .border-border {
+    border-color: rgba(0, 0, 0, 0.2) !important;
+  }
+}

@@ -1,0 +1,5 @@
+{"functions": [
+  {"name": "chat", "classification": "internal-only", "signal": "raw fetch from src/components/ChatBot.tsx; streams a custom response, so moved to server route src/routes/api/chat.ts", "outcome": "migrated"},
+  {"name": "daily-wish", "classification": "internal-only", "signal": "invoked from src/components/DailyWish.tsx", "outcome": "migrated"},
+  {"name": "send-birthday-reminders", "classification": "cron target", "signal": "cron.schedule in supabase/migrations/20260502161937_*.sql; verify_jwt=false with x-cron-secret", "outcome": "left"}
+]}

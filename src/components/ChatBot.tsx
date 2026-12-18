@@ -26,7 +26,7 @@ type SavedConversation = {
   savedAt: string;
 };
 
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
+const CHAT_URL = "/api/chat";
 const STORAGE_KEY = "chatbot_conversations";
 const EVENT_MARKER = /<!--CALENDAR_EVENT:(\{[^\n]*\})-->/g;
 const VALID_COLORS: CustomEventColor[] = ["blue", "green", "purple", "orange", "red"];
@@ -45,11 +45,11 @@ function parseEventSuggestion(content: string): EventSuggestion | null {
 
   try {
     const value = JSON.parse(raw) as Record<string, unknown>;
-    const title = typeof value.title === "string" ? value.title.trim().slice(0, 120) : "";
-    const startDate = typeof value.startDate === "string" ? value.startDate : "";
-    const startTime = typeof value.startTime === "string" ? value.startTime : null;
-    const color = VALID_COLORS.includes(value.color as CustomEventColor)
-      ? value.color as CustomEventColor
+    const title = typeof value["title"] === "string" ? value["title"].trim().slice(0, 120) : "";
+    const startDate = typeof value["startDate"] === "string" ? value["startDate"] : "";
+    const startTime = typeof value["startTime"] === "string" ? value["startTime"] : null;
+    const color = VALID_COLORS.includes(value["color"] as CustomEventColor)
+      ? value["color"] as CustomEventColor
       : "blue";
     if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return null;
     if (startTime !== null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)) return null;
@@ -64,7 +64,7 @@ function stripEventMarker(content: string): string {
 }
 
 function addOneHour(time: string): string {
-  const [hours, minutes] = time.split(":").map(Number);
+  const [hours = NaN, minutes] = time.split(":").map(Number);
   return `${String((hours + 1) % 24).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }
 
@@ -555,7 +555,7 @@ const ChatBot = () => {
                 <input
                   ref={inputRef}
                   type="text"
-                  className="flex-1 rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="flex-1 rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
                   placeholder={isBg ? "Напишете съобщение..." : "Type a message..."}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}

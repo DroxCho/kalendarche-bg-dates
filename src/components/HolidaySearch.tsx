@@ -38,7 +38,7 @@ export function HolidaySearch({ onSelectDate }: HolidaySearchProps) {
   };
 
   const formatFullDate = (dateString: string): string => {
-    const [yearStr, monthStr, dayStr] = dateString.split('-');
+    const [yearStr = '', monthStr = '', dayStr = ''] = dateString.split('-');
     const day = parseInt(dayStr, 10);
     const month = parseInt(monthStr, 10) - 1;
     const year = parseInt(yearStr, 10);
@@ -55,7 +55,7 @@ export function HolidaySearch({ onSelectDate }: HolidaySearchProps) {
     
     // Try to parse as date in formats: DD-MM-YYYY, DD-MM, DD
     const dateParts = normalizedQuery.split('-').map(p => parseInt(p, 10));
-    const hasDateQuery = dateParts.length >= 1 && !isNaN(dateParts[0]);
+    const hasDateQuery = dateParts.length >= 1 && !isNaN(dateParts[0] ?? NaN);
     
     return allHolidays
       .filter(h => {
@@ -66,7 +66,7 @@ export function HolidaySearch({ onSelectDate }: HolidaySearchProps) {
         
         // Date matching
         if (hasDateQuery) {
-          const [yearStr, monthStr, dayStr] = h.date.split('-');
+          const [yearStr = '', monthStr = '', dayStr = ''] = h.date.split('-');
           const hDay = parseInt(dayStr, 10);
           const hMonth = parseInt(monthStr, 10);
           const hYear = parseInt(yearStr, 10);

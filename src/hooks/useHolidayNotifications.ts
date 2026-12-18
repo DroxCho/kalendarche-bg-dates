@@ -217,6 +217,7 @@ export function useHolidayNotifications() {
       const interval = setInterval(checkAndNotify, 60 * 60 * 1000);
       return () => clearInterval(interval);
     }
+    return undefined;
   }, [notificationsEnabled, checkAndNotify, isNative]);
 
   return {

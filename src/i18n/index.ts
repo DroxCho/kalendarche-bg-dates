@@ -9,6 +9,7 @@ const SETTINGS_STORAGE_KEY = 'bulgarian-calendar-app-settings';
 
 // Get saved language from app settings
 const getSavedLanguage = (): string => {
+  if (typeof window === 'undefined') return 'bg';
   try {
     const stored = localStorage.getItem(SETTINGS_STORAGE_KEY);
     if (stored) {

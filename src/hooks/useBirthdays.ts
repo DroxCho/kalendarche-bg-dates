@@ -10,7 +10,7 @@ export interface Birthday {
   name: string;
   month: number; // 1-12
   day: number;   // 1-31
-  year?: number; // Optional birth year
+  year?: number | undefined; // Optional birth year
   createdAt: number;
 }
 
@@ -235,7 +235,7 @@ export function useBirthdays(onImport?: (result: ImportResult) => void) {
   }, [birthdays]);
 
   const getBirthdaysForDateString = useCallback((dateString: string): Birthday[] => {
-    const [, monthStr, dayStr] = dateString.split('-');
+    const [, monthStr = '', dayStr = ''] = dateString.split('-');
     const month = parseInt(monthStr, 10);
     const day = parseInt(dayStr, 10);
     return getBirthdaysForDate(month, day);

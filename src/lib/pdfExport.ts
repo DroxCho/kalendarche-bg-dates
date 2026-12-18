@@ -235,8 +235,10 @@ function drawIcon(pdf: jsPDF, iconType: string, cx: number, cy: number, size: nu
       if (starPoints.length > 2) {
         pdf.setFillColor(255, 255, 255);
         for (let i = 0; i < starPoints.length; i++) {
+          const current = starPoints[i];
           const next = starPoints[(i + 1) % starPoints.length];
-          pdf.line(starPoints[i][0], starPoints[i][1], next[0], next[1]);
+          if (!current || !next) continue;
+          pdf.line(current[0], current[1], next[0], next[1]);
         }
       }
       break;
@@ -331,7 +333,7 @@ function drawHolidayList(pdf: jsPDF, year: number, month: number, activeFilters:
 
     const x = marginLeft + col * colWidth;
     const y = startY + 3.5 + rowInCol * lineH;
-    const day = parseInt(h.date.split('-')[2], 10);
+    const day = parseInt(h.date.split('-')[2] ?? '', 10);
 
     let textColor: [number, number, number];
     switch (h.type) {
@@ -445,8 +447,10 @@ export async function exportAllToPDF(activeFilters: string[]) {
   const months = getMonthRange();
   
   for (let i = 0; i < months.length; i++) {
+    const monthEntry = months[i];
+    if (!monthEntry) continue;
     if (i > 0) pdf.addPage();
-    addMonthPage(pdf, months[i].year, months[i].month, activeFilters);
+    addMonthPage(pdf, monthEntry.year, monthEntry.month, activeFilters);
   }
   
   pdf.save('bulgarian-calendar-all.pdf');

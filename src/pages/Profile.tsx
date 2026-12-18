@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -73,9 +73,9 @@ const Profile = () => {
         
         if (data?.avatar_url) {
           setAvatarUrl(data.avatar_url);
-        } else if (user.user_metadata?.avatar_url) {
+        } else if (user.user_metadata?.["avatar_url"]) {
           // Fallback to OAuth avatar
-          setAvatarUrl(user.user_metadata.avatar_url);
+          setAvatarUrl(user.user_metadata["avatar_url"]);
         }
       } catch (error: unknown) {
         console.error('Error loading profile:', error);
@@ -203,7 +203,11 @@ const Profile = () => {
         .eq('user_id', user.id)
         .maybeSingle();
 
-      const updateData: Record<string, unknown> = {};
+      const updateData: {
+        email_birthday_reminders?: boolean;
+        email_recurring_reminders?: boolean;
+        reminder_days_before?: number;
+      } = {};
       if (updates.emailBirthday !== undefined) updateData.email_birthday_reminders = updates.emailBirthday;
       if (updates.emailRecurring !== undefined) updateData.email_recurring_reminders = updates.emailRecurring;
       if (updates.days !== undefined) updateData.reminder_days_before = parseInt(updates.days);

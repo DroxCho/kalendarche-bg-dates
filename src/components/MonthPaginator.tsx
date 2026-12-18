@@ -21,7 +21,8 @@ interface MonthPaginatorProps {
 export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showTodayButton }: MonthPaginatorProps) {
   const { t, i18n } = useTranslation();
   const months = getMonthRange();
-  const currentMonth = months[currentIndex];
+  const now = new Date();
+  const currentMonth = months[currentIndex] ?? { year: now.getFullYear(), month: now.getMonth() };
   const isEnglish = i18n.language === 'en';
   const sliderRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef<HTMLButtonElement>(null);
@@ -46,7 +47,7 @@ export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showT
   }, [currentIndex, isEnglish]);
 
   const getMonthName = (monthIndex: number) => {
-    return isEnglish ? ENGLISH_MONTHS[monthIndex] : BULGARIAN_MONTHS[monthIndex];
+    return (isEnglish ? ENGLISH_MONTHS[monthIndex] : BULGARIAN_MONTHS[monthIndex]) ?? '';
   };
 
   const handlePrevious = () => {

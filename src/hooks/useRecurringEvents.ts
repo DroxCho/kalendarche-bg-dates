@@ -14,7 +14,7 @@ export interface RecurringEvent {
   name: string;
   month: number; // 1-12
   day: number;   // 1-31
-  year?: number; // Optional start year (for calculating anniversaries)
+  year?: number | undefined; // Optional start year (for calculating anniversaries)
   eventType: EventType;
   icon: EventIcon;
   color: EventColor;

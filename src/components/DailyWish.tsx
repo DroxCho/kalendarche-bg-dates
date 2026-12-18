@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { getDailyWish } from '@/lib/dailyWish.functions';
 import { useCurrentDate } from '@/hooks/useCurrentDate';
 
 export function DailyWish({ language }: { language: string }) {
@@ -9,9 +9,9 @@ export function DailyWish({ language }: { language: string }) {
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['daily-wish', today.getFullYear(), today.getMonth(), today.getDate()],
     queryFn: async () => {
-      const { data, error } = await supabase.functions.invoke('daily-wish');
-      if (error || typeof data?.text !== 'string' || !data.text.trim()) throw new Error('Wish unavailable');
-      return data as { text: string; date: string };
+      const data = await getDailyWish();
+      if (typeof data?.text !== 'string' || !data.text.trim()) throw new Error('Wish unavailable');
+      return data;
     },
     staleTime: 15 * 60 * 1000,
     retry: 1,

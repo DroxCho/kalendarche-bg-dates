@@ -32,19 +32,19 @@ interface HolidayModalProps {
   date: Date | null;
   holidays: Holiday[];
   notes: CalendarNote[];
-  birthdays?: Birthday[];
-  recurringEvents?: RecurringEvent[];
-  onAddNote?: (date: string, text: string) => void;
-  onUpdateNote?: (date: string, noteId: string, text: string) => void;
-  onDeleteNote?: (date: string, noteId: string) => void;
-  onAddBirthday?: (name: string, month: number, day: number, year?: number) => void;
-  onUpdateBirthday?: (id: string, name: string, month: number, day: number, year?: number) => void;
-  onDeleteBirthday?: (id: string) => void;
-  calculateAge?: (birthday: Birthday, currentYear: number) => number | null;
-  onAddRecurringEvent?: (name: string, month: number, day: number, eventType: EventType, year?: number, icon?: EventIcon, color?: EventColor) => void;
-  onUpdateRecurringEvent?: (id: string, name: string, month: number, day: number, eventType: EventType, year?: number, icon?: EventIcon, color?: EventColor) => void;
-  onDeleteRecurringEvent?: (id: string) => void;
-  calculateYears?: (event: RecurringEvent, currentYear: number) => number | null;
+  birthdays?: Birthday[] | undefined;
+  recurringEvents?: RecurringEvent[] | undefined;
+  onAddNote?: ((date: string, text: string) => void) | undefined;
+  onUpdateNote?: ((date: string, noteId: string, text: string) => void) | undefined;
+  onDeleteNote?: ((date: string, noteId: string) => void) | undefined;
+  onAddBirthday?: ((name: string, month: number, day: number, year?: number) => void) | undefined;
+  onUpdateBirthday?: ((id: string, name: string, month: number, day: number, year?: number) => void) | undefined;
+  onDeleteBirthday?: ((id: string) => void) | undefined;
+  calculateAge?: ((birthday: Birthday, currentYear: number) => number | null) | undefined;
+  onAddRecurringEvent?: ((name: string, month: number, day: number, eventType: EventType, year?: number, icon?: EventIcon, color?: EventColor) => void) | undefined;
+  onUpdateRecurringEvent?: ((id: string, name: string, month: number, day: number, eventType: EventType, year?: number, icon?: EventIcon, color?: EventColor) => void) | undefined;
+  onDeleteRecurringEvent?: ((id: string) => void) | undefined;
+  calculateYears?: ((event: RecurringEvent, currentYear: number) => number | null) | undefined;
 }
 
 const holidayDescriptions: Record<string, string> = {

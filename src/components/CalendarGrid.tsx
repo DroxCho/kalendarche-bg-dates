@@ -53,8 +53,8 @@ type CustomEventSegData = {
   color: CustomEventColor;
   title: string;
   allDay: boolean;
-  startTime?: string;
-  endTime?: string;
+  startTime?: string | undefined;
+  endTime?: string | undefined;
   isStart: boolean;
   isEnd: boolean;
   isSuggestion: boolean;
@@ -247,10 +247,12 @@ export function CalendarGrid({
       ...(activeFilters?.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays), savedLeave) : []),
     ];
     const byCell: (CustomEventSegData | null)[][] = Array.from({ length: 42 }, () => []);
-    if (!events.length) return byCell;
+    const firstDay = days[0];
+    const lastDay = days[41];
+    if (!events.length || !firstDay || !lastDay) return byCell;
 
-    const firstDate = formatDateString(days[0].date);
-    const lastDate = formatDateString(days[41].date);
+    const firstDate = formatDateString(firstDay.date);
+    const lastDate = formatDateString(lastDay.date);
 
     const ranges: { ev: CustomEvent; from: number; to: number }[] = [];
     for (const ev of events) {
@@ -280,13 +282,17 @@ export function CalendarGrid({
         .sort((a, b) => a.from - b.from || a.to - b.to || a.ev.id.localeCompare(b.ev.id));
       const maxSlot = Math.min(inRow.length, 4);
       for (let c = rowStart; c <= rowEnd; c++) {
-        while (byCell[c].length < maxSlot) byCell[c].push(null);
+        const cell = byCell[c];
+        if (!cell) continue;
+        while (cell.length < maxSlot) cell.push(null);
       }
       inRow.slice(0, 4).forEach((rg, slot) => {
         const segFrom = Math.max(rg.from, rowStart);
         const segTo = Math.min(rg.to, rowEnd);
         for (let c = segFrom; c <= segTo; c++) {
-          byCell[c][slot] = {
+          const cell = byCell[c];
+          if (!cell) continue;
+          cell[slot] = {
             eventId: rg.ev.id,
             color: rg.ev.color,
             title: rg.ev.title,

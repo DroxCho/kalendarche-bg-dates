@@ -35,7 +35,7 @@ export function BirthdayEditor({
   const [editName, setEditName] = useState('');
   const [editYear, setEditYear] = useState('');
 
-  const [, monthStr, dayStr] = date.split('-');
+  const [, monthStr = '', dayStr = ''] = date.split('-');
   const month = parseInt(monthStr, 10);
   const day = parseInt(dayStr, 10);
 

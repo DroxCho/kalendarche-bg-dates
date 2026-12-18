@@ -46,7 +46,7 @@ export function HolidaySidebar({ year, month, showVacation = true }: HolidaySide
   };
 
   const formatDayMonth = (dateString: string): string => {
-    const [, monthStr, dayStr] = dateString.split('-');
+    const [, monthStr = '', dayStr = ''] = dateString.split('-');
     const day = parseInt(dayStr, 10);
     const monthIdx = parseInt(monthStr, 10) - 1;
     return `${day} ${getMonthName(monthIdx)}`;

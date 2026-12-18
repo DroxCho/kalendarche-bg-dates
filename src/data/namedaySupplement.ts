@@ -4,7 +4,7 @@ export interface NamedaySupplement {
   date: string;
   title: string;
   names: string[];
-  description?: string;
+  description?: string | undefined;
   sourceUrl: string;
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { parseWish } from '../../supabase/functions/daily-wish/parseWish';
+import { parseWish } from '../lib/parseWish';
 
 describe('imenidni.eu daily wish', () => {
   it('extracts the wish rather than unrelated blockquotes', () => {

@@ -6,7 +6,7 @@ const fontCache: { normal?: string; bold?: string } = {};
 function arrayBufferToBase64(arrayBuffer: ArrayBuffer) {
   const bytes = new Uint8Array(arrayBuffer);
   let binary = '';
-  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i] ?? 0);
   return btoa(binary);
 }
 

@@ -16,7 +16,7 @@ export function getLeaveCellSegments(dates: (string | null)[], events: CustomEve
     const rowDates = dates.slice(row, row + 7);
     const ranges = events.map(event => ({ event, indices: rowDates.flatMap((date, i) => date && event.startDate <= date && event.endDate >= date ? [i] : []) }))
       .filter(range => range.indices.length > 0)
-      .sort((a, b) => a.indices[0] - b.indices[0] || a.event.id.localeCompare(b.event.id));
+      .sort((a, b) => (a.indices[0] ?? 0) - (b.indices[0] ?? 0) || a.event.id.localeCompare(b.event.id));
     rowDates.forEach((_, i) => {
       cells[row + i] = ranges.map(({ event, indices }) => indices.includes(i)
         ? { event, isStart: i === indices[0], isEnd: i === indices[indices.length - 1] }
@@ -53,9 +53,11 @@ export function getSuggestedLeaveDisplayEvents(holidays: Holiday[], savedLeave: 
   for (const holiday of holidays) {
     if (holiday.type !== 'vacation') continue;
     const dates = [...(holiday.vacationDates ?? [holiday.date])].sort();
-    if (!dates.length) continue;
+    const firstDate = dates[0];
+    const lastDate = dates[dates.length - 1];
+    if (!firstDate || !lastDate) continue;
     const id = `suggestion:${dates.join(',')}`;
-    ranges.set(id, { id, title: holiday.name, startDate: dates[0], endDate: dates[dates.length - 1], allDay: true, color: 'green' });
+    ranges.set(id, { id, title: holiday.name, startDate: firstDate, endDate: lastDate, allDay: true, color: 'green' });
   }
   return [...ranges.values()].flatMap(range => {
     const uncovered: CustomEvent[] = [];

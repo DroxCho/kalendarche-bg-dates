@@ -9,23 +9,23 @@ export type CustomEventColor = 'blue' | 'green' | 'purple' | 'orange' | 'red';
 export interface CustomEvent {
   id: string;
   title: string;
-  description?: string;
+  description?: string | undefined;
   startDate: string; // YYYY-MM-DD
   endDate: string;   // YYYY-MM-DD
   allDay: boolean;
-  startTime?: string; // HH:MM
-  endTime?: string;   // HH:MM
+  startTime?: string | undefined; // HH:MM
+  endTime?: string | undefined;   // HH:MM
   color: CustomEventColor;
 }
 
 export interface CustomEventInput {
   title: string;
-  description?: string;
+  description?: string | undefined;
   startDate: string;
   endDate: string;
   allDay: boolean;
-  startTime?: string;
-  endTime?: string;
+  startTime?: string | undefined;
+  endTime?: string | undefined;
   color: CustomEventColor;
 }
 

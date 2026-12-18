@@ -1,105 +1,18 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
-import path from "path";
-import { componentTagger } from "lovable-tagger";
+// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
+// or the app will break with duplicate plugins:
+//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
+//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
+//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
+// Never set ssr.external or resolve.external: the Worker has no runtime module resolution, so
+// the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
+// hosting already compresses at the edge.
+// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-function getPackageName(id: string) {
-  const normalized = id.split('\\\\').join('/');
-  const parts = normalized.split('/node_modules/');
-  if (parts.length < 2) return null;
-
-  const modulePath = parts[1];
-  const segments = modulePath.split('/');
-
-  if (!segments[0]) return null;
-  if (segments[0].startsWith('@')) {
-    if (!segments[1]) return null;
-    return `${segments[0]}/${segments[1]}`;
-  }
-  return segments[0];
-}
-
-// https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
- base: "/",
- server: {
-   host: "::",
-   port: 8080,
+export default defineConfig({
+  tanstackStart: {
+    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
+    // nitro/vite builds from this
+    server: { entry: "server" },
   },
-  plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
-  },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes("node_modules")) {
-            const pkg = getPackageName(id);
-
-            if (pkg === "react" || pkg === "react-dom" || pkg === "scheduler" || pkg === "react-router" || pkg === "react-router-dom" || pkg === "@remix-run/router") {
-              return "react-core-vendor";
-            }
-
-            if (pkg === "@tanstack/react-query") {
-              return "query-vendor";
-            }
-
-            if (pkg === "lucide-react") {
-              return "icons-vendor";
-            }
-
-            if (id.includes("@supabase")) {
-              return "supabase-vendor";
-            }
-            if (id.includes("i18next") || id.includes("react-i18next")) {
-              return "i18n-vendor";
-            }
-            if (
-              id.includes("jspdf")
-            ) {
-              return "jspdf-vendor";
-            }
-            if (
-              id.includes("html2canvas") ||
-              id.includes("canvg")
-            ) {
-              return "print-vendor";
-            }
-            if (
-              id.includes("react-markdown") ||
-              id.includes("remark") ||
-              id.includes("rehype") ||
-              id.includes("micromark") ||
-              id.includes("mdast") ||
-              id.includes("hast") ||
-              id.includes("unist") ||
-              id.includes("vfile")
-            ) {
-              return "markdown-vendor";
-            }
-            if (id.includes("@radix-ui")) {
-              return "radix-vendor";
-            }
-
-            if (pkg === "zod" || pkg === "date-fns" || pkg === "clsx" || pkg === "class-variance-authority" || pkg === "tailwind-merge") {
-              return "utils-vendor";
-            }
-
-            return "vendor";
-          }
-
-          if (id.includes("/src/data/")) {
-            return "calendar-data";
-          }
-
-          if (id.includes("/src/lib/pdfExport") || id.includes("html2canvas") || id.includes("jspdf")) {
-            return "print-vendor";
-          }
-        },
-      },
-    },
-  },
-}));
+});
