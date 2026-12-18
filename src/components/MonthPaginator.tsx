@@ -158,8 +158,8 @@ export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showT
           <ChevronRight className="h-5 w-5" />
         </Button>
       </div>
-      <div className="mx-auto flex w-full max-w-xs items-center gap-3 px-3">
-        <div className="relative h-6 min-w-0 flex-1 rounded-full focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
+      <div className="flex w-full flex-col items-end">
+        <div className="relative h-6 w-full min-w-0 rounded-full focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
           <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-muted" aria-hidden="true">
             <span
               className="absolute top-0 h-1 w-8 rounded-full bg-primary/70 transition-[left,transform] duration-150 motion-reduce:transition-none"
