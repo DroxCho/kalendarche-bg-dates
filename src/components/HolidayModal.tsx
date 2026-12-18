@@ -210,7 +210,7 @@ export function HolidayModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100%-1.5rem)] max-w-3xl max-h-[90dvh] overflow-y-auto rounded-lg p-4 sm:p-6">
+      <DialogContent className="date-dialog w-[calc(100%-1.5rem)] max-w-3xl max-h-[90dvh] overflow-y-auto rounded-lg p-4 sm:p-6">
         <DailyWish language={lang} />
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
