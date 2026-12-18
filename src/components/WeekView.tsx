@@ -12,6 +12,7 @@ import {
   Holiday,
 } from '@/data/bulgarianHolidays';
 import { translateHolidayName } from '@/data/holidayTranslations';
+import { isIntermediateFastingDay } from '@/data/sidebarHolidays';
 import { HolidayType } from './HolidayFilter';
 import { HolidayModal } from './HolidayModal';
 import { CalendarNote } from '@/hooks/useCalendarNotes';
@@ -90,12 +91,6 @@ export function WeekView(props: WeekViewProps) {
   const filterHolidays = (hs: Holiday[]) =>
     activeFilters.length === 0 ? [] : hs.filter(h => activeFilters.includes(h.type));
 
-  const isOrdinaryFasting = (h: Holiday) => {
-    if (h.type !== 'fasting') return false;
-    const n = h.name.toLowerCase();
-    return n === 'сряда - постен ден' || n === 'петък - постен ден';
-  };
-
   const handlePrev = () => {
     const d = new Date(weekStart);
     d.setDate(d.getDate() - 7);
@@ -157,7 +152,7 @@ export function WeekView(props: WeekViewProps) {
         {days.map((date, idx) => {
           const ds = formatDateString(date);
           const allHolidays = getHolidaysForDate(ds);
-          const visibleHolidays = filterHolidays(allHolidays).filter(h => !isOrdinaryFasting(h));
+          const visibleHolidays = filterHolidays(allHolidays).filter(h => !isIntermediateFastingDay(h));
           const hasFasting = allHolidays.some(h => h.type === 'fasting');
           const hasNonWorking = hasNonWorkingHoliday(ds);
           const dayNotes = notes[ds] || [];

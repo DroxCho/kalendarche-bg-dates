@@ -15,6 +15,7 @@ import { CustomEvent, CustomEventColor } from '@/hooks/useCustomEvents';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useCurrentDate } from '@/hooks/useCurrentDate';
 import { mergeLeaveDisplayEvents, getSuggestedLeaveDisplayEvents } from '@/data/leaveDisplayRanges';
+import { isIntermediateFastingDay } from '@/data/sidebarHolidays';
 
 interface CalendarGridProps {
   year: number;
@@ -186,17 +187,10 @@ export function CalendarGrid({
     return holidays.filter(h => activeFilters.includes(h.type));
   };
 
-  // Check if a fasting holiday is an ordinary Wednesday/Friday fast
-  const isOrdinaryFastingDay = (holiday: Holiday): boolean => {
-    if (holiday.type !== 'fasting') return false;
-    const name = holiday.name.toLowerCase();
-    return name === 'сряда - постен ден' || name === 'петък - постен ден';
-  };
-
   // Check if a holiday should be displayed as a badge with name
   const shouldShowHolidayBadge = (holiday: Holiday): boolean => {
-    // Hide ordinary Wednesday/Friday fasting days (icon in corner is enough)
-    if (isOrdinaryFastingDay(holiday)) return false;
+    // Intermediate fasting dates retain only their corner icon.
+    if (isIntermediateFastingDay(holiday)) return false;
     return true;
   };
 
@@ -345,6 +339,7 @@ export function CalendarGrid({
           return (
             <div
               key={index}
+              data-testid={`calendar-day-${dateString}`}
               onClick={() => handleDayClick(day)}
               onDragOver={(e) => handleDragOver(e, dateString)}
               onDragLeave={handleDragLeave}
@@ -364,7 +359,7 @@ export function CalendarGrid({
                 <TooltipProvider delayDuration={200}>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <div className="absolute top-0.5 right-0.5 print:top-0 print:right-0 cursor-help">
+                      <div data-testid="fasting-icon" className="absolute top-0.5 right-0.5 print:top-0 print:right-0 cursor-help">
                         <Leaf className="w-3 h-3 text-[hsl(var(--holiday-fasting))]" />
                       </div>
                     </TooltipTrigger>
