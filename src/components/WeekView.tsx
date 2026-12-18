@@ -222,7 +222,7 @@ export function WeekView(props: WeekViewProps) {
                   <div
                     key={i}
                     className={cn(
-                      'text-[11px] px-1.5 py-0.5 rounded truncate text-white',
+                      'text-sm leading-5 px-1.5 py-1 rounded whitespace-normal break-words text-white',
                       h.type === 'national' && 'bg-[hsl(var(--holiday-national))]',
                       h.type === 'orthodox' && 'bg-[hsl(var(--holiday-orthodox))]',
                       h.type === 'nameday' && 'bg-[hsl(var(--holiday-nameday))]',
@@ -244,25 +244,25 @@ export function WeekView(props: WeekViewProps) {
                 {dayBirthdays.slice(0, 2).map(b => {
                   const age = calculateAge(b, date.getFullYear());
                   return (
-                    <div key={b.id} className="text-[11px] px-1.5 py-0.5 rounded bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300 truncate flex items-center gap-1">
+                    <div key={b.id} className="text-sm leading-5 px-1.5 py-1 rounded bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300 flex items-start gap-1">
                       <Cake className="w-3 h-3 shrink-0" />
-                      <span className="truncate">{b.name}{age !== null ? ` (${age})` : ''}</span>
+                      <span className="min-w-0 whitespace-normal break-words">{b.name}{age !== null ? ` (${age})` : ''}</span>
                     </div>
                   );
                 })}
                 {dayEvents.slice(0, 2).map(e => {
                   const yrs = calculateYears(e, date.getFullYear());
                   return (
-                    <div key={e.id} className="text-[11px] px-1.5 py-0.5 rounded bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 truncate flex items-center gap-1">
+                    <div key={e.id} className="text-sm leading-5 px-1.5 py-1 rounded bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 flex items-start gap-1">
                       <Heart className="w-3 h-3 shrink-0" />
-                      <span className="truncate">{e.name}{yrs !== null ? ` (${yrs})` : ''}</span>
+                      <span className="min-w-0 whitespace-normal break-words">{e.name}{yrs !== null ? ` (${yrs})` : ''}</span>
                     </div>
                   );
                 })}
                 {dayNotes.slice(0, 2).map(n => (
-                  <div key={n.id} className="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 truncate flex items-center gap-1">
+                  <div key={n.id} className="text-sm leading-5 px-1.5 py-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 flex items-start gap-1">
                     <StickyNote className="w-3 h-3 shrink-0" />
-                    <span className="truncate">{n.text}</span>
+                    <span className="min-w-0 whitespace-normal break-words">{n.text}</span>
                   </div>
                 ))}
               </div>
