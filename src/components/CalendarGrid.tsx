@@ -14,6 +14,7 @@ import { RecurringEvent, EventType, EventIcon, EventColor } from '@/hooks/useRec
 import { CustomEvent, CustomEventColor } from '@/hooks/useCustomEvents';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useCurrentDate } from '@/hooks/useCurrentDate';
+import { mergeLeaveDisplayEvents, getSuggestedLeaveDisplayEvents } from '@/data/leaveDisplayRanges';
 
 interface CalendarGridProps {
   year: number;
@@ -55,6 +56,7 @@ type CustomEventSegData = {
   endTime?: string;
   isStart: boolean;
   isEnd: boolean;
+  isSuggestion: boolean;
 };
 
 function getDaysInMonth(year: number, month: number): number {
@@ -242,7 +244,13 @@ export function CalendarGrid({
   // Build per-cell slot layout so multi-day custom events render as one continuous
   // bar across all the days they cover (splitting only at week-row boundaries).
   const customEventSegments = useMemo<(CustomEventSegData | null)[][]>(() => {
-    const events = customEventsCtx?.customEvents ?? [];
+    const events = [
+      ...mergeLeaveDisplayEvents(customEventsCtx?.customEvents ?? [], date => {
+        const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+        return day === 0 || day === 6 || hasNonWorkingHoliday(date);
+      }),
+      ...(activeFilters?.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays)) : []),
+    ];
     const byCell: (CustomEventSegData | null)[][] = Array.from({ length: 42 }, () => []);
     if (!events.length) return byCell;
 
@@ -290,14 +298,15 @@ export function CalendarGrid({
             allDay: rg.ev.allDay,
             startTime: rg.ev.startTime,
             endTime: rg.ev.endTime,
-            isStart: c === rg.from,
-            isEnd: c === rg.to,
+            isStart: c === segFrom,
+            isEnd: c === segTo,
+            isSuggestion: rg.ev.id.startsWith('suggestion:'),
           };
         }
       });
     }
     return byCell;
-  }, [days, customEventsCtx?.customEvents]);
+  }, [days, customEventsCtx?.customEvents, activeFilters]);
 
   return (
     <div className="animate-fade-in">
@@ -322,6 +331,7 @@ export function CalendarGrid({
       <div className="calendar-grid grid border-t border-l border-border rounded-lg overflow-hidden">
         {days.map((day, index) => {
           const filteredHolidays = filterHolidays(day.holidays);
+          const badgeHolidays = filteredHolidays.filter(holiday => holiday.type !== 'vacation' && shouldShowHolidayBadge(holiday));
           const hasFastingDay = day.holidays.some(h => h.type === 'fasting');
           const dateString = formatDateString(day.date);
           const hasNonWorking = hasNonWorkingHoliday(dateString);
@@ -485,24 +495,26 @@ export function CalendarGrid({
                     key={seg.eventId}
                     className={cn(
                       'custom-event-bar',
-                      color.bar,
+                      seg.isSuggestion ? 'holiday-vacation' : color.bar,
                       seg.isStart ? 'rounded-l-sm' : 'rounded-l-none',
                       seg.isEnd ? 'rounded-r-sm' : 'rounded-r-none',
                     )}
-                    title={`${seg.title}${seg.allDay ? '' : ` (${seg.startTime}–${seg.endTime})`}`}
+                    title={`${seg.isSuggestion ? translateHolidayName(seg.title, i18n.language) : seg.title}${seg.allDay ? '' : ` (${seg.startTime}–${seg.endTime})`}`}
+                    data-testid={seg.isSuggestion ? 'suggested-leave-bar' : 'saved-leave-bar'}
+                    data-date={dateString}
+                    data-range-id={seg.eventId}
                   >
                     {seg.isStart && (
                       <>
                         <CalendarRange className="w-2.5 h-2.5 shrink-0" />
-                        <span className="truncate">{seg.title}{!seg.allDay && seg.startTime ? ` ${seg.startTime}` : ''}</span>
+                        <span className="truncate">{seg.isSuggestion ? translateHolidayName(seg.title, i18n.language) : seg.title}{!seg.allDay && seg.startTime ? ` ${seg.startTime}` : ''}</span>
                       </>
                     )}
                   </div>
                 );
               })}
 
-              {filteredHolidays
-                .filter(holiday => shouldShowHolidayBadge(holiday))
+              {badgeHolidays
                 .slice(0, 3)
                 .map((holiday, hIndex) => {
                   const getHolidayIcon = () => {
@@ -542,9 +554,9 @@ export function CalendarGrid({
                   );
                 })}
               
-              {filteredHolidays.length > 3 && (
+              {badgeHolidays.length > 3 && (
                 <div className="text-[10px] text-muted-foreground mt-0.5 font-medium">
-                  +{filteredHolidays.length - 3} {t('notes.more')}
+                  +{badgeHolidays.length - 3} {t('notes.more')}
                 </div>
               )}
 

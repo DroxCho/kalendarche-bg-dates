@@ -1,0 +1,29 @@
+import { describe, expect, test } from 'bun:test';
+import { mergeLeaveDisplayEvents, getSuggestedLeaveDisplayEvents } from './leaveDisplayRanges';
+
+const event = (id, startDate, endDate = startDate) => ({ id, title: 'Отпуска', startDate, endDate, color: 'green', allDay: true });
+
+describe('continuous leave display ranges', () => {
+  test('joins consecutive saved leave dates without modifying their records', () => {
+    const saved = [event('1', '2026-09-21'), event('2', '2026-09-22'), event('3', '2026-09-23')];
+    expect(mergeLeaveDisplayEvents(saved, () => false)).toEqual([event('1', '2026-09-21', '2026-09-23')]);
+    expect(saved[0].endDate).toBe('2026-09-21');
+  });
+  test('bridges only non-working gaps within the same described leave plan', () => {
+    const saved = [event('1', '2026-03-02'), event('2', '2026-03-04', '2026-03-06')].map(e => ({ ...e, description: 'Same proposed week' }));
+    expect(mergeLeaveDisplayEvents(saved, date => date === '2026-03-03')).toHaveLength(1);
+    expect(mergeLeaveDisplayEvents(saved, () => false)).toHaveLength(2);
+  });
+  test('does not merge timed events or unrelated colors and titles', () => {
+    expect(mergeLeaveDisplayEvents([event('1', '2026-09-21'), { ...event('2', '2026-09-22'), allDay: false }], () => false)).toHaveLength(2);
+    expect(mergeLeaveDisplayEvents([event('1', '2026-09-21'), { ...event('2', '2026-09-22'), color: 'blue' }], () => false)).toHaveLength(2);
+  });
+  test('uses a single suggestion range across its proposed dates including the intervening holiday', () => {
+    const dates = ['2026-03-02', '2026-03-04', '2026-03-05', '2026-03-06'];
+    const holidays = dates.map(date => ({ date, name: 'Предложение за отпуска', type: 'vacation', vacationDates: dates }));
+    const result = getSuggestedLeaveDisplayEvents(holidays);
+    expect(result).toHaveLength(1);
+    expect(result[0].startDate).toBe('2026-03-02');
+    expect(result[0].endDate).toBe('2026-03-06');
+  });
+});
