@@ -172,6 +172,7 @@ export function PrintPreview({
               <h2 className="text-2xl font-bold text-center mb-4">{year}</h2>
               <YearView 
                 year={year} 
+                activeFilters={activeFilters}
                 onMonthClick={() => {}}
               />
               <div className="mt-6">

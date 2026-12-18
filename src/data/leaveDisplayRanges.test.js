@@ -1,9 +1,31 @@
 import { describe, expect, test } from 'bun:test';
-import { mergeLeaveDisplayEvents, getSuggestedLeaveDisplayEvents, isSavedLeaveDate } from './leaveDisplayRanges';
+import { mergeLeaveDisplayEvents, getSuggestedLeaveDisplayEvents, isSavedLeaveDate, getLeaveCellSegments } from './leaveDisplayRanges';
 
 const event = (id, startDate, endDate = startDate) => ({ id, title: 'Отпуска', startDate, endDate, color: 'green', allDay: true });
 
 describe('continuous leave display ranges', () => {
+  test('continues saved leave on a new week with a new label and unchanged range', () => {
+    const dates = Array.from({ length: 14 }, (_, i) => `2026-09-${String(21 + i).padStart(2, '0')}`);
+    const saved = event('saved', '2026-09-21', '2026-09-29');
+    const cells = getLeaveCellSegments(dates, [saved]);
+    expect(cells[0][0].isStart).toBe(true);
+    expect(cells[6][0].isEnd).toBe(true);
+    expect(cells[7][0].isStart).toBe(true);
+    expect(cells[8][0].isEnd).toBe(true);
+    expect(cells[9][0]).toBe(null);
+    expect(saved.endDate).toBe('2026-09-29');
+  });
+  test('keeps overlapping events in stable lanes and clips yearly month padding', () => {
+    const cells = getLeaveCellSegments([null, '2026-03-02', '2026-03-03', '2026-03-04', '2026-03-05', null, null], [
+      event('first', '2026-03-01', '2026-03-04'), event('second', '2026-03-03', '2026-03-06'),
+    ]);
+    expect(cells[0]).toEqual([null, null]);
+    expect(cells[1][0].isStart).toBe(true);
+    expect(cells[1][1]).toBe(null);
+    expect(cells[2].map(s => s.event.id)).toEqual(['first', 'second']);
+    expect(cells[4][0]).toBe(null);
+    expect(cells[4][1].isEnd).toBe(true);
+  });
   const dates = ['2026-03-02', '2026-03-04', '2026-03-05', '2026-03-06'];
   const suggestion = [{ date: dates[0], name: 'Предложение за отпуска', type: 'vacation', vacationDates: dates }];
   test('hides a fully covered suggestion after grouping saved leave', () => {

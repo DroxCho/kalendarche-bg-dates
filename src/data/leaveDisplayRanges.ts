@@ -3,6 +3,29 @@ import type { Holiday } from './bulgarianHolidays';
 
 const nextDate = (date: string) => new Date(new Date(`${date}T00:00:00Z`).getTime() + 86400000).toISOString().slice(0, 10);
 
+export interface LeaveCellSegment {
+  event: CustomEvent;
+  isStart: boolean;
+  isEnd: boolean;
+}
+
+/** Stable row lanes keep bars aligned, splitting only at row or visible-month boundaries. */
+export function getLeaveCellSegments(dates: (string | null)[], events: CustomEvent[]): (LeaveCellSegment | null)[][] {
+  const cells: (LeaveCellSegment | null)[][] = dates.map(() => []);
+  for (let row = 0; row < dates.length; row += 7) {
+    const rowDates = dates.slice(row, row + 7);
+    const ranges = events.map(event => ({ event, indices: rowDates.flatMap((date, i) => date && event.startDate <= date && event.endDate >= date ? [i] : []) }))
+      .filter(range => range.indices.length > 0)
+      .sort((a, b) => a.indices[0] - b.indices[0] || a.event.id.localeCompare(b.event.id));
+    rowDates.forEach((_, i) => {
+      cells[row + i] = ranges.map(({ event, indices }) => indices.includes(i)
+        ? { event, isStart: i === indices[0], isEnd: i === indices[indices.length - 1] }
+        : null);
+    });
+  }
+  return cells;
+}
+
 // Display-only grouping: never changes the individually saved leave dates.
 export function mergeLeaveDisplayEvents(events: CustomEvent[], isOff: (date: string) => boolean): CustomEvent[] {
   const result: CustomEvent[] = [];

@@ -294,6 +294,7 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
             <div>
               <YearView
                 year={currentMonth.year}
+                activeFilters={activeFilters}
                 onMonthClick={handleYearMonthClick}
               />
               <div className="mt-6 hidden print:block">

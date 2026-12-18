@@ -2,10 +2,15 @@ import { useMemo } from 'react';
 import { BULGARIAN_MONTHS, BULGARIAN_DAYS, getHolidaysForDate, hasNonWorkingHoliday, Holiday } from '@/data/bulgarianHolidays';
 import { cn } from '@/lib/utils';
 import { Leaf, Flag, Cross } from 'lucide-react';
+import { useCustomEventsContext } from '@/hooks/useCustomEventsContext';
+import { getLeaveCellSegments, getSuggestedLeaveDisplayEvents, mergeLeaveDisplayEvents } from '@/data/leaveDisplayRanges';
+import { LeaveCellBars } from './LeaveCellBars';
+import type { HolidayType } from './HolidayFilter';
 
 interface YearViewProps {
   year: number;
   onMonthClick: (month: number) => void;
+  activeFilters: HolidayType[];
 }
 
 function getDaysInMonth(year: number, month: number): number {
@@ -24,7 +29,8 @@ function formatDateString(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function MiniMonth({ year, month, onMonthClick }: { year: number; month: number; onMonthClick: () => void }) {
+function MiniMonth({ year, month, onMonthClick, activeFilters }: { year: number; month: number; onMonthClick: () => void; activeFilters: HolidayType[] }) {
+  const customEventsCtx = useCustomEventsContext();
   const days = useMemo(() => {
     const result: { date: Date; dayNumber: number; isCurrentMonth: boolean; holidays: Holiday[] }[] = [];
     const daysInMonth = getDaysInMonth(year, month);
@@ -76,6 +82,15 @@ function MiniMonth({ year, month, onMonthClick }: { year: number; month: number;
     return result;
   }, [year, month]);
 
+  const leaveSegments = useMemo(() => {
+    const saved = mergeLeaveDisplayEvents(customEventsCtx?.customEvents ?? [], ds => {
+      const weekday = new Date(`${ds}T00:00:00Z`).getUTCDay();
+      return weekday === 0 || weekday === 6 || hasNonWorkingHoliday(ds);
+    });
+    const suggestions = activeFilters.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays), saved) : [];
+    return getLeaveCellSegments(days.map(day => day.isCurrentMonth ? formatDateString(day.date) : null), [...saved, ...suggestions]);
+  }, [days, customEventsCtx?.customEvents, activeFilters]);
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -83,6 +98,7 @@ function MiniMonth({ year, month, onMonthClick }: { year: number; month: number;
     <div 
       className="bg-card border border-border rounded-lg p-2 cursor-pointer hover:shadow-md transition-shadow"
       onClick={onMonthClick}
+      data-testid={`year-month-${month + 1}`}
     >
       <h3 className="text-sm font-semibold text-center mb-1 text-foreground">
         {BULGARIAN_MONTHS[month]}
@@ -123,7 +139,7 @@ function MiniMonth({ year, month, onMonthClick }: { year: number; month: number;
             <div
               key={index}
               className={cn(
-                "relative w-full aspect-square flex items-center justify-center text-[9px]",
+                "relative w-full min-h-8 flex flex-col justify-start text-center text-[9px]",
                 !day.isCurrentMonth && "opacity-30",
                 day.isCurrentMonth && isSaturday && "text-[hsl(var(--day-saturday))]",
                 day.isCurrentMonth && isSunday && "text-[hsl(var(--day-sunday))]",
@@ -135,7 +151,8 @@ function MiniMonth({ year, month, onMonthClick }: { year: number; month: number;
               )}
               title={day.holidays.map(h => h.name).join(', ')}
             >
-              {day.dayNumber}
+              <span className="block h-4">{day.dayNumber}</span>
+              {day.isCurrentMonth && <LeaveCellBars segments={leaveSegments[index]} date={formatDateString(day.date)} compact />}
               {/* Holiday indicators */}
               {day.isCurrentMonth && (hasFasting || hasFolk || hasNameday) && !isToday && (
                 <div className="absolute -top-0.5 -right-0.5 flex gap-0">
@@ -151,7 +168,7 @@ function MiniMonth({ year, month, onMonthClick }: { year: number; month: number;
   );
 }
 
-export function YearView({ year, onMonthClick }: YearViewProps) {
+export function YearView({ year, onMonthClick, activeFilters }: YearViewProps) {
   return (
     <div className="animate-fade-in">
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -160,6 +177,7 @@ export function YearView({ year, onMonthClick }: YearViewProps) {
             key={month}
             year={year}
             month={month}
+            activeFilters={activeFilters}
             onMonthClick={() => onMonthClick(month)}
           />
         ))}

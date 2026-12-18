@@ -13,13 +13,13 @@ import {
 } from '@/data/bulgarianHolidays';
 import { translateHolidayName } from '@/data/holidayTranslations';
 import { isIntermediateFastingDay } from '@/data/sidebarHolidays';
-import { isSavedLeaveDate } from '@/data/leaveDisplayRanges';
+import { getLeaveCellSegments, getSuggestedLeaveDisplayEvents, mergeLeaveDisplayEvents } from '@/data/leaveDisplayRanges';
+import { LeaveCellBars } from './LeaveCellBars';
 import { HolidayType } from './HolidayFilter';
 import { HolidayModal } from './HolidayModal';
 import { CalendarNote } from '@/hooks/useCalendarNotes';
 import { Birthday } from '@/hooks/useBirthdays';
 import { RecurringEvent, EventType, EventIcon, EventColor } from '@/hooks/useRecurringEvents';
-import { CUSTOM_EVENT_COLORS } from './customEventColors';
 import { useCustomEventsContext } from '@/hooks/useCustomEventsContext';
 
 const ENGLISH_DAYS_FULL = [
@@ -89,6 +89,16 @@ export function WeekView(props: WeekViewProps) {
     });
   }, [weekStart]);
 
+  const leaveSegments = useMemo(() => {
+    const saved = mergeLeaveDisplayEvents(customEventsCtx?.customEvents ?? [], ds => {
+      const weekday = new Date(`${ds}T00:00:00Z`).getUTCDay();
+      return weekday === 0 || weekday === 6 || hasNonWorkingHoliday(ds);
+    });
+    const suggestions = activeFilters.includes('vacation')
+      ? getSuggestedLeaveDisplayEvents(days.flatMap(date => getHolidaysForDate(formatDateString(date))), saved) : [];
+    return getLeaveCellSegments(days.map(formatDateString), [...saved, ...suggestions]);
+  }, [days, customEventsCtx?.customEvents, activeFilters]);
+
   const filterHolidays = (hs: Holiday[]) =>
     activeFilters.length === 0 ? [] : hs.filter(h => activeFilters.includes(h.type));
 
@@ -149,13 +159,14 @@ export function WeekView(props: WeekViewProps) {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-7 gap-2 md:gap-1">
+      <div className="overflow-x-auto">
+      <div className="grid grid-cols-7 gap-0 min-w-[840px]" data-testid="weekly-calendar">
         {days.map((date, idx) => {
           const ds = formatDateString(date);
           const allHolidays = getHolidaysForDate(ds);
           const visibleHolidays = filterHolidays(allHolidays).filter(h =>
             !isIntermediateFastingDay(h) &&
-            !(h.type === 'vacation' && isSavedLeaveDate(ds, customEventsCtx?.customEvents ?? []))
+            h.type !== 'vacation'
           );
           const hasFasting = allHolidays.some(h => h.type === 'fasting');
           const hasNonWorking = hasNonWorkingHoliday(ds);
@@ -169,9 +180,10 @@ export function WeekView(props: WeekViewProps) {
           return (
             <button
               key={ds}
+              data-testid={`week-day-${ds}`}
               onClick={() => openDay(date)}
               className={cn(
-                'flex flex-col items-stretch text-left bg-card border border-border rounded-lg p-3 min-h-[480px] hover:bg-secondary/40 transition-colors',
+                'flex flex-col items-stretch text-left bg-card border-y border-l last:border-r border-border p-3 min-h-[480px] hover:bg-secondary/40 transition-colors',
                 isToday && 'ring-2 ring-primary ring-inset',
                 idx === 5 && 'bg-[hsl(var(--day-saturday-bg))]',
                 idx === 6 && 'bg-[hsl(var(--day-sunday-bg))]',
@@ -204,6 +216,7 @@ export function WeekView(props: WeekViewProps) {
                   {dayEvents.length > 0 && <Heart className="w-3.5 h-3.5 text-purple-500" />}
                 </div>
               </div>
+              <div className="mb-1"><LeaveCellBars segments={leaveSegments[idx]} date={ds} /></div>
               <div className="space-y-1 flex-1">
                 {visibleHolidays.slice(0, 4).map((h, i) => (
                   <div
@@ -246,16 +259,6 @@ export function WeekView(props: WeekViewProps) {
                     </div>
                   );
                 })}
-                {(customEventsCtx?.getCustomEventsForDate(ds) ?? []).slice(0, 3).map(ev => (
-                  <div
-                    key={ev.id}
-                    className={cn('text-[11px] px-1.5 py-0.5 rounded truncate flex items-center gap-1', CUSTOM_EVENT_COLORS[ev.color].chip)}
-                    title={`${ev.title}${ev.allDay ? '' : ` (${ev.startTime}–${ev.endTime})`}`}
-                  >
-                    <CalendarRange className="w-3 h-3 shrink-0" />
-                    <span className="truncate">{ev.title}{!ev.allDay && ev.startTime ? ` ${ev.startTime}` : ''}</span>
-                  </div>
-                ))}
                 {dayNotes.slice(0, 2).map(n => (
                   <div key={n.id} className="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 truncate flex items-center gap-1">
                     <StickyNote className="w-3 h-3 shrink-0" />
@@ -266,6 +269,7 @@ export function WeekView(props: WeekViewProps) {
             </button>
           );
         })}
+      </div>
       </div>
 
       <HolidayModal
