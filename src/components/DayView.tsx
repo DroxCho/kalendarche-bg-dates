@@ -55,6 +55,8 @@ interface DayViewProps {
   calculateYears: (event: RecurringEvent, currentYear: number) => number | null;
 }
 
+const vacationText = 'text-[hsl(var(--holiday-vacation))]';
+
 function formatDateString(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -172,11 +174,11 @@ export function DayView(props: DayViewProps) {
                   holiday.type === 'nonworking' && 'text-[hsl(var(--holiday-nonworking))]',
                 )} />
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-foreground">{translateHolidayName(holiday.name, i18n.language)}</h3>
-                  <p className="text-xs text-muted-foreground capitalize mt-0.5">{t(`holidays.${holiday.type}`)}</p>
-                  {desc && <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{desc}</p>}
+                  <h3 className={cn('font-semibold', holiday.type === 'vacation' ? vacationText : 'text-foreground')}>{translateHolidayName(holiday.name, i18n.language)}</h3>
+                  <p className={cn('text-xs capitalize mt-0.5', holiday.type === 'vacation' ? vacationText : 'text-muted-foreground')}>{t(`holidays.${holiday.type}`)}</p>
+                  {desc && <p className={cn('text-sm mt-2 leading-relaxed', holiday.type === 'vacation' ? vacationText : 'text-muted-foreground')}>{desc}</p>}
                   <NamedayDetails holiday={holiday} language={i18n.language} />
-                  {holiday.type === 'vacation' && <SuggestedLeaveButton holiday={holiday} />}
+                  {holiday.type === 'vacation' && <SuggestedLeaveButton holiday={holiday} className={cn(vacationText, 'hover:bg-[hsl(var(--holiday-vacation))]/10 hover:text-[hsl(var(--holiday-vacation))]')} />}
                 </div>
               </div>
             );
