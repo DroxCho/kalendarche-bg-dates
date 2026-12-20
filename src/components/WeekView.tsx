@@ -171,7 +171,7 @@ export function WeekView(props: WeekViewProps) {
             h.type !== 'vacation'
           );
           const hasFasting = !props.suggestionsOnly && allHolidays.some(h => h.type === 'fasting');
-          const hasNonWorking = hasNonWorkingHoliday(ds);
+          const hasNonWorking = !props.suggestionsOnly && hasNonWorkingHoliday(ds);
           const dayNotes = notes[ds] || [];
           const dayBirthdays = birthdays.filter(b => b.month === date.getMonth() + 1 && b.day === date.getDate());
           const dayEvents = recurringEvents.filter(e => e.month === date.getMonth() + 1 && e.day === date.getDate());

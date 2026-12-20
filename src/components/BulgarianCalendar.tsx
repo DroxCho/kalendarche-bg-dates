@@ -2,7 +2,6 @@ import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } fro
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Palmtree } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { PlanningLoader } from './PlanningLoader';
 import { ViewModeButtons, type CalendarViewMode } from './ViewModeButtons';
 import { Button } from '@/components/ui/button';
@@ -61,8 +60,7 @@ export function BulgarianCalendar({ viewMode, setViewMode, planning = false, ini
     return idx >= 0 ? idx : 0;
   });
   const [allFilters, setActiveFilters] = useState<HolidayType[]>(ALL_HOLIDAY_TYPES);
-  const [planningOn, setPlanningOn] = useState(true);
-  const activeFilters = useMemo<HolidayType[]>(() => planning ? (planningOn ? ['vacation'] : []) : allFilters, [planning, planningOn, allFilters]);
+  const activeFilters = useMemo<HolidayType[]>(() => planning ? ['vacation'] : allFilters, [planning, allFilters]);
   const [focusDate, setFocusDate] = useState<Date>(() => {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -243,21 +241,15 @@ export function BulgarianCalendar({ viewMode, setViewMode, planning = false, ini
         <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
         {planning ? (
           <>
-            <span className="text-sm text-muted-foreground">{t('holidays.filter')}</span>
-            <button
-              aria-pressed={planningOn}
+            <span className="text-sm text-muted-foreground">{t('legend.label')}</span>
+            <span
+              data-testid="leave-planning-legend"
               title={t('holidays.vacationHint')}
-              onClick={() => setPlanningOn(on => !on)}
-              className={cn(
-                "flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full transition-all duration-200 border",
-                planningOn
-                  ? "bg-[hsl(var(--holiday-vacation))] text-white border-[hsl(var(--holiday-vacation))]"
-                  : "bg-muted text-muted-foreground border-border hover:bg-secondary hover:text-foreground"
-              )}
+              className="flex items-center gap-1.5 rounded-full border border-[hsl(var(--holiday-vacation))] bg-[hsl(var(--holiday-vacation))] px-2.5 py-1 text-xs text-white"
             >
               <Palmtree className="w-3 h-3" />
               {t('holidays.leavePlanning')}
-            </button>
+            </span>
           </>
         ) : (
           <HolidayFilter
@@ -322,7 +314,7 @@ export function BulgarianCalendar({ viewMode, setViewMode, planning = false, ini
                 year={currentMonth.year}
                 activeFilters={activeFilters}
                 onMonthClick={handleYearMonthClick}
-                suggestionsOnly={planning && planningOn}
+                suggestionsOnly={planning}
               />
               <div className="mt-6 hidden print:block">
                 <CalendarLegend />

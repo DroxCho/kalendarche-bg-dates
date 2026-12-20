@@ -89,7 +89,7 @@ export function DayView(props: DayViewProps) {
 
   const allHolidays = getHolidaysForDate(ds);
   const holidays = activeFilters.length === 0 ? [] : allHolidays.filter(h => activeFilters.includes(h.type));
-  const hasNonWorking = hasNonWorkingHoliday(ds);
+  const hasNonWorking = !props.suggestionsOnly && hasNonWorkingHoliday(ds);
   const dayNotes = notes[ds] || [];
   const dayBirthdays = birthdays.filter(b => b.month === focusDate.getMonth() + 1 && b.day === focusDate.getDate());
   const dayEvents = recurringEvents.filter(e => e.month === focusDate.getMonth() + 1 && e.day === focusDate.getDate());
@@ -141,7 +141,7 @@ export function DayView(props: DayViewProps) {
 
       <div className="max-w-2xl mx-auto bg-card border border-border rounded-xl p-5 space-y-4">
         {holidays.length === 0 ? (
-          <p className="text-muted-foreground text-center py-4">{t('holidays.noHolidays')}</p>
+          <p className="text-muted-foreground text-center py-4">{t(props.suggestionsOnly ? 'holidays.noLeaveSuggestion' : 'holidays.noHolidays')}</p>
         ) : (
           holidays.map((holiday, idx) => {
             const Icon = getHolidayIcon(holiday.type);

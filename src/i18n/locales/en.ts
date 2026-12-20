@@ -201,11 +201,13 @@ const en = {
     leaveSaveError: 'The days could not be saved. Please try again.',
     nonworking: 'Non-working day',
     holiday: 'Holiday',
+    noLeaveSuggestion: 'No leave suggestion for this day.',
     noHolidays: 'No holidays registered for this day.',
   },
 
   // Legend
   legend: {
+    label: 'Legend:',
     today: 'Today',
   },
 

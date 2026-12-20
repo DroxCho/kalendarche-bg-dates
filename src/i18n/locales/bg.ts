@@ -201,11 +201,13 @@ const bg = {
     leaveSaveError: 'Дните не бяха запазени. Опитайте отново.',
     nonworking: 'Неработен ден',
     holiday: 'Празник',
+    noLeaveSuggestion: 'Няма предложение за отпуска за този ден.',
     noHolidays: 'Няма регистрирани празници за този ден.',
   },
 
   // Legend
   legend: {
+    label: 'Легенда:',
     today: 'Днес',
   },
 

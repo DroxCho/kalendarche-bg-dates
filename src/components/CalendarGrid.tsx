@@ -338,7 +338,7 @@ export function CalendarGrid({
           const badgeHolidays = filteredHolidays.filter(holiday => holiday.type !== 'vacation' && shouldShowHolidayBadge(holiday));
           const hasFastingDay = !suggestionsOnly && day.holidays.some(h => h.type === 'fasting');
           const dateString = formatDateString(day.date);
-          const hasNonWorking = hasNonWorkingHoliday(dateString);
+          const hasNonWorking = !suggestionsOnly && hasNonWorkingHoliday(dateString);
           const dateNotes = notes[dateString] || [];
           const notesCount = dateNotes.length;
           const dateBirthdays = getBirthdaysForDate(day.date.getMonth() + 1, day.date.getDate());
