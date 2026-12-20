@@ -1,7 +1,8 @@
 import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Grid3X3, CalendarRange, Sun } from 'lucide-react';
+import { CalendarDays, Grid3X3, CalendarRange, Sun, Palmtree } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { CalendarGrid } from './CalendarGrid';
@@ -238,6 +239,14 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
             {label}
           </button>
         ))}
+        <Link
+          to="/leave-planning"
+          search={{ year: currentMonth.year }}
+          className="flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full transition-all duration-200 border bg-[hsl(var(--holiday-vacation))] text-white border-[hsl(var(--holiday-vacation))] hover:opacity-90"
+        >
+          <Palmtree className="w-3 h-3" />
+          {t('holidays.leavePlanning')}
+        </Link>
         <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
         <HolidayFilter
           activeFilters={activeFilters}

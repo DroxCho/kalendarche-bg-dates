@@ -9,8 +9,10 @@ import type { HolidayType } from './HolidayFilter';
 
 interface YearViewProps {
   year: number;
-  onMonthClick: (month: number) => void;
+  onMonthClick?: (month: number) => void;
   activeFilters: HolidayType[];
+  /** Show only leave suggestions: no holiday marks and no saved leave. */
+  suggestionsOnly?: boolean;
 }
 
 function getDaysInMonth(year: number, month: number): number {
@@ -29,7 +31,7 @@ function formatDateString(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function MiniMonth({ year, month, onMonthClick, activeFilters }: { year: number; month: number; onMonthClick: () => void; activeFilters: HolidayType[] }) {
+function MiniMonth({ year, month, onMonthClick, activeFilters, suggestionsOnly = false }: { year: number; month: number; onMonthClick?: (() => void) | undefined; activeFilters: HolidayType[]; suggestionsOnly?: boolean }) {
   const customEventsCtx = useCustomEventsContext();
   const days = useMemo(() => {
     const result: { date: Date; dayNumber: number; isCurrentMonth: boolean; holidays: Holiday[] }[] = [];
@@ -83,20 +85,22 @@ function MiniMonth({ year, month, onMonthClick, activeFilters }: { year: number;
   }, [year, month]);
 
   const leaveSegments = useMemo(() => {
+    const dates = days.map(day => day.isCurrentMonth ? formatDateString(day.date) : null);
+    if (suggestionsOnly) return getLeaveCellSegments(dates, getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays)));
     const saved = mergeLeaveDisplayEvents(customEventsCtx?.customEvents ?? [], ds => {
       const weekday = new Date(`${ds}T00:00:00Z`).getUTCDay();
       return weekday === 0 || weekday === 6 || hasNonWorkingHoliday(ds);
     });
     const suggestions = activeFilters.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays), saved) : [];
-    return getLeaveCellSegments(days.map(day => day.isCurrentMonth ? formatDateString(day.date) : null), [...saved, ...suggestions]);
-  }, [days, customEventsCtx?.customEvents, activeFilters]);
+    return getLeaveCellSegments(dates, [...saved, ...suggestions]);
+  }, [days, customEventsCtx?.customEvents, activeFilters, suggestionsOnly]);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
   return (
     <div 
-      className="bg-card border border-border rounded-lg p-2 cursor-pointer hover:shadow-md transition-shadow"
+      className={cn("bg-card border border-border rounded-lg p-2", onMonthClick && "cursor-pointer hover:shadow-md transition-shadow")}
       onClick={onMonthClick}
       data-testid={`year-month-${month + 1}`}
     >
@@ -128,12 +132,12 @@ function MiniMonth({ year, month, onMonthClick, activeFilters }: { year: number;
           const dayOfWeek = day.date.getDay();
           const isSaturday = dayOfWeek === 6;
           const isSunday = dayOfWeek === 0;
-          const hasNonWorking = day.isCurrentMonth && hasNonWorkingHoliday(formatDateString(day.date));
-          const hasNational = day.holidays.some(h => h.type === 'national');
-          const hasOrthodox = day.holidays.some(h => h.type === 'orthodox');
-          const hasFolk = day.holidays.some(h => h.type === 'folk');
-          const hasFasting = day.holidays.some(h => h.type === 'fasting');
-          const hasNameday = day.holidays.some(h => h.type === 'nameday');
+          const hasNonWorking = !suggestionsOnly && day.isCurrentMonth && hasNonWorkingHoliday(formatDateString(day.date));
+          const hasNational = !suggestionsOnly && day.holidays.some(h => h.type === 'national');
+          const hasOrthodox = !suggestionsOnly && day.holidays.some(h => h.type === 'orthodox');
+          const hasFolk = !suggestionsOnly && day.holidays.some(h => h.type === 'folk');
+          const hasFasting = !suggestionsOnly && day.holidays.some(h => h.type === 'fasting');
+          const hasNameday = !suggestionsOnly && day.holidays.some(h => h.type === 'nameday');
 
           return (
             <div
@@ -149,7 +153,7 @@ function MiniMonth({ year, month, onMonthClick, activeFilters }: { year: number;
                 hasNational && day.isCurrentMonth && !isToday && "bg-[hsl(var(--holiday-national)/0.3)] rounded-sm",
                 hasOrthodox && day.isCurrentMonth && !isToday && !hasNational && "bg-[hsl(var(--holiday-orthodox)/0.3)] rounded-sm"
               )}
-              title={day.holidays.map(h => h.name).join(', ')}
+              title={suggestionsOnly ? undefined : day.holidays.map(h => h.name).join(', ')}
             >
               <span className="block h-4">{day.dayNumber}</span>
               {day.isCurrentMonth && <LeaveCellBars segments={leaveSegments[index] ?? []} date={formatDateString(day.date)} compact />}
@@ -168,7 +172,7 @@ function MiniMonth({ year, month, onMonthClick, activeFilters }: { year: number;
   );
 }
 
-export function YearView({ year, onMonthClick, activeFilters }: YearViewProps) {
+export function YearView({ year, onMonthClick, activeFilters, suggestionsOnly = false }: YearViewProps) {
   return (
     <div className="animate-fade-in">
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -178,7 +182,8 @@ export function YearView({ year, onMonthClick, activeFilters }: YearViewProps) {
             year={year}
             month={month}
             activeFilters={activeFilters}
-            onMonthClick={() => onMonthClick(month)}
+            suggestionsOnly={suggestionsOnly}
+            onMonthClick={onMonthClick ? () => onMonthClick(month) : undefined}
           />
         ))}
       </div>

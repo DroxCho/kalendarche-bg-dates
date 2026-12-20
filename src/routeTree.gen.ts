@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as EventsRouteImport } from './routes/events'
+import { Route as LeavePlanningRouteImport } from './routes/leave-planning'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
@@ -29,6 +30,11 @@ const AuthRoute = AuthRouteImport.update({
 const EventsRoute = EventsRouteImport.update({
   id: '/events',
   path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeavePlanningRoute = LeavePlanningRouteImport.update({
+  id: '/leave-planning',
+  path: '/leave-planning',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/events': typeof EventsRoute
+  '/leave-planning': typeof LeavePlanningRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/api/chat': typeof ApiChatRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/events': typeof EventsRoute
+  '/leave-planning': typeof LeavePlanningRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/api/chat': typeof ApiChatRoute
@@ -68,20 +76,36 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/events': typeof EventsRoute
+  '/leave-planning': typeof LeavePlanningRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/api/chat': typeof ApiChatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/events' | '/profile' | '/settings' | '/api/chat'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/events'
+    | '/leave-planning'
+    | '/profile'
+    | '/settings'
+    | '/api/chat'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/events' | '/profile' | '/settings' | '/api/chat'
+  to:
+    | '/'
+    | '/auth'
+    | '/events'
+    | '/leave-planning'
+    | '/profile'
+    | '/settings'
+    | '/api/chat'
   id:
     | '__root__'
     | '/'
     | '/auth'
     | '/events'
+    | '/leave-planning'
     | '/profile'
     | '/settings'
     | '/api/chat'
@@ -91,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   EventsRoute: typeof EventsRoute
+  LeavePlanningRoute: typeof LeavePlanningRoute
   ProfileRoute: typeof ProfileRoute
   SettingsRoute: typeof SettingsRoute
   ApiChatRoute: typeof ApiChatRoute
@@ -117,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/events'
       fullPath: '/events'
       preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leave-planning': {
+      id: '/leave-planning'
+      path: '/leave-planning'
+      fullPath: '/leave-planning'
+      preLoaderRoute: typeof LeavePlanningRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -147,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   EventsRoute: EventsRoute,
+  LeavePlanningRoute: LeavePlanningRoute,
   ProfileRoute: ProfileRoute,
   SettingsRoute: SettingsRoute,
   ApiChatRoute: ApiChatRoute,
