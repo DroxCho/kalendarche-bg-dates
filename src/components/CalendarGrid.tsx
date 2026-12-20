@@ -461,7 +461,7 @@ export function CalendarGrid({
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <div className="absolute bottom-0.5 right-0.5 print:bottom-0 print:right-0 cursor-help">
-                        <Heart className="w-3 h-3 text-purple-500" />
+                        <Heart className="w-3 h-3 text-lime-600" />
                       </div>
                     </TooltipTrigger>
                     <TooltipContent side="top" className="max-w-xs">
@@ -470,7 +470,7 @@ export function CalendarGrid({
                           const years = calculateYears?.(e, day.date.getFullYear());
                           return (
                             <div key={e.id} className="flex items-center gap-1">
-                              <Heart className="w-3 h-3 text-purple-500" />
+                              <Heart className="w-3 h-3 text-lime-600" />
                               <span>{e.name}</span>
                               {years !== null && <span className="text-muted-foreground">({years} г.)</span>}
                             </div>

@@ -217,7 +217,7 @@ export function WeekView(props: WeekViewProps) {
                   {hasFasting && <Leaf className="w-3.5 h-3.5 text-[hsl(var(--holiday-fasting))]" />}
                   {dayNotes.length > 0 && <StickyNote className="w-3.5 h-3.5 text-amber-500" />}
                   {dayBirthdays.length > 0 && <Cake className="w-3.5 h-3.5 text-pink-500" />}
-                  {dayEvents.length > 0 && <Heart className="w-3.5 h-3.5 text-purple-500" />}
+                  {dayEvents.length > 0 && <Heart className="w-3.5 h-3.5 text-lime-600" />}
                 </div>
               </div>
               <div className="mb-1"><LeaveCellBars segments={leaveSegments[idx] ?? []} date={ds} /></div>
@@ -257,7 +257,7 @@ export function WeekView(props: WeekViewProps) {
                 {dayEvents.slice(0, 2).map(e => {
                   const yrs = calculateYears(e, date.getFullYear());
                   return (
-                    <div key={e.id} className="text-sm leading-5 px-1.5 py-1 rounded bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 flex items-start gap-1">
+                    <div key={e.id} className="text-sm leading-5 px-1.5 py-1 rounded bg-lime-100 dark:bg-lime-900/30 text-lime-800 dark:text-lime-300 flex items-start gap-1">
                       <Heart className="w-3 h-3 shrink-0" />
                       <span className="min-w-0 whitespace-normal break-words">{e.name}{yrs !== null ? ` (${yrs})` : ''}</span>
                     </div>

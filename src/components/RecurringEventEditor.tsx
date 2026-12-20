@@ -142,8 +142,8 @@ export function RecurringEventEditor({
   return (
     <div className={compact ? cn("min-w-0 rounded-lg border border-border bg-muted/20 p-3", (events.length > 0 || isAdding || editingId) && "col-span-full") : "border-t pt-4 mt-4"}>
       <div className={cn("flex gap-2 mb-3", compact && events.length === 0 && !isAdding ? "flex-col items-start" : "items-center justify-between flex-wrap")}>
-        <h4 className="date-dialog-heading text-sm font-medium flex items-start gap-2 text-purple-500">
-          <Heart className="mt-0.5 h-4 w-4 shrink-0 text-purple-500" />
+        <h4 className="date-dialog-heading text-sm font-medium flex items-start gap-2 text-lime-600">
+          <Heart className="mt-0.5 h-4 w-4 shrink-0 text-lime-600" />
           {t('events.title')}
         </h4>
         {!isAdding && (
@@ -151,7 +151,7 @@ export function RecurringEventEditor({
             variant="ghost"
             size="sm"
             onClick={() => setIsAdding(true)}
-            className="gap-1 text-purple-600 hover:text-purple-700 hover:bg-purple-50 dark:hover:bg-purple-950"
+            className="gap-1 text-lime-700 hover:text-lime-800 hover:bg-lime-50 dark:text-lime-500 dark:hover:text-lime-400 dark:hover:bg-lime-950"
           >
             <Plus className="h-3 w-3" />
             {t('events.add')}
@@ -169,7 +169,7 @@ export function RecurringEventEditor({
             
             if (editingId === event.id) {
               return (
-                <div key={event.id} className="space-y-2 bg-purple-50 dark:bg-purple-950/30 p-2 rounded-lg">
+                <div key={event.id} className="space-y-2 bg-lime-50 dark:bg-lime-950/30 p-2 rounded-lg">
                   <div className="flex items-center gap-2">
                     <Input
                       value={editName}
