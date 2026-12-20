@@ -121,10 +121,17 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
   return (
     <div data-testid="leave-section" className={compact ? cn("min-w-0 rounded-lg border p-3", events.length > 0 ? "border-green-500/30 bg-green-500/10" : "border-border bg-muted/20", (events.length > 0 || isAdding || editingId) && "col-span-full") : cn("border-t pt-4 mt-4", events.length > 0 && "rounded-lg border border-green-500/30 bg-green-500/10 p-3")}>
       <div className={cn("flex gap-2 mb-3", compact && events.length === 0 && !isAdding ? "flex-col items-start" : "items-center justify-between flex-wrap")}>
-        <h4 className="date-dialog-heading text-sm font-medium flex items-center gap-2 text-[hsl(var(--holiday-vacation))]">
-          <Palmtree className="h-4 w-4" />
-          {t('customEvents.title')}
-        </h4>
+        <div className="min-w-0">
+          <h4 className="date-dialog-heading text-sm font-medium flex items-center gap-2 text-green-600">
+            <Palmtree className="h-4 w-4" />
+            {t('customEvents.title')}
+          </h4>
+          {events.length > 0 && (
+            <span data-testid="saved-leave-badge" className="mt-1 inline-block rounded-full bg-green-500/20 px-2 py-0.5 text-xs text-green-600">
+              {t('customEvents.savedBadge')}
+            </span>
+          )}
+        </div>
         {!isAdding && !editingId && (
           <Button
             variant="ghost"

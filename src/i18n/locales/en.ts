@@ -288,6 +288,7 @@ const en = {
   // Custom multi-day events
   customEvents: {
     title: 'Leave',
+    savedBadge: 'Requested leave',
     add: 'Add',
     titlePlaceholder: 'Event title',
     descriptionPlaceholder: 'Description (optional)',

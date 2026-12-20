@@ -288,6 +288,7 @@ const bg = {
   // Custom multi-day events
   customEvents: {
     title: 'Отпуск',
+    savedBadge: 'Заявен отпуск',
     add: 'Добави',
     titlePlaceholder: 'Заглавие на събитието',
     descriptionPlaceholder: 'Описание (по избор)',
