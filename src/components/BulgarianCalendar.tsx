@@ -1,10 +1,8 @@
 import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Grid3X3, CalendarRange, Sun, Palmtree } from 'lucide-react';
-import { Link } from '@tanstack/react-router';
+import { ViewModeButtons, type CalendarViewMode } from './ViewModeButtons';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import { CalendarGrid } from './CalendarGrid';
 import { MonthPaginator } from './MonthPaginator';
 import { CalendarLegend } from './CalendarLegend';
@@ -32,7 +30,7 @@ const DayView = lazy(() => import('./DayView').then((module) => ({ default: modu
 
 const ALL_HOLIDAY_TYPES: HolidayType[] = ['national', 'orthodox', 'nameday', 'folk', 'fasting', 'vacation'];
 
-export type CalendarViewMode = 'day' | 'week' | 'month' | 'year';
+export type { CalendarViewMode };
 
 interface BulgarianCalendarProps {
   viewMode: CalendarViewMode;
@@ -219,34 +217,7 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
       )}
 
       <div className="flex flex-wrap items-center justify-center gap-2 print:hidden">
-        {([
-          { mode: 'day' as const, icon: <Sun className="w-3 h-3" />, label: t('calendar.day', 'Ден') },
-          { mode: 'week' as const, icon: <CalendarRange className="w-3 h-3" />, label: t('calendar.week', 'Седмица') },
-          { mode: 'month' as const, icon: <CalendarDays className="w-3 h-3" />, label: t('calendar.month', 'Месец') },
-          { mode: 'year' as const, icon: <Grid3X3 className="w-3 h-3" />, label: t('calendar.year', 'Година') },
-        ]).map(({ mode, icon, label }) => (
-          <button
-            key={mode}
-            onClick={() => setViewMode(mode)}
-            className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full transition-all duration-200 border",
-              viewMode === mode
-                ? "bg-primary text-primary-foreground border-primary"
-                : "bg-muted text-muted-foreground border-border hover:bg-secondary hover:text-foreground"
-            )}
-          >
-            {icon}
-            {label}
-          </button>
-        ))}
-        <Link
-          to="/leave-planning"
-          search={{ year: currentMonth.year }}
-          className="flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full transition-all duration-200 border bg-[hsl(var(--holiday-vacation))] text-white border-[hsl(var(--holiday-vacation))] hover:opacity-90"
-        >
-          <Palmtree className="w-3 h-3" />
-          {t('holidays.leavePlanning')}
-        </Link>
+        <ViewModeButtons active={viewMode} onSelect={setViewMode} planningYear={currentMonth.year} />
         <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
         <HolidayFilter
           activeFilters={activeFilters}

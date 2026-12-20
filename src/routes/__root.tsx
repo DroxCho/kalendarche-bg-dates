@@ -89,7 +89,12 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 const pageFallback = (
-  <div className="min-h-screen grid place-items-center text-muted-foreground">Зареждане...</div>
+  <div className="min-h-screen grid place-items-center text-muted-foreground" role="status">
+    <div className="flex items-center gap-2">
+      <span className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+      Зареждане...
+    </div>
+  </div>
 );
 
 function RootComponent() {

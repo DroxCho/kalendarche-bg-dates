@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ChevronLeft, ChevronRight, Palmtree } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, Palmtree } from "lucide-react";
+import { ViewModeButtons } from "@/components/ViewModeButtons";
 import { YearView } from "@/components/YearView";
 import { getMonthRange } from "@/data/bulgarianHolidays";
 
@@ -38,6 +40,15 @@ function LeavePlanning() {
   const first = years[0] ?? new Date().getFullYear();
   const last = years.at(-1) ?? first;
   const year = Math.min(last, Math.max(first, requested ?? new Date().getFullYear()));
+
+  // The year's calendar is drawn one step after the page or a new year opens, so the
+  // loading animation is on screen while the twelve months are being prepared.
+  const [readyYear, setReadyYear] = useState<number | null>(null);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setReadyYear(year), 350);
+    return () => window.clearTimeout(timer);
+  }, [year]);
+  const loading = readyYear !== year;
 
   return (
     <div className="min-h-screen bg-background px-3 py-4 sm:px-4 sm:py-8">
@@ -80,8 +91,26 @@ function LeavePlanning() {
           </Link>
         </div>
 
-        <main>
-          <YearView year={year} activeFilters={["vacation"]} suggestionsOnly />
+        <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
+          <ViewModeButtons active="leave-planning" planningYear={year} />
+        </div>
+
+        <main aria-busy={loading}>
+          {loading ? (
+            <div role="status" data-testid="leave-planning-loading">
+              <div className="mb-3 flex items-center justify-center gap-2 text-sm text-[hsl(var(--holiday-vacation))]">
+                <Loader2 className="h-5 w-5 animate-spin" />
+                {t("app.loading")}
+              </div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                {Array.from({ length: 12 }, (_, month) => (
+                  <div key={month} className="h-[246px] animate-pulse rounded-lg border border-border bg-muted" />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <YearView year={year} activeFilters={["vacation"]} suggestionsOnly />
+          )}
         </main>
       </div>
     </div>
