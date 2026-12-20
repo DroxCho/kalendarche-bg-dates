@@ -232,6 +232,7 @@ export function BulgarianCalendar({ viewMode, setViewMode, planning = false, ini
             onIndexChange={setCurrentIndex}
             onGoToToday={handleGoToToday}
             showTodayButton={(!isViewingCurrentMonth || viewMode === 'year') && todayMonthIndex !== -1}
+            yearOnly={planning && viewMode === 'year'}
           />
         </div>
       )}

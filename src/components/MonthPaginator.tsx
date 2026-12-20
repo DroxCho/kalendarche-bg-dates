@@ -16,9 +16,11 @@ interface MonthPaginatorProps {
   onIndexChange: (index: number) => void;
   onGoToToday?: () => void;
   showTodayButton?: boolean;
+  /** The heading shows only the year, for a whole-year view. */
+  yearOnly?: boolean;
 }
 
-export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showTodayButton }: MonthPaginatorProps) {
+export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showTodayButton, yearOnly }: MonthPaginatorProps) {
   const { t, i18n } = useTranslation();
   const months = getMonthRange();
   const now = new Date();
@@ -80,7 +82,7 @@ export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showT
 
         <div className="flex items-center gap-2 flex-wrap justify-center min-w-0">
           <h2 className="text-xl sm:text-2xl md:text-3xl font-display font-semibold text-foreground print:text-black text-center">
-            {getMonthName(currentMonth.month)} {currentMonth.year}
+            {yearOnly ? currentMonth.year : `${getMonthName(currentMonth.month)} ${currentMonth.year}`}
           </h2>
 
           {showTodayButton && onGoToToday && (
