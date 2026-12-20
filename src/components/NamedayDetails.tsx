@@ -1,20 +1,21 @@
 import type { Holiday } from '@/data/bulgarianHolidays';
 import { ExternalLink } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-export function NamedayDetails({ holiday, language }: { holiday: Holiday; language: string }) {
+export function NamedayDetails({ holiday, language, textClassName }: { holiday: Holiday; language: string; textClassName?: string }) {
   if (!holiday.sourceUrl) return null;
   const english = language.startsWith('en');
 
   return (
     <div className="mt-3 space-y-2 text-sm">
       {holiday.namedayNames && holiday.namedayNames.length > 0 && (
-        <p className={holiday.type === 'nameday' ? "text-[hsl(var(--holiday-nameday))] break-words leading-relaxed" : "text-foreground break-words leading-relaxed"}>
+        <p className={cn(textClassName ?? (holiday.type === 'nameday' ? "text-[hsl(var(--holiday-nameday))]" : "text-foreground"), "break-words leading-relaxed")}>
           <span className="font-medium">{english ? 'Name day celebrants: ' : 'Имен ден празнуват: '}</span>
           {holiday.namedayNames.join(', ')}
         </p>
       )}
       {holiday.description && (
-        <p className={holiday.type === 'nameday' ? "text-[hsl(var(--holiday-nameday))] leading-relaxed whitespace-pre-line break-words" : "text-muted-foreground leading-relaxed whitespace-pre-line break-words"} lang="bg">
+        <p className={cn(textClassName ?? (holiday.type === 'nameday' ? "text-[hsl(var(--holiday-nameday))]" : "text-muted-foreground"), "leading-relaxed whitespace-pre-line break-words")} lang="bg">
           {holiday.description}
         </p>
       )}

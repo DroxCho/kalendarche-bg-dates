@@ -57,6 +57,17 @@ interface DayViewProps {
 
 const vacationText = 'text-[hsl(var(--holiday-vacation))]';
 
+/** Text color of a holiday section: the color of its icon. */
+const holidayTextColor: Record<Holiday['type'], string> = {
+  national: 'text-[hsl(var(--holiday-national))]',
+  orthodox: 'text-[hsl(var(--holiday-orthodox))]',
+  nameday: 'text-[hsl(var(--holiday-nameday))]',
+  folk: 'text-[hsl(var(--holiday-folk))]',
+  fasting: 'text-[hsl(var(--holiday-fasting))]',
+  vacation: vacationText,
+  nonworking: 'text-[hsl(var(--holiday-nonworking))]',
+};
+
 function formatDateString(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -163,21 +174,12 @@ export function DayView(props: DayViewProps) {
                   holiday.type === 'nonworking' && 'bg-[hsl(var(--holiday-nonworking))]/10 border-[hsl(var(--holiday-nonworking))]/30',
                 )}
               >
-                <Icon className={cn(
-                  'w-5 h-5 mt-0.5 shrink-0',
-                  holiday.type === 'national' && 'text-[hsl(var(--holiday-national))]',
-                  holiday.type === 'orthodox' && 'text-[hsl(var(--holiday-orthodox))]',
-                  holiday.type === 'nameday' && 'text-[hsl(var(--holiday-nameday))]',
-                  holiday.type === 'folk' && 'text-[hsl(var(--holiday-folk))]',
-                  holiday.type === 'fasting' && 'text-[hsl(var(--holiday-fasting))]',
-                  holiday.type === 'vacation' && 'text-[hsl(var(--holiday-vacation))]',
-                  holiday.type === 'nonworking' && 'text-[hsl(var(--holiday-nonworking))]',
-                )} />
+                <Icon className={cn('w-5 h-5 mt-0.5 shrink-0', holidayTextColor[holiday.type])} />
                 <div className="flex-1 min-w-0">
                   <h3 className={cn('font-semibold', holiday.type === 'vacation' ? vacationText : 'text-foreground')}>{translateHolidayName(holiday.name, i18n.language)}</h3>
                   <p className={cn('text-xs capitalize mt-0.5', holiday.type === 'vacation' ? vacationText : 'text-muted-foreground')}>{t(`holidays.${holiday.type}`)}</p>
-                  {desc && <p className={cn('text-sm mt-2 leading-relaxed', holiday.type === 'vacation' ? vacationText : 'text-muted-foreground')}>{desc}</p>}
-                  <NamedayDetails holiday={holiday} language={i18n.language} />
+                  {desc && <p data-testid="day-holiday-description" className={cn('text-sm mt-2 leading-relaxed', holidayTextColor[holiday.type])}>{desc}</p>}
+                  <NamedayDetails holiday={holiday} language={i18n.language} textClassName={holidayTextColor[holiday.type]} />
                   {holiday.type === 'vacation' && <SuggestedLeaveButton holiday={holiday} />}
                 </div>
               </div>

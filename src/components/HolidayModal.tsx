@@ -49,6 +49,17 @@ interface HolidayModalProps {
   planning?: boolean;
 }
 
+/** Text color of a holiday section: the color of its icon. */
+const holidayTextColor: Record<Holiday['type'], string> = {
+  national: 'text-primary',
+  orthodox: 'text-accent',
+  nonworking: 'text-destructive',
+  nameday: 'text-[hsl(var(--holiday-nameday))]',
+  folk: 'text-orange-600',
+  fasting: 'text-purple-600',
+  vacation: 'text-[hsl(var(--holiday-vacation))]',
+};
+
 const holidayDescriptions: Record<string, string> = {
   // National holidays
   'Нова година': 'Празник за началото на новата година. Българите празнуват с фойерверки, шампанско и семейни събирания.',
@@ -288,13 +299,13 @@ export function HolidayModal({
                       if (holiday.type === 'folk' && getFolkHolidayDetails(holiday.name)) return null;
                       const desc = holiday.type === 'vacation' ? (lang === 'en' ? holiday.descriptionEn : holiday.description) : holiday.description ? undefined : translateHolidayDescription(holiday.name, lang, holidayDescriptions);
                       return desc ? (
-                        <p className={cn("text-sm mt-2 leading-relaxed", holiday.type === 'nameday' ? "text-[hsl(var(--holiday-nameday))]" : holiday.type === 'vacation' ? "text-[hsl(var(--holiday-vacation))]" : "text-muted-foreground")}>
+                        <p className={cn("text-sm mt-2 leading-relaxed", holidayTextColor[holiday.type])}>
                           {desc}
                         </p>
                       ) : null;
                     })()}
-                    <NamedayDetails holiday={holiday} language={lang} />
-                    {holiday.type === 'folk' && <FolkHolidayDetails name={holiday.name} language={lang} />}
+                    <NamedayDetails holiday={holiday} language={lang} textClassName={holidayTextColor[holiday.type]} />
+                    {holiday.type === 'folk' && <FolkHolidayDetails name={holiday.name} language={lang} textClassName={holidayTextColor[holiday.type]} />}
                     {holiday.type === 'vacation' && <SuggestedLeaveButton holiday={holiday} />}
                   </div>
                 </div>
