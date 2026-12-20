@@ -68,6 +68,17 @@ const holidayTextColor: Record<Holiday['type'], string> = {
   nonworking: 'text-[hsl(var(--holiday-nonworking))]',
 };
 
+/** Background of a holiday's type badge: a tint of its icon color. */
+const holidayBadgeBg: Record<Holiday['type'], string> = {
+  national: 'bg-[hsl(var(--holiday-national))]/20',
+  orthodox: 'bg-[hsl(var(--holiday-orthodox))]/20',
+  nameday: 'bg-[hsl(var(--holiday-nameday))]/20',
+  folk: 'bg-[hsl(var(--holiday-folk))]/20',
+  fasting: 'bg-[hsl(var(--holiday-fasting))]/20',
+  vacation: 'bg-[hsl(var(--holiday-vacation))]/20',
+  nonworking: 'bg-[hsl(var(--holiday-nonworking))]/20',
+};
+
 function formatDateString(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -177,7 +188,7 @@ export function DayView(props: DayViewProps) {
                 <Icon className={cn('w-5 h-5 mt-0.5 shrink-0', holidayTextColor[holiday.type])} />
                 <div className="flex-1 min-w-0">
                   <h3 className={cn('font-semibold', holidayTextColor[holiday.type])}>{translateHolidayName(holiday.name, i18n.language)}</h3>
-                  <p className={cn('text-xs capitalize mt-0.5', holiday.type === 'vacation' ? vacationText : 'text-muted-foreground')}>{t(`holidays.${holiday.type}`)}</p>
+                  <span data-testid="day-holiday-badge" className={cn('inline-block text-xs capitalize px-2 py-0.5 rounded-full mt-1', holidayTextColor[holiday.type], holidayBadgeBg[holiday.type])}>{t(`holidays.${holiday.type}`)}</span>
                   {desc && <p data-testid="day-holiday-description" className={cn('text-sm mt-2 leading-relaxed', holidayTextColor[holiday.type])}>{desc}</p>}
                   <NamedayDetails holiday={holiday} language={i18n.language} textClassName={holidayTextColor[holiday.type]} />
                   {holiday.type === 'vacation' && <SuggestedLeaveButton holiday={holiday} />}
