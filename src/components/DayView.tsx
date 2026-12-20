@@ -19,6 +19,7 @@ import { RecurringEventEditor } from './RecurringEventEditor';
 import { ShareButtons } from './ShareButtons';
 import { CustomEventEditor } from './CustomEventEditor';
 import { NamedayDetails } from './NamedayDetails';
+import { SuggestedLeaveButton } from './SuggestedLeaveButton';
 import { useCustomEventsContext } from '@/hooks/useCustomEventsContext';
 import { CalendarNote } from '@/hooks/useCalendarNotes';
 import { Birthday } from '@/hooks/useBirthdays';
@@ -175,6 +176,7 @@ export function DayView(props: DayViewProps) {
                   <p className="text-xs text-muted-foreground capitalize mt-0.5">{t(`holidays.${holiday.type}`)}</p>
                   {desc && <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{desc}</p>}
                   <NamedayDetails holiday={holiday} language={i18n.language} />
+                  {holiday.type === 'vacation' && <SuggestedLeaveButton holiday={holiday} />}
                 </div>
               </div>
             );
