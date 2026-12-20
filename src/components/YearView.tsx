@@ -12,6 +12,8 @@ interface YearViewProps {
   onMonthClick?: (month: number) => void;
   /** A click on a date of the month, instead of the month click. */
   onDateClick?: (date: Date) => void;
+  /** A click on a leave-suggestion bar, given its date as YYYY-MM-DD. */
+  onSuggestionClick?: (date: string) => void;
   activeFilters: HolidayType[];
   /** Show only leave suggestions: no holiday marks and no saved leave. */
   suggestionsOnly?: boolean;
@@ -33,7 +35,7 @@ function formatDateString(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function MiniMonth({ year, month, onMonthClick, onDateClick, activeFilters, suggestionsOnly = false }: { year: number; month: number; onMonthClick?: (() => void) | undefined; onDateClick?: ((date: Date) => void) | undefined; activeFilters: HolidayType[]; suggestionsOnly?: boolean }) {
+function MiniMonth({ year, month, onMonthClick, onDateClick, onSuggestionClick, activeFilters, suggestionsOnly = false }: { year: number; month: number; onMonthClick?: (() => void) | undefined; onDateClick?: ((date: Date) => void) | undefined; onSuggestionClick?: ((date: string) => void) | undefined; activeFilters: HolidayType[]; suggestionsOnly?: boolean }) {
   const customEventsCtx = useCustomEventsContext();
   const days = useMemo(() => {
     const result: { date: Date; dayNumber: number; isCurrentMonth: boolean; holidays: Holiday[] }[] = [];
@@ -187,7 +189,7 @@ function MiniMonth({ year, month, onMonthClick, onDateClick, activeFilters, sugg
               >
                 {day.dayNumber}
               </span>
-              {day.isCurrentMonth && <LeaveCellBars segments={leaveSegments[index] ?? []} date={formatDateString(day.date)} compact />}
+              {day.isCurrentMonth && <LeaveCellBars segments={leaveSegments[index] ?? []} date={formatDateString(day.date)} compact onSuggestionClick={onSuggestionClick} />}
               {/* Holiday indicators */}
               {day.isCurrentMonth && (hasFasting || hasFolk || hasNameday) && !isToday && (
                 <div className="absolute -top-0.5 -right-0.5 flex gap-0">
@@ -203,7 +205,7 @@ function MiniMonth({ year, month, onMonthClick, onDateClick, activeFilters, sugg
   );
 }
 
-export function YearView({ year, onMonthClick, onDateClick, activeFilters, suggestionsOnly = false }: YearViewProps) {
+export function YearView({ year, onMonthClick, onDateClick, onSuggestionClick, activeFilters, suggestionsOnly = false }: YearViewProps) {
   return (
     <div className="animate-fade-in">
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -216,6 +218,7 @@ export function YearView({ year, onMonthClick, onDateClick, activeFilters, sugge
             suggestionsOnly={suggestionsOnly}
             onMonthClick={onMonthClick ? () => onMonthClick(month) : undefined}
             onDateClick={onDateClick}
+            onSuggestionClick={onSuggestionClick}
           />
         ))}
       </div>

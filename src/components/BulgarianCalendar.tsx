@@ -143,6 +143,13 @@ export function BulgarianCalendar({ viewMode, setViewMode, planning = false, ini
     setViewMode('day');
   }, [months, setViewMode]);
 
+  const handleSuggestionClick = useCallback((dateString: string) => {
+    const [y, m, d] = dateString.split('-').map(Number);
+    if (!y || !m || !d) return;
+    setSharedDate(new Date(y, m - 1, d));
+    setSharedModalOpen(true);
+  }, []);
+
   const handleSearchDateSelect = useCallback((dateString: string) => {
     const [year = NaN, monthNumber = NaN, day = NaN] = dateString.split('-').map(Number);
     const month = monthNumber - 1;
@@ -338,6 +345,7 @@ export function BulgarianCalendar({ viewMode, setViewMode, planning = false, ini
                 activeFilters={activeFilters}
                 onMonthClick={handleYearMonthClick}
                 onDateClick={handleYearDateClick}
+                onSuggestionClick={handleSuggestionClick}
                 suggestionsOnly={planning}
               />
               <div className="mt-6 hidden print:block">
