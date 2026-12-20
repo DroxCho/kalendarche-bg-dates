@@ -86,14 +86,13 @@ function MiniMonth({ year, month, onMonthClick, activeFilters, suggestionsOnly =
 
   const leaveSegments = useMemo(() => {
     const dates = days.map(day => day.isCurrentMonth ? formatDateString(day.date) : null);
-    if (suggestionsOnly) return getLeaveCellSegments(dates, getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays)));
     const saved = mergeLeaveDisplayEvents(customEventsCtx?.customEvents ?? [], ds => {
       const weekday = new Date(`${ds}T00:00:00Z`).getUTCDay();
       return weekday === 0 || weekday === 6 || hasNonWorkingHoliday(ds);
     });
     const suggestions = activeFilters.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays), saved) : [];
     return getLeaveCellSegments(dates, [...saved, ...suggestions]);
-  }, [days, customEventsCtx?.customEvents, activeFilters, suggestionsOnly]);
+  }, [days, customEventsCtx?.customEvents, activeFilters]);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);

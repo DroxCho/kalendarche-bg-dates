@@ -207,6 +207,8 @@ const bg = {
 
   // Legend
   legend: {
+    suggestedLeave: 'Предложение за отпуск',
+    savedLeave: 'Заявена отпуска',
     label: 'Легенда:',
     today: 'Днес',
   },

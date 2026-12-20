@@ -92,14 +92,14 @@ export function WeekView(props: WeekViewProps) {
   }, [weekStart]);
 
   const leaveSegments = useMemo(() => {
-    const saved = props.suggestionsOnly ? [] : mergeLeaveDisplayEvents(customEventsCtx?.customEvents ?? [], ds => {
+    const saved = mergeLeaveDisplayEvents(customEventsCtx?.customEvents ?? [], ds => {
       const weekday = new Date(`${ds}T00:00:00Z`).getUTCDay();
       return weekday === 0 || weekday === 6 || hasNonWorkingHoliday(ds);
     });
     const suggestions = activeFilters.includes('vacation')
       ? getSuggestedLeaveDisplayEvents(days.flatMap(date => getHolidaysForDate(formatDateString(date))), saved) : [];
     return getLeaveCellSegments(days.map(formatDateString), [...saved, ...suggestions]);
-  }, [days, customEventsCtx?.customEvents, activeFilters, props.suggestionsOnly]);
+  }, [days, customEventsCtx?.customEvents, activeFilters]);
 
   const filterHolidays = (hs: Holiday[]) =>
     activeFilters.length === 0 ? [] : hs.filter(h => activeFilters.includes(h.type));

@@ -241,7 +241,7 @@ export function CalendarGrid({
   // Build per-cell slot layout so multi-day custom events render as one continuous
   // bar across all the days they cover (splitting only at week-row boundaries).
   const customEventSegments = useMemo<(CustomEventSegData | null)[][]>(() => {
-    const savedLeave = suggestionsOnly ? [] : mergeLeaveDisplayEvents(customEventsCtx?.customEvents ?? [], date => {
+    const savedLeave = mergeLeaveDisplayEvents(customEventsCtx?.customEvents ?? [], date => {
         const day = new Date(`${date}T00:00:00Z`).getUTCDay();
         return day === 0 || day === 6 || hasNonWorkingHoliday(date);
       });
@@ -310,7 +310,7 @@ export function CalendarGrid({
       });
     }
     return byCell;
-  }, [days, customEventsCtx?.customEvents, activeFilters, suggestionsOnly]);
+  }, [days, customEventsCtx?.customEvents, activeFilters]);
 
   return (
     <div className="animate-fade-in">

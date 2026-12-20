@@ -248,7 +248,14 @@ export function BulgarianCalendar({ viewMode, setViewMode, planning = false, ini
               className="flex items-center gap-1.5 rounded-full border border-[hsl(var(--holiday-vacation))] bg-[hsl(var(--holiday-vacation))] px-2.5 py-1 text-xs text-white"
             >
               <Palmtree className="w-3 h-3" />
-              {t('holidays.leavePlanning')}
+              {t('legend.suggestedLeave')}
+            </span>
+            <span
+              data-testid="saved-leave-legend"
+              className="flex items-center gap-1.5 rounded-full border border-green-500 bg-green-500 px-2.5 py-1 text-xs text-white"
+            >
+              <Palmtree className="w-3 h-3" />
+              {t('legend.savedLeave')}
             </span>
           </>
         ) : (

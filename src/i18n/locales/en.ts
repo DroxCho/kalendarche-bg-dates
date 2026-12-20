@@ -207,6 +207,8 @@ const en = {
 
   // Legend
   legend: {
+    suggestedLeave: 'Suggested leave',
+    savedLeave: 'Requested leave',
     label: 'Legend:',
     today: 'Today',
   },

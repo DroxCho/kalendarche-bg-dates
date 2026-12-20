@@ -209,6 +209,7 @@ export function DayView(props: DayViewProps) {
           currentYear={focusDate.getFullYear()}
           calculateYears={calculateYears}
         />
+        </>}
 
         {customEventsCtx && (
           <CustomEventEditor
@@ -220,8 +221,7 @@ export function DayView(props: DayViewProps) {
           />
         )}
 
-        <ShareButtons date={focusDate} holidays={allHolidays} />
-        </>}
+        {!props.suggestionsOnly && <ShareButtons date={focusDate} holidays={allHolidays} />}
       </div>
     </div>
   );
