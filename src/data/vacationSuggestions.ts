@@ -30,7 +30,7 @@ export function getVacationSuggestions(holidays: Holiday[], firstYear: number, l
     for (const date of working) {
       if (date < firstDay || date >= end) continue;
       result.push({
-        date: dateKey(date), name: 'Предложение за отпуска', type: 'vacation',
+        date: dateKey(date), name: 'Предложение за отпуск', type: 'vacation',
         vacationDates: working.filter(day => day >= firstDay && day < end).map(dateKey),
         description: `${working.length} ${working.length === 1 ? 'ден' : 'дни'} отпуска за цяла свободна седмица и ${total} последователни дни почивка (${dateKey(start)} – ${dateKey(finish)}). Предложение за стандартна работна седмица понеделник–петък, не официален почивен ден.`,
         descriptionEn: `${working.length} day(s) of leave to complete a full week off and get ${total} consecutive days off (${dateKey(start)} – ${dateKey(finish)}). Suggested for a Monday–Friday workweek; not an official non-working day.`,
