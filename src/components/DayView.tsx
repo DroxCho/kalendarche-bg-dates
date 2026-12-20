@@ -198,8 +198,10 @@ export function DayView(props: DayViewProps) {
           })
         )}
 
+        <div data-testid="day-personal-sections" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {!props.suggestionsOnly && <>
         <NoteEditor
+          compact
           date={ds}
           notes={dayNotes}
           onAdd={props.onAddNote}
@@ -208,6 +210,7 @@ export function DayView(props: DayViewProps) {
         />
 
         <BirthdayEditor
+          compact
           date={ds}
           birthdays={dayBirthdays}
           onAdd={props.onAddBirthday}
@@ -218,6 +221,7 @@ export function DayView(props: DayViewProps) {
         />
 
         <RecurringEventEditor
+          compact
           date={ds}
           events={dayEvents}
           onAdd={props.onAddRecurringEvent}
@@ -230,6 +234,7 @@ export function DayView(props: DayViewProps) {
 
         {customEventsCtx && (
           <CustomEventEditor
+            compact
             date={ds}
             events={customEventsCtx.getCustomEventsForDate(ds)}
             onAdd={customEventsCtx.addCustomEvent}
@@ -237,6 +242,7 @@ export function DayView(props: DayViewProps) {
             onDelete={customEventsCtx.deleteCustomEvent}
           />
         )}
+        </div>
 
         {!props.suggestionsOnly && <ShareButtons date={focusDate} holidays={allHolidays} />}
       </div>
