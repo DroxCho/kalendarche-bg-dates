@@ -133,7 +133,8 @@ function MiniMonth({ year, month, onMonthClick, onDateClick, activeFilters, sugg
           const dayOfWeek = day.date.getDay();
           const isSaturday = dayOfWeek === 6;
           const isSunday = dayOfWeek === 0;
-          const hasNonWorking = !suggestionsOnly && day.isCurrentMonth && hasNonWorkingHoliday(formatDateString(day.date));
+          const isNonWorking = day.isCurrentMonth && hasNonWorkingHoliday(formatDateString(day.date));
+          const hasNonWorking = !suggestionsOnly && isNonWorking;
           const hasNational = !suggestionsOnly && day.holidays.some(h => h.type === 'national');
           const hasOrthodox = !suggestionsOnly && day.holidays.some(h => h.type === 'orthodox');
           const hasFolk = !suggestionsOnly && day.holidays.some(h => h.type === 'folk');
@@ -167,8 +168,10 @@ function MiniMonth({ year, month, onMonthClick, onDateClick, activeFilters, sugg
                 !day.isCurrentMonth && "opacity-30",
                 day.isCurrentMonth && isSaturday && "text-[hsl(var(--day-saturday))]",
                 day.isCurrentMonth && isSunday && "text-[hsl(var(--day-sunday))]",
-                hasNonWorking && !isSaturday && !isSunday && day.isCurrentMonth && !isToday && "calendar-day-nonworking",
-                hasNonWorking && !isSaturday && !isSunday && !isToday && "text-[hsl(var(--holiday-nonworking))] font-bold",
+                day.isCurrentMonth && isSaturday && "calendar-day-saturday",
+                day.isCurrentMonth && isSunday && "calendar-day-sunday",
+                hasNonWorking && !isSaturday && !isSunday && "calendar-day-nonworking",
+                isNonWorking && !isToday && "text-[hsl(var(--holiday-nonworking))] font-bold",
                 clickable && "rounded-sm hover:bg-secondary",
                 hasNational && day.isCurrentMonth && !isToday && "bg-[hsl(var(--holiday-national)/0.3)] rounded-sm",
                 hasOrthodox && day.isCurrentMonth && !isToday && !hasNational && "bg-[hsl(var(--holiday-orthodox)/0.3)] rounded-sm"
@@ -176,7 +179,7 @@ function MiniMonth({ year, month, onMonthClick, onDateClick, activeFilters, sugg
               title={suggestionsOnly ? undefined : day.holidays.map(h => h.name).join(', ')}
             >
               <span
-                data-testid={isToday ? 'year-today-marker' : undefined}
+                data-testid={isToday ? 'year-today-marker' : isNonWorking ? 'year-nonworking-day' : undefined}
                 className={cn(
                   "block h-4",
                   isToday && "mx-auto flex w-4 items-center justify-center rounded-full bg-primary font-bold leading-none text-primary-foreground"
