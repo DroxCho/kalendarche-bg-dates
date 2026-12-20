@@ -4,16 +4,16 @@ import { Loader2 } from 'lucide-react';
 
 /**
  * Leave planning: shows a loading animation when the page first opens and each time
- * the year changes, then draws the calendar one step later.
+ * the year or the view changes, then draws the calendar one step later.
  */
 export function PlanningLoader({ enabled, loadKey, yearLayout, children }: {
   enabled: boolean;
-  loadKey: number;
+  loadKey: string;
   yearLayout: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
-  const [readyKey, setReadyKey] = useState<number | null>(null);
+  const [readyKey, setReadyKey] = useState<string | null>(null);
   useEffect(() => {
     if (!enabled) return undefined;
     const timer = window.setTimeout(() => setReadyKey(loadKey), 350);

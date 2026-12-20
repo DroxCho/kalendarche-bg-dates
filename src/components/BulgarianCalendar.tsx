@@ -280,7 +280,7 @@ export function BulgarianCalendar({ viewMode, setViewMode, planning = false, ini
 
       {/* Regular view - hidden when printing all */}
       <div className={printAll ? 'print:hidden' : ''}>
-        <PlanningLoader enabled={planning} loadKey={currentMonth.year} yearLayout={viewMode === 'year'}>
+        <PlanningLoader enabled={planning} loadKey={`${currentMonth.year}-${viewMode}`} yearLayout={viewMode === 'year'}>
         {viewMode === 'month' && (
           <div className="flex flex-col lg:flex-row gap-6">
             <div className="flex-1 min-w-0">
