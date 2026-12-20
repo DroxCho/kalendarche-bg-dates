@@ -287,7 +287,7 @@ const bg = {
 
   // Custom multi-day events
   customEvents: {
-    title: 'Отпуска',
+    title: 'Отпуск',
     add: 'Добави',
     titlePlaceholder: 'Заглавие на събитието',
     descriptionPlaceholder: 'Описание (по избор)',
