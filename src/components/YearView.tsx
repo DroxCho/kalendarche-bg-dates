@@ -10,6 +10,8 @@ import type { HolidayType } from './HolidayFilter';
 interface YearViewProps {
   year: number;
   onMonthClick?: (month: number) => void;
+  /** A click on a date of the month, instead of the month click. */
+  onDateClick?: (date: Date) => void;
   activeFilters: HolidayType[];
   /** Show only leave suggestions: no holiday marks and no saved leave. */
   suggestionsOnly?: boolean;
@@ -31,7 +33,7 @@ function formatDateString(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function MiniMonth({ year, month, onMonthClick, activeFilters, suggestionsOnly = false }: { year: number; month: number; onMonthClick?: (() => void) | undefined; activeFilters: HolidayType[]; suggestionsOnly?: boolean }) {
+function MiniMonth({ year, month, onMonthClick, onDateClick, activeFilters, suggestionsOnly = false }: { year: number; month: number; onMonthClick?: (() => void) | undefined; onDateClick?: ((date: Date) => void) | undefined; activeFilters: HolidayType[]; suggestionsOnly?: boolean }) {
   const customEventsCtx = useCustomEventsContext();
   const days = useMemo(() => {
     const result: { date: Date; dayNumber: number; isCurrentMonth: boolean; holidays: Holiday[] }[] = [];
@@ -138,16 +140,36 @@ function MiniMonth({ year, month, onMonthClick, activeFilters, suggestionsOnly =
           const hasFasting = !suggestionsOnly && day.holidays.some(h => h.type === 'fasting');
           const hasNameday = !suggestionsOnly && day.holidays.some(h => h.type === 'nameday');
 
+          const clickable = Boolean(onDateClick) && day.isCurrentMonth;
+          const openDay = (event: { stopPropagation: () => void }) => {
+            event.stopPropagation();
+            onDateClick?.(day.date);
+          };
+
           return (
             <div
               key={index}
+              {...(clickable ? {
+                role: 'button',
+                tabIndex: 0,
+                'aria-label': `${day.dayNumber} ${BULGARIAN_MONTHS[month]}`,
+                onClick: openDay,
+                onKeyDown: (event: React.KeyboardEvent) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    openDay(event);
+                  }
+                },
+              } : {})}
               className={cn(
                 "relative w-full min-h-8 flex flex-col justify-start text-center text-[9px]",
+                clickable && "cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                 !day.isCurrentMonth && "opacity-30",
                 day.isCurrentMonth && isSaturday && "text-[hsl(var(--day-saturday))]",
                 day.isCurrentMonth && isSunday && "text-[hsl(var(--day-sunday))]",
                 hasNonWorking && !isSaturday && !isSunday && day.isCurrentMonth && !isToday && "calendar-day-nonworking",
                 hasNonWorking && !isSaturday && !isSunday && !isToday && "text-[hsl(var(--holiday-nonworking))] font-bold",
+                clickable && !isToday && "rounded-sm hover:bg-secondary",
                 isToday && "bg-primary text-primary-foreground rounded-full font-bold",
                 hasNational && day.isCurrentMonth && !isToday && "bg-[hsl(var(--holiday-national)/0.3)] rounded-sm",
                 hasOrthodox && day.isCurrentMonth && !isToday && !hasNational && "bg-[hsl(var(--holiday-orthodox)/0.3)] rounded-sm"
@@ -171,7 +193,7 @@ function MiniMonth({ year, month, onMonthClick, activeFilters, suggestionsOnly =
   );
 }
 
-export function YearView({ year, onMonthClick, activeFilters, suggestionsOnly = false }: YearViewProps) {
+export function YearView({ year, onMonthClick, onDateClick, activeFilters, suggestionsOnly = false }: YearViewProps) {
   return (
     <div className="animate-fade-in">
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -183,6 +205,7 @@ export function YearView({ year, onMonthClick, activeFilters, suggestionsOnly = 
             activeFilters={activeFilters}
             suggestionsOnly={suggestionsOnly}
             onMonthClick={onMonthClick ? () => onMonthClick(month) : undefined}
+            onDateClick={onDateClick}
           />
         ))}
       </div>

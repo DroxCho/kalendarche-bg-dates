@@ -444,7 +444,16 @@ export function getUniqueHolidays(holidays: Holiday[]): Holiday[] {
 }
 
 // Generate holiday data for every year covered by the calendar.
+// The list depends only on the fixed year range, so it is built once and reused.
+let allHolidaysCache: Holiday[] | null = null;
+let holidaysByDateCache: Map<string, Holiday[]> | null = null;
+
 export function getAllHolidays(): Holiday[] {
+  allHolidaysCache ??= buildAllHolidays();
+  return allHolidaysCache.slice();
+}
+
+function buildAllHolidays(): Holiday[] {
   const holidays: Holiday[] = [];
   
   // Include 2028 so January has holidays and name day details too.
@@ -459,7 +468,15 @@ export function getAllHolidays(): Holiday[] {
 
 // Get holidays for a specific date
 export function getHolidaysForDate(dateString: string): Holiday[] {
-  return getAllHolidays().filter(h => h.date === dateString);
+  if (!holidaysByDateCache) {
+    holidaysByDateCache = new Map();
+    for (const holiday of getAllHolidays()) {
+      const sameDate = holidaysByDateCache.get(holiday.date);
+      if (sameDate) sameDate.push(holiday);
+      else holidaysByDateCache.set(holiday.date, [holiday]);
+    }
+  }
+  return holidaysByDateCache.get(dateString)?.slice() ?? [];
 }
 
 // Check if a date has an official non-working holiday
