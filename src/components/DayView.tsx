@@ -176,7 +176,7 @@ export function DayView(props: DayViewProps) {
               >
                 <Icon className={cn('w-5 h-5 mt-0.5 shrink-0', holidayTextColor[holiday.type])} />
                 <div className="flex-1 min-w-0">
-                  <h3 className={cn('font-semibold', holiday.type === 'vacation' ? vacationText : 'text-foreground')}>{translateHolidayName(holiday.name, i18n.language)}</h3>
+                  <h3 className={cn('font-semibold', holidayTextColor[holiday.type])}>{translateHolidayName(holiday.name, i18n.language)}</h3>
                   <p className={cn('text-xs capitalize mt-0.5', holiday.type === 'vacation' ? vacationText : 'text-muted-foreground')}>{t(`holidays.${holiday.type}`)}</p>
                   {desc && <p data-testid="day-holiday-description" className={cn('text-sm mt-2 leading-relaxed', holidayTextColor[holiday.type])}>{desc}</p>}
                   <NamedayDetails holiday={holiday} language={i18n.language} textClassName={holidayTextColor[holiday.type]} />
