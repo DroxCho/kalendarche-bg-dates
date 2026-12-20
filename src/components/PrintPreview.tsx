@@ -77,7 +77,7 @@ export function PrintPreview({
               --holiday-nonworking: 0 75% 40%;
               --holiday-nameday: 280 65% 45%;
               --holiday-folk: 25 90% 45%;
-              --holiday-fasting: 260 55% 40%;
+              --holiday-fasting: 221 80% 42%;
               --day-today: 0 0% 0%;
               --day-saturday: 210 85% 40%;
               --day-saturday-bg: 210 30% 92%;

@@ -137,7 +137,7 @@ function drawCalendarGrid(pdf: jsPDF, year: number, month: number, activeFilters
         // Check if there's a fasting day and draw leaf icon in upper right corner
         const hasFasting = dayHolidays.some(h => h.type === 'fasting');
         if (hasFasting) {
-          const fastingColor: [number, number, number] = [120, 80, 160];
+          const fastingColor: [number, number, number] = [37, 99, 235];
           drawIcon(pdf, 'leaf', x + cellWidth - 4, y + 4, 3, fastingColor);
         }
 
@@ -148,7 +148,7 @@ function drawCalendarGrid(pdf: jsPDF, year: number, month: number, activeFilters
             case 'orthodox': textColor = [180, 140, 40]; break;
             case 'nameday': textColor = [140, 70, 170]; break;
             case 'folk': textColor = [200, 110, 40]; break;
-            case 'fasting': textColor = [120, 80, 160]; break;
+            case 'fasting': textColor = [37, 99, 235]; break;
             default: textColor = [100, 100, 100];
           }
           pdf.setTextColor(textColor[0], textColor[1], textColor[2]);
@@ -341,7 +341,7 @@ function drawHolidayList(pdf: jsPDF, year: number, month: number, activeFilters:
       case 'orthodox': textColor = [180, 140, 40]; break;
       case 'nameday': textColor = [140, 70, 170]; break;
       case 'folk': textColor = [200, 110, 40]; break;
-      case 'fasting': textColor = [120, 80, 160]; break;
+      case 'fasting': textColor = [37, 99, 235]; break;
       default: textColor = [100, 100, 100];
     }
 
@@ -375,7 +375,7 @@ function drawLegend(pdf: jsPDF, legendY: number) {
     { label: lang === 'en' ? 'Orthodox' : 'Православни', icon: 'cross', color: [180, 140, 40] as const },
     { label: lang === 'en' ? 'Name days' : 'Имени дни', icon: 'star', color: [140, 70, 170] as const },
     { label: lang === 'en' ? 'Folk' : 'Народни', icon: 'flower', color: [200, 110, 40] as const },
-    { label: lang === 'en' ? 'Fasting' : 'Пости', icon: 'leaf', color: [120, 80, 160] as const },
+    { label: lang === 'en' ? 'Fasting' : 'Пости', icon: 'leaf', color: [37, 99, 235] as const },
   ];
 
   // Calculate total width to center

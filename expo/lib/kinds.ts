@@ -13,7 +13,7 @@ export const kinds: Record<HolidayType, Kind> = {
   orthodox: { label: "Православен", sf: "cross.fill", android: "church", light: "#8f6508", dark: "#e3b341" },
   nameday: { label: "Имен ден", sf: "star.fill", android: "star", light: "#8a39c2", dark: "#c592ee" },
   folk: { label: "Народен", sf: "camera.macro", android: "local_florist", light: "#b4530f", dark: "#f29a5c" },
-  fasting: { label: "Постен", sf: "leaf.fill", android: "eco", light: "#6240b8", dark: "#a995ee" },
+  fasting: { label: "Постен", sf: "leaf.fill", android: "eco", light: "#2563eb", dark: "#7aa7f5" },
   vacation: { label: "Предложение за отпуска", sf: "beach.umbrella.fill", android: "beach_access", light: "#11796d", dark: "#4fcfc0" },
 };
 

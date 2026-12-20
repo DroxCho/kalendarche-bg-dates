@@ -134,7 +134,7 @@
   --holiday-nonworking: 0 70% 50%;
   --holiday-nameday: 280 60% 55%;
   --holiday-folk: 25 85% 55%;
-  --holiday-fasting: 260 50% 50%;
+  --holiday-fasting: 221 83% 53%;
   --holiday-vacation: 175 75% 30%;
   --day-today: 348 70% 35%;
   --day-saturday: 210 80% 55%;
@@ -202,7 +202,7 @@
   --holiday-nonworking: 0 65% 55%;
   --holiday-nameday: 280 55% 60%;
   --holiday-folk: 25 80% 60%;
-  --holiday-fasting: 260 45% 55%;
+  --holiday-fasting: 217 85% 62%;
   --holiday-vacation: 175 65% 35%;
   --day-today: 348 65% 50%;
   --day-saturday: 210 75% 60%;
@@ -410,7 +410,7 @@ a[href*="lovable.dev"] {
     --holiday-nonworking: 0 75% 40%;
     --holiday-nameday: 280 65% 45%;
     --holiday-folk: 25 90% 45%;
-    --holiday-fasting: 260 55% 40%;
+    --holiday-fasting: 221 80% 42%;
     --day-today: 0 0% 0%;
     --day-saturday: 210 85% 40%;
     --day-saturday-bg: 210 30% 92%;
