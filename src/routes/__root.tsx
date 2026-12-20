@@ -18,10 +18,9 @@ import NotFound from "@/pages/NotFound";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 // ported from main.tsx
 import i18n from "@/i18n";
+import { I18nextProvider } from "react-i18next";
 import appCss from "../styles.css?url";
 
-// Keeps the i18n setup in the bundle: package.json marks modules as side-effect free.
-void i18n;
 
 const ChatBot = lazy(() => import("@/components/ChatBot"));
 
@@ -97,6 +96,9 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
+    // Passing the instance here keeps the translation setup in the published bundle:
+    // package.json marks modules as side-effect free, so an unused import is dropped.
+    <I18nextProvider i18n={i18n}>
     <QueryClientProvider client={queryClient}>
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
         <TooltipProvider>
@@ -119,6 +121,7 @@ function RootComponent() {
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>
+    </I18nextProvider>
   );
 }
 
