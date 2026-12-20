@@ -3,28 +3,27 @@ import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 
 /**
- * Leave planning: shows a loading animation when the page first opens and each time
- * the year or the view changes, then draws the calendar one step later.
+ * Shows a loading animation each time loadKey changes, then draws the calendar one
+ * step later. Leave planning also shows it when the page first opens.
  */
-export function PlanningLoader({ enabled, loadKey, yearLayout, children }: {
-  enabled: boolean;
+export function PlanningLoader({ planning, loadKey, yearLayout, children }: {
+  planning: boolean;
   loadKey: string;
   yearLayout: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
-  const [readyKey, setReadyKey] = useState<string | null>(null);
+  const [readyKey, setReadyKey] = useState<string | null>(planning ? null : loadKey);
   useEffect(() => {
-    if (!enabled) return undefined;
     const timer = window.setTimeout(() => setReadyKey(loadKey), 350);
     return () => window.clearTimeout(timer);
-  }, [enabled, loadKey]);
+  }, [loadKey]);
 
-  if (!enabled || readyKey === loadKey) return <>{children}</>;
+  if (readyKey === loadKey) return <>{children}</>;
 
   return (
-    <div role="status" data-testid="leave-planning-loading">
-      <div className="mb-3 flex items-center justify-center gap-2 text-sm text-[hsl(var(--holiday-vacation))]">
+    <div role="status" data-testid={planning ? 'leave-planning-loading' : 'calendar-loading'}>
+      <div className={`mb-3 flex items-center justify-center gap-2 text-sm ${planning ? 'text-[hsl(var(--holiday-vacation))]' : 'text-primary'}`}>
         <Loader2 className="h-5 w-5 animate-spin" />
         {t('app.loading')}
       </div>
