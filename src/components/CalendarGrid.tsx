@@ -36,6 +36,8 @@ interface CalendarGridProps {
   onUpdateRecurringEvent?: (id: string, name: string, month: number, day: number, eventType: EventType, year?: number, icon?: EventIcon, color?: EventColor) => void;
   onDeleteRecurringEvent?: (id: string) => void;
   calculateYears?: (event: RecurringEvent, currentYear: number) => number | null;
+  /** Leave planning: draw only suggestions, without saved leave. */
+  suggestionsOnly?: boolean;
 }
 
 interface DayInfo {
@@ -95,7 +97,8 @@ export function CalendarGrid({
   onAddRecurringEvent,
   onUpdateRecurringEvent,
   onDeleteRecurringEvent,
-  calculateYears
+  calculateYears,
+  suggestionsOnly = false
 }: CalendarGridProps) {
   const { i18n, t } = useTranslation();
   const customEventsCtx = useCustomEventsContext();
@@ -238,7 +241,7 @@ export function CalendarGrid({
   // Build per-cell slot layout so multi-day custom events render as one continuous
   // bar across all the days they cover (splitting only at week-row boundaries).
   const customEventSegments = useMemo<(CustomEventSegData | null)[][]>(() => {
-    const savedLeave = mergeLeaveDisplayEvents(customEventsCtx?.customEvents ?? [], date => {
+    const savedLeave = suggestionsOnly ? [] : mergeLeaveDisplayEvents(customEventsCtx?.customEvents ?? [], date => {
         const day = new Date(`${date}T00:00:00Z`).getUTCDay();
         return day === 0 || day === 6 || hasNonWorkingHoliday(date);
       });
@@ -307,7 +310,7 @@ export function CalendarGrid({
       });
     }
     return byCell;
-  }, [days, customEventsCtx?.customEvents, activeFilters]);
+  }, [days, customEventsCtx?.customEvents, activeFilters, suggestionsOnly]);
 
   return (
     <div className="animate-fade-in">
@@ -333,7 +336,7 @@ export function CalendarGrid({
         {days.map((day, index) => {
           const filteredHolidays = filterHolidays(day.holidays);
           const badgeHolidays = filteredHolidays.filter(holiday => holiday.type !== 'vacation' && shouldShowHolidayBadge(holiday));
-          const hasFastingDay = day.holidays.some(h => h.type === 'fasting');
+          const hasFastingDay = !suggestionsOnly && day.holidays.some(h => h.type === 'fasting');
           const dateString = formatDateString(day.date);
           const hasNonWorking = hasNonWorkingHoliday(dateString);
           const dateNotes = notes[dateString] || [];

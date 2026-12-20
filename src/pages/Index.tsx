@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from '@/lib/router-compat';
 import { useTranslation } from 'react-i18next';
 import { BulgarianCalendar, type CalendarViewMode } from '@/components/BulgarianCalendar';
-import { parseViewMode } from '@/components/ViewModeButtons';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -25,9 +24,7 @@ const Index = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<CalendarViewMode>(() =>
-    // Opened from the leave-planning page with a chosen view (the page renders in the browser only).
-    parseViewMode(new URLSearchParams(window.location.search).get('view')) ?? 'month');
+  const [viewMode, setViewMode] = useState<CalendarViewMode>('month');
 
   useEffect(() => {
     const loadAvatar = async () => {

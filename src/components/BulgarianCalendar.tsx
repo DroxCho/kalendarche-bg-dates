@@ -1,6 +1,9 @@
 import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { Palmtree } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { PlanningLoader } from './PlanningLoader';
 import { ViewModeButtons, type CalendarViewMode } from './ViewModeButtons';
 import { Button } from '@/components/ui/button';
 import { CalendarGrid } from './CalendarGrid';
@@ -28,6 +31,8 @@ const YearView = lazy(() => import('./YearView').then((module) => ({ default: mo
 const WeekView = lazy(() => import('./WeekView').then((module) => ({ default: module.WeekView })));
 const DayView = lazy(() => import('./DayView').then((module) => ({ default: module.DayView })));
 
+const NO_NOTES: Record<string, never[]> = {};
+const NO_ENTRIES: never[] = [];
 const ALL_HOLIDAY_TYPES: HolidayType[] = ['national', 'orthodox', 'nameday', 'folk', 'fasting', 'vacation'];
 
 export type { CalendarViewMode };
@@ -35,19 +40,29 @@ export type { CalendarViewMode };
 interface BulgarianCalendarProps {
   viewMode: CalendarViewMode;
   setViewMode: (mode: CalendarViewMode) => void;
+  /** Leave planning: every view shows only leave suggestions, behind one filter. */
+  planning?: boolean;
+  /** Year to open on when it is not the current one. */
+  initialYear?: number | undefined;
 }
 
 
-export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarProps) {
+export function BulgarianCalendar({ viewMode, setViewMode, planning = false, initialYear }: BulgarianCalendarProps) {
   const { t } = useTranslation();
   const months = useMemo(() => getMonthRange(), []);
   const currentDate = useCurrentDate();
   const [currentIndex, setCurrentIndex] = useState(() => {
     const now = new Date();
+    if (initialYear !== undefined && initialYear !== now.getFullYear()) {
+      const first = months.findIndex(m => m.year === initialYear);
+      if (first >= 0) return first;
+    }
     const idx = months.findIndex(m => m.year === now.getFullYear() && m.month === now.getMonth());
     return idx >= 0 ? idx : 0;
   });
-  const [activeFilters, setActiveFilters] = useState<HolidayType[]>(ALL_HOLIDAY_TYPES);
+  const [allFilters, setActiveFilters] = useState<HolidayType[]>(ALL_HOLIDAY_TYPES);
+  const [planningOn, setPlanningOn] = useState(true);
+  const activeFilters = useMemo<HolidayType[]>(() => planning ? (planningOn ? ['vacation'] : []) : allFilters, [planning, planningOn, allFilters]);
   const [focusDate, setFocusDate] = useState<Date>(() => {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -56,7 +71,7 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
 
   const [printAll, setPrintAll] = useState(false);
   const [sharedDate, setSharedDate] = useState<Date | null>(() => getCalendarOpeningDate(parseUrlDate()));
-  const [sharedModalOpen, setSharedModalOpen] = useState(true);
+  const [sharedModalOpen, setSharedModalOpen] = useState(!planning);
   const [printPreviewOpen, setPrintPreviewOpen] = useState(false);
   const [printPreviewMode, setPrintPreviewMode] = useState<'month' | 'year'>('month');
   const { toast } = useToast();
@@ -82,9 +97,14 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
     });
   }, [toast]);
   
-  const { notes, addNote, updateNote, removeNote, moveNote } = useCalendarNotes(handleNotesImport);
-  const { birthdays, addBirthday, updateBirthday, removeBirthday, getBirthdaysForDateString, calculateAge } = useBirthdays(handleBirthdaysImport);
-  const { events: recurringEvents, addEvent, updateEvent, removeEvent, getEventsForDate, calculateYears } = useRecurringEvents(handleEventsImport);
+  const personal = useCalendarNotes(handleNotesImport);
+  const { addNote, updateNote, removeNote, moveNote } = personal;
+  // Leave planning shows suggestions only, so personal entries stay out of its views.
+  const notes = planning ? NO_NOTES : personal.notes;
+  const { birthdays: allBirthdays, addBirthday, updateBirthday, removeBirthday, getBirthdaysForDateString, calculateAge } = useBirthdays(handleBirthdaysImport);
+  const birthdays = planning ? NO_ENTRIES : allBirthdays;
+  const { events: allRecurringEvents, addEvent, updateEvent, removeEvent, getEventsForDate, calculateYears } = useRecurringEvents(handleEventsImport);
+  const recurringEvents = planning ? NO_ENTRIES : allRecurringEvents;
   const { user } = useAuth();
   
   
@@ -201,9 +221,11 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
         />,
         portalTarget
       )}
-      <div className="print:hidden">
-        <HolidaySearch onSelectDate={handleSearchDateSelect} />
-      </div>
+      {!planning && (
+        <div className="print:hidden">
+          <HolidaySearch onSelectDate={handleSearchDateSelect} />
+        </div>
+      )}
       
       {(viewMode === 'month' || viewMode === 'year') && (
         <div className={`${printAll ? 'print:hidden' : ''}`}>
@@ -217,12 +239,32 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
       )}
 
       <div className="flex flex-wrap items-center justify-center gap-2 print:hidden">
-        <ViewModeButtons active={viewMode} onSelect={setViewMode} planningYear={currentMonth.year} />
+        <ViewModeButtons active={viewMode} onSelect={setViewMode} {...(planning ? {} : { planningYear: currentMonth.year })} />
         <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
-        <HolidayFilter
-          activeFilters={activeFilters}
-          onFilterChange={setActiveFilters}
-        />
+        {planning ? (
+          <>
+            <span className="text-sm text-muted-foreground">{t('holidays.filter')}</span>
+            <button
+              aria-pressed={planningOn}
+              title={t('holidays.vacationHint')}
+              onClick={() => setPlanningOn(on => !on)}
+              className={cn(
+                "flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full transition-all duration-200 border",
+                planningOn
+                  ? "bg-[hsl(var(--holiday-vacation))] text-white border-[hsl(var(--holiday-vacation))]"
+                  : "bg-muted text-muted-foreground border-border hover:bg-secondary hover:text-foreground"
+              )}
+            >
+              <Palmtree className="w-3 h-3" />
+              {t('holidays.leavePlanning')}
+            </button>
+          </>
+        ) : (
+          <HolidayFilter
+            activeFilters={activeFilters}
+            onFilterChange={setActiveFilters}
+          />
+        )}
       </div>
 
       {/* Print all calendar - only visible when printing all */}
@@ -232,6 +274,7 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
 
       {/* Regular view - hidden when printing all */}
       <div className={printAll ? 'print:hidden' : ''}>
+        <PlanningLoader enabled={planning} loadKey={currentMonth.year} yearLayout={viewMode === 'year'}>
         {viewMode === 'month' && (
           <div className="flex flex-col lg:flex-row gap-6">
             <div className="flex-1 min-w-0">
@@ -254,6 +297,7 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
                 onUpdateRecurringEvent={updateEvent}
                 onDeleteRecurringEvent={removeEvent}
                 calculateYears={calculateYears}
+                suggestionsOnly={planning}
               />
               <div className="mt-6 hidden print:block">
                 <CalendarLegend />
@@ -263,6 +307,7 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
             <div className="lg:w-72 shrink-0 print:hidden">
               <HolidaySidebar
                 showVacation={activeFilters.includes('vacation')}
+                onlyVacation={planning}
                 year={currentMonth.year}
                 month={currentMonth.month}
               />
@@ -277,6 +322,7 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
                 year={currentMonth.year}
                 activeFilters={activeFilters}
                 onMonthClick={handleYearMonthClick}
+                suggestionsOnly={planning && planningOn}
               />
               <div className="mt-6 hidden print:block">
                 <CalendarLegend />
@@ -305,6 +351,7 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
               onUpdateRecurringEvent={updateEvent}
               onDeleteRecurringEvent={removeEvent}
               calculateYears={calculateYears}
+              suggestionsOnly={planning}
             />
           </Suspense>
         )}
@@ -329,9 +376,11 @@ export function BulgarianCalendar({ viewMode, setViewMode }: BulgarianCalendarPr
               onUpdateRecurringEvent={updateEvent}
               onDeleteRecurringEvent={removeEvent}
               calculateYears={calculateYears}
+              suggestionsOnly={planning}
             />
           </Suspense>
         )}
+        </PlanningLoader>
       </div>
 
 

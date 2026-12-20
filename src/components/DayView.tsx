@@ -33,6 +33,8 @@ const ENGLISH_MONTHS_FULL = [
 ];
 
 interface DayViewProps {
+  /** Leave planning: show only the day's leave suggestions, without personal sections. */
+  suggestionsOnly?: boolean;
   focusDate: Date;
   onDateChange: (date: Date) => void;
   activeFilters: HolidayType[];
@@ -179,6 +181,7 @@ export function DayView(props: DayViewProps) {
           })
         )}
 
+        {!props.suggestionsOnly && <>
         <NoteEditor
           date={ds}
           notes={dayNotes}
@@ -218,6 +221,7 @@ export function DayView(props: DayViewProps) {
         )}
 
         <ShareButtons date={focusDate} holidays={allHolidays} />
+        </>}
       </div>
     </div>
   );

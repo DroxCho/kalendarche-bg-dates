@@ -193,7 +193,7 @@ const en = {
     vacation: 'Leave',
     vacationHint: 'Up to 4 leave days to complete a full week off when there is a non-working weekday (Monday–Friday workweek).',
     leavePlanning: 'Leave planning',
-    leavePlanningHint: 'Yearly calendar showing only the leave suggestions around official holidays.',
+    leavePlanningHint: 'Calendar showing only the leave suggestions around official holidays.',
     addSuggestedLeave: 'Add suggested days to leave ({{count}})',
     leaveSaving: 'Adding…',
     leaveAlreadyAdded: 'Suggested days are added',

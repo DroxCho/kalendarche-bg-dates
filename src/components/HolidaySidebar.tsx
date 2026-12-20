@@ -16,6 +16,8 @@ interface HolidaySidebarProps {
   year: number;
   month: number;
   showVacation?: boolean;
+  /** Leave planning: list only the month's leave suggestions. */
+  onlyVacation?: boolean;
 }
 
 function getHolidayIcon(type: Holiday['type']) {
@@ -37,7 +39,7 @@ function getHolidayIcon(type: Holiday['type']) {
   }
 }
 
-export function HolidaySidebar({ year, month, showVacation = true }: HolidaySidebarProps) {
+export function HolidaySidebar({ year, month, showVacation = true, onlyVacation = false }: HolidaySidebarProps) {
   const { t, i18n } = useTranslation();
   const isEnglish = i18n.language === 'en';
 
@@ -54,8 +56,8 @@ export function HolidaySidebar({ year, month, showVacation = true }: HolidaySide
 
   const monthHolidays = useMemo(() => {
     return getSidebarHolidays(getAllHolidays(), year, month)
-      .filter(h => h.type !== 'vacation' || showVacation);
-  }, [year, month, showVacation]);
+      .filter(h => h.type === 'vacation' ? showVacation : !onlyVacation);
+  }, [year, month, showVacation, onlyVacation]);
 
   const nextUpcomingDate = useMemo(() => {
     const now = new Date();
