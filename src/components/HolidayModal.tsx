@@ -253,7 +253,7 @@ export function HolidayModal({
                   holiday.type === 'national' && "border-primary/30 bg-primary/5",
                   holiday.type === 'orthodox' && "border-accent/30 bg-accent/5",
                   holiday.type === 'nonworking' && "border-destructive/30 bg-destructive/5",
-                  holiday.type === 'nameday' && "border-secondary/30 bg-secondary/5",
+                  holiday.type === 'nameday' && "border-purple-500/30 bg-purple-500/5",
                   holiday.type === 'folk' && "border-orange-500/30 bg-orange-500/5",
                   holiday.type === 'fasting' && "border-purple-500/30 bg-purple-500/5",
                   holiday.type === 'vacation' && "border-[hsl(var(--holiday-vacation))]/30 bg-[hsl(var(--holiday-vacation))]/5"
