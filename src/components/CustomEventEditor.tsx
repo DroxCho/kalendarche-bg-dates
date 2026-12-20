@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Palmtree, Plus, Trash2, Edit2, Check, X, Clock } from 'lucide-react';
-import { CustomEvent, CustomEventInput, DEFAULT_LEAVE_TYPE, LEAVE_TYPES, normalizeLeaveType } from '@/hooks/useCustomEvents';
+import { CustomEvent, CustomEventInput, DEFAULT_LEAVE_TYPE, LEAVE_TYPES, LeaveType, normalizeLeaveType } from '@/hooks/useCustomEvents';
 import { CUSTOM_EVENT_COLORS } from './customEventColors';
 import { cn } from '@/lib/utils';
 
@@ -18,6 +18,12 @@ interface CustomEventEditorProps {
   onUpdate: (id: string, input: CustomEventInput) => void;
   onDelete: (id: string) => void;
 }
+
+const LEAVE_TYPE_STYLES: Record<LeaveType, { label: string; radio: string; chip: string }> = {
+  paid: { label: 'text-green-600', radio: 'border-green-600 text-green-600', chip: 'bg-green-500/20 text-green-600' },
+  sick: { label: 'text-purple-600', radio: 'border-purple-600 text-purple-600', chip: 'bg-purple-500/20 text-purple-600' },
+  unpaid: { label: 'text-red-600', radio: 'border-red-600 text-red-600', chip: 'bg-red-500/20 text-red-600' },
+};
 
 const emptyForm = (date: string): CustomEventInput => ({
   title: '',
@@ -99,8 +105,8 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
         className="flex flex-wrap gap-x-4 gap-y-2"
       >
         {LEAVE_TYPES.map(type => (
-          <Label key={type} className="flex cursor-pointer items-center gap-2 text-sm font-normal text-green-600">
-            <RadioGroupItem value={type} className="border-green-600 text-green-600" />
+          <Label key={type} className={cn('flex cursor-pointer items-center gap-2 text-sm font-normal', LEAVE_TYPE_STYLES[type].label)}>
+            <RadioGroupItem value={type} className={LEAVE_TYPE_STYLES[type].radio} />
             {t(`customEvents.leaveTypes.${type}`)}
           </Label>
         ))}
@@ -108,7 +114,7 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
 
       <div className="flex items-center justify-between">
         <Label className="text-sm">{t('customEvents.allDay')}</Label>
-        <Switch checked={form.allDay} onCheckedChange={v => set('allDay', v)} />
+        <Switch checked={form.allDay} onCheckedChange={v => set('allDay', v)} className="data-[state=checked]:bg-green-600" />
       </div>
 
       {!form.allDay && (
@@ -125,7 +131,7 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
       )}
 
       <div className="flex items-center justify-end gap-2">
-        <Button size="sm" className="h-8" onClick={handleSave} aria-label={t('common.save')}>
+        <Button size="sm" className="h-8 bg-green-600 text-white hover:bg-green-600/90" onClick={handleSave} aria-label={t('common.save')}>
           <Check className="h-3.5 w-3.5" />
         </Button>
         <Button size="sm" variant="ghost" className="h-8" onClick={closeForm} aria-label={t('common.cancel')}>
@@ -181,7 +187,7 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
                         ? event.startDate
                         : `${event.startDate} → ${event.endDate}`}
                     </span>
-                    <span data-testid="saved-leave-type" className="text-[11px] px-1.5 py-0.5 rounded bg-green-500/20 text-green-600">
+                    <span data-testid="saved-leave-type" className={cn('text-[11px] px-1.5 py-0.5 rounded', LEAVE_TYPE_STYLES[normalizeLeaveType(event.leaveType)].chip)}>
                       {t(`customEvents.leaveTypes.${normalizeLeaveType(event.leaveType)}`)}
                     </span>
                     {!event.allDay && event.startTime && (
