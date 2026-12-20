@@ -36,6 +36,9 @@ const ALL_HOLIDAY_TYPES: HolidayType[] = ['national', 'orthodox', 'nameday', 'fo
 
 export type { CalendarViewMode };
 
+// Today's dialog opens by itself once per page load, not on every return to the calendar.
+let dayDialogAutoOpened = false;
+
 interface BulgarianCalendarProps {
   viewMode: CalendarViewMode;
   setViewMode: (mode: CalendarViewMode) => void;
@@ -69,7 +72,10 @@ export function BulgarianCalendar({ viewMode, setViewMode, planning = false, ini
 
   const [printAll, setPrintAll] = useState(false);
   const [sharedDate, setSharedDate] = useState<Date | null>(() => getCalendarOpeningDate(parseUrlDate()));
-  const [sharedModalOpen, setSharedModalOpen] = useState(!planning);
+  const [sharedModalOpen, setSharedModalOpen] = useState(() => !planning && (!dayDialogAutoOpened || parseUrlDate() !== null));
+  useEffect(() => {
+    if (!planning) dayDialogAutoOpened = true;
+  }, [planning]);
   const [printPreviewOpen, setPrintPreviewOpen] = useState(false);
   const [printPreviewMode, setPrintPreviewMode] = useState<'month' | 'year'>('month');
   const { toast } = useToast();
