@@ -247,7 +247,7 @@ export function CalendarGrid({
       });
     const events = [
       ...savedLeave,
-      ...(activeFilters?.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays), savedLeave) : []),
+      ...(activeFilters?.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays), suggestionsOnly ? [] : savedLeave) : []),
     ];
     const byCell: (CustomEventSegData | null)[][] = Array.from({ length: 42 }, () => []);
     const firstDay = days[0];
@@ -310,7 +310,7 @@ export function CalendarGrid({
       });
     }
     return byCell;
-  }, [days, customEventsCtx?.customEvents, activeFilters]);
+  }, [days, customEventsCtx?.customEvents, activeFilters, suggestionsOnly]);
 
   return (
     <div className="animate-fade-in">

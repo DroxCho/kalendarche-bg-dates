@@ -90,9 +90,9 @@ function MiniMonth({ year, month, onMonthClick, activeFilters, suggestionsOnly =
       const weekday = new Date(`${ds}T00:00:00Z`).getUTCDay();
       return weekday === 0 || weekday === 6 || hasNonWorkingHoliday(ds);
     });
-    const suggestions = activeFilters.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays), saved) : [];
+    const suggestions = activeFilters.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays), suggestionsOnly ? [] : saved) : [];
     return getLeaveCellSegments(dates, [...saved, ...suggestions]);
-  }, [days, customEventsCtx?.customEvents, activeFilters]);
+  }, [days, customEventsCtx?.customEvents, activeFilters, suggestionsOnly]);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
