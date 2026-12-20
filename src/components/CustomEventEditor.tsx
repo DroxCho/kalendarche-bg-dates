@@ -81,6 +81,17 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
 
   const renderForm = () => (
     <div className="space-y-3 rounded-lg border border-green-500/30 bg-background/60 p-3">
+      <div className="grid grid-cols-2 gap-2">
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">{t('customEvents.startDate')}</Label>
+          <Input type="date" value={form.startDate} onChange={e => set('startDate', e.target.value)} className="h-8 text-sm" />
+        </div>
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">{t('customEvents.endDate')}</Label>
+          <Input type="date" value={form.endDate} min={form.startDate} onChange={e => set('endDate', e.target.value)} className="h-8 text-sm" />
+        </div>
+      </div>
+
       <RadioGroup
         aria-label={t('customEvents.leaveType')}
         value={normalizeLeaveType(form.leaveType)}
@@ -94,17 +105,6 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
           </Label>
         ))}
       </RadioGroup>
-
-      <div className="grid grid-cols-2 gap-2">
-        <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">{t('customEvents.startDate')}</Label>
-          <Input type="date" value={form.startDate} onChange={e => set('startDate', e.target.value)} className="h-8 text-sm" />
-        </div>
-        <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">{t('customEvents.endDate')}</Label>
-          <Input type="date" value={form.endDate} min={form.startDate} onChange={e => set('endDate', e.target.value)} className="h-8 text-sm" />
-        </div>
-      </div>
 
       <div className="flex items-center justify-between">
         <Label className="text-sm">{t('customEvents.allDay')}</Label>
