@@ -33,6 +33,8 @@ const ENGLISH_MONTHS_FULL = [
 interface WeekViewProps {
   /** Leave planning: draw only suggestions, without saved leave. */
   suggestionsOnly?: boolean;
+  /** Notes for the date dialog when the cells hide them (leave planning). */
+  modalNotes?: Record<string, CalendarNote[]>;
   focusDate: Date;
   onDateChange: (date: Date) => void;
   activeFilters: HolidayType[];
@@ -279,7 +281,7 @@ export function WeekView(props: WeekViewProps) {
         onOpenChange={setModalOpen}
         date={modalDate}
         holidays={modalHolidays}
-        notes={modalDate ? notes[modalDateString] || [] : []}
+        notes={modalDate ? (props.modalNotes ?? notes)[modalDateString] || [] : []}
         birthdays={modalBirthdays}
         recurringEvents={modalEvents}
         onAddNote={props.onAddNote}
@@ -293,6 +295,7 @@ export function WeekView(props: WeekViewProps) {
         onUpdateRecurringEvent={props.onUpdateRecurringEvent}
         onDeleteRecurringEvent={props.onDeleteRecurringEvent}
         calculateYears={props.calculateYears}
+        planning={props.suggestionsOnly ?? false}
       />
     </div>
   );

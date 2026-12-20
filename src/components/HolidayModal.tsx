@@ -45,6 +45,8 @@ interface HolidayModalProps {
   onUpdateRecurringEvent?: ((id: string, name: string, month: number, day: number, eventType: EventType, year?: number, icon?: EventIcon, color?: EventColor) => void) | undefined;
   onDeleteRecurringEvent?: ((id: string) => void) | undefined;
   calculateYears?: ((event: RecurringEvent, currentYear: number) => number | null) | undefined;
+  /** Leave planning: only the leave suggestion, Leave and Notes sections. */
+  planning?: boolean;
 }
 
 const holidayDescriptions: Record<string, string> = {
@@ -178,7 +180,8 @@ export function HolidayModal({
   onAddRecurringEvent,
   onUpdateRecurringEvent,
   onDeleteRecurringEvent,
-  calculateYears
+  calculateYears,
+  planning = false
 }: HolidayModalProps) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
@@ -193,7 +196,9 @@ export function HolidayModal({
   const monthName = isEnglish ? ENGLISH_MONTHS_FULL[date.getMonth()] : BULGARIAN_MONTHS[date.getMonth()];
   const dateString = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   const leaveEvents = customEventsCtx?.getCustomEventsForDate(dateString) ?? [];
-  const visibleHolidays = holidays.filter(holiday => !isSuggestedLeaveFullySaved(holiday, customEventsCtx?.customEvents ?? []));
+  const visibleHolidays = planning
+    ? holidays.filter(holiday => holiday.type === 'vacation')
+    : holidays.filter(holiday => !isSuggestedLeaveFullySaved(holiday, customEventsCtx?.customEvents ?? []));
   const leaveFirst = leaveEvents.length > 0;
   const orderedHolidays = leaveFirst ? visibleHolidays : [
     ...visibleHolidays.filter(holiday => holiday.type === 'vacation'),
@@ -213,7 +218,7 @@ export function HolidayModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="date-dialog w-[calc(100%-1.5rem)] max-w-3xl max-h-[90dvh] overflow-y-auto rounded-lg p-4 sm:p-6">
-        <DailyWish language={lang} />
+        {!planning && <DailyWish language={lang} />}
         <DialogHeader>
           <DialogTitle className="date-dialog-heading flex items-center gap-2 text-sm">
             <Calendar className="h-5 w-5 text-primary" />
@@ -226,7 +231,7 @@ export function HolidayModal({
           {leaveFirst && leaveEditor}
           {visibleHolidays.length === 0 ? (
             <p className="text-muted-foreground text-center py-4">
-              {t('holidays.noHolidays')}
+              {t(planning ? 'holidays.noLeaveSuggestion' : 'holidays.noHolidays')}
             </p>
           ) : (
             orderedHolidays.map((holiday, index) => (
@@ -311,7 +316,7 @@ export function HolidayModal({
           />
         )}
 
-        {onAddBirthday && onUpdateBirthday && onDeleteBirthday && calculateAge && (
+        {!planning && onAddBirthday && onUpdateBirthday && onDeleteBirthday && calculateAge && (
           <BirthdayEditor
             compact
             date={dateString}
@@ -324,7 +329,7 @@ export function HolidayModal({
           />
         )}
 
-        {onAddRecurringEvent && onUpdateRecurringEvent && onDeleteRecurringEvent && calculateYears && (
+        {!planning && onAddRecurringEvent && onUpdateRecurringEvent && onDeleteRecurringEvent && calculateYears && (
           <RecurringEventEditor
             compact
             date={dateString}
@@ -341,7 +346,7 @@ export function HolidayModal({
 
         </div>
 
-        <ShareButtons date={date} holidays={holidays} />
+        {!planning && <ShareButtons date={date} holidays={holidays} />}
       </DialogContent>
     </Dialog>
   );

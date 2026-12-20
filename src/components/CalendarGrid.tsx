@@ -38,6 +38,8 @@ interface CalendarGridProps {
   calculateYears?: (event: RecurringEvent, currentYear: number) => number | null;
   /** Leave planning: draw only suggestions, without saved leave. */
   suggestionsOnly?: boolean;
+  /** Notes for the date dialog when the cells hide them (leave planning). */
+  modalNotes?: Record<string, CalendarNote[]>;
 }
 
 interface DayInfo {
@@ -98,7 +100,8 @@ export function CalendarGrid({
   onUpdateRecurringEvent,
   onDeleteRecurringEvent,
   calculateYears,
-  suggestionsOnly = false
+  suggestionsOnly = false,
+  modalNotes
 }: CalendarGridProps) {
   const { i18n, t } = useTranslation();
   const customEventsCtx = useCustomEventsContext();
@@ -594,7 +597,7 @@ export function CalendarGrid({
         onOpenChange={setModalOpen}
         date={selectedDay?.date || null}
         holidays={selectedDay?.holidays || []}
-        notes={selectedDay ? notes[formatDateString(selectedDay.date)] || [] : []}
+        notes={selectedDay ? (modalNotes ?? notes)[formatDateString(selectedDay.date)] || [] : []}
         birthdays={selectedDay ? getBirthdaysForDate(selectedDay.date.getMonth() + 1, selectedDay.date.getDate()) : []}
         recurringEvents={selectedDay ? getEventsForDate(selectedDay.date.getMonth() + 1, selectedDay.date.getDate()) : []}
         onAddNote={onAddNote}
@@ -608,6 +611,7 @@ export function CalendarGrid({
         onUpdateRecurringEvent={onUpdateRecurringEvent}
         onDeleteRecurringEvent={onDeleteRecurringEvent}
         calculateYears={calculateYears}
+        planning={suggestionsOnly}
       />
     </div>
   );

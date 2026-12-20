@@ -287,7 +287,8 @@ export function BulgarianCalendar({ viewMode, setViewMode, planning = false, ini
                 onAddNote={addNote}
                 onUpdateNote={updateNote}
                 onDeleteNote={removeNote}
-                onMoveNote={moveNote}
+                modalNotes={personal.notes}
+              onMoveNote={moveNote}
                 onAddBirthday={addBirthday}
                 onUpdateBirthday={updateBirthday}
                 onDeleteBirthday={removeBirthday}
@@ -337,6 +338,7 @@ export function BulgarianCalendar({ viewMode, setViewMode, planning = false, ini
               onDateChange={setFocusDate}
               activeFilters={activeFilters}
               notes={notes}
+              modalNotes={personal.notes}
               birthdays={birthdays}
               recurringEvents={recurringEvents}
               onAddNote={addNote}
@@ -391,7 +393,7 @@ export function BulgarianCalendar({ viewMode, setViewMode, planning = false, ini
         holidays={sharedDate ? getHolidaysForDate(
           `${sharedDate.getFullYear()}-${String(sharedDate.getMonth() + 1).padStart(2, '0')}-${String(sharedDate.getDate()).padStart(2, '0')}`
         ) : []}
-        notes={sharedDate ? notes[`${sharedDate.getFullYear()}-${String(sharedDate.getMonth() + 1).padStart(2, '0')}-${String(sharedDate.getDate()).padStart(2, '0')}`] || [] : []}
+        notes={sharedDate ? personal.notes[`${sharedDate.getFullYear()}-${String(sharedDate.getMonth() + 1).padStart(2, '0')}-${String(sharedDate.getDate()).padStart(2, '0')}`] || [] : []}
         birthdays={sharedDate ? getBirthdaysForDateString(`${sharedDate.getFullYear()}-${String(sharedDate.getMonth() + 1).padStart(2, '0')}-${String(sharedDate.getDate()).padStart(2, '0')}`) : []}
         recurringEvents={sharedDate ? getEventsForDate(sharedDate.getMonth() + 1, sharedDate.getDate()) : []}
         onAddNote={addNote}
@@ -405,6 +407,7 @@ export function BulgarianCalendar({ viewMode, setViewMode, planning = false, ini
         onUpdateRecurringEvent={updateEvent}
         onDeleteRecurringEvent={removeEvent}
         calculateYears={calculateYears}
+        planning={planning}
       />
 
       {/* Print preview modal */}
