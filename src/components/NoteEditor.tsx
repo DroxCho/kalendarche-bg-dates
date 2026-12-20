@@ -68,9 +68,9 @@ export function NoteEditor({ date, notes, onAdd, onUpdate, onDelete, compact = f
             size="sm" 
             variant="ghost" 
             onClick={() => setIsAdding(true)}
-            className="gap-1 h-7 text-xs text-amber-500 hover:text-amber-700 hover:bg-amber-50 dark:hover:text-amber-400 dark:hover:bg-amber-950"
+            className="gap-1 text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950"
           >
-            <Plus className="w-3 h-3" />
+            <Plus className="h-3 w-3" />
             {t('notes.add')}
           </Button>
         )}
