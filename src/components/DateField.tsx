@@ -37,7 +37,7 @@ export function DateField({ value, onChange, min, label, className }: DateFieldP
             className,
           )}
         >
-          <span>{format(selected, locale === bg ? "d MMMM yyyy 'г.'" : 'd MMMM yyyy', { locale })}</span>
+          <span>{value}</span>
           <CalendarDays className="h-4 w-4 shrink-0 text-muted-foreground" />
         </button>
       </PopoverTrigger>
