@@ -99,7 +99,7 @@ export function WeekView(props: WeekViewProps) {
       return weekday === 0 || weekday === 6 || hasNonWorkingHoliday(ds);
     });
     const suggestions = activeFilters.includes('vacation')
-      ? getSuggestedLeaveDisplayEvents(days.flatMap(date => getHolidaysForDate(formatDateString(date))), props.suggestionsOnly ? [] : saved) : [];
+      ? getSuggestedLeaveDisplayEvents(days.flatMap(date => getHolidaysForDate(formatDateString(date))), []) : [];
     return getLeaveCellSegments(days.map(formatDateString), [...saved, ...suggestions]);
   }, [days, customEventsCtx?.customEvents, activeFilters, props.suggestionsOnly]);
 

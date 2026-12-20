@@ -92,7 +92,7 @@ function MiniMonth({ year, month, onMonthClick, onDateClick, activeFilters, sugg
       const weekday = new Date(`${ds}T00:00:00Z`).getUTCDay();
       return weekday === 0 || weekday === 6 || hasNonWorkingHoliday(ds);
     });
-    const suggestions = activeFilters.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays), suggestionsOnly ? [] : saved) : [];
+    const suggestions = activeFilters.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays), []) : [];
     return getLeaveCellSegments(dates, [...saved, ...suggestions]);
   }, [days, customEventsCtx?.customEvents, activeFilters, suggestionsOnly]);
 

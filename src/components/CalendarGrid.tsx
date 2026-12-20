@@ -250,7 +250,7 @@ export function CalendarGrid({
       });
     const events = [
       ...savedLeave,
-      ...(activeFilters?.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays), suggestionsOnly ? [] : savedLeave) : []),
+      ...(activeFilters?.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays), []) : []),
     ];
     const byCell: (CustomEventSegData | null)[][] = Array.from({ length: 42 }, () => []);
     const firstDay = days[0];
