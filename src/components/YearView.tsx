@@ -169,14 +169,21 @@ function MiniMonth({ year, month, onMonthClick, onDateClick, activeFilters, sugg
                 day.isCurrentMonth && isSunday && "text-[hsl(var(--day-sunday))]",
                 hasNonWorking && !isSaturday && !isSunday && day.isCurrentMonth && !isToday && "calendar-day-nonworking",
                 hasNonWorking && !isSaturday && !isSunday && !isToday && "text-[hsl(var(--holiday-nonworking))] font-bold",
-                clickable && !isToday && "rounded-sm hover:bg-secondary",
-                isToday && "bg-primary text-primary-foreground rounded-full font-bold",
+                clickable && "rounded-sm hover:bg-secondary",
                 hasNational && day.isCurrentMonth && !isToday && "bg-[hsl(var(--holiday-national)/0.3)] rounded-sm",
                 hasOrthodox && day.isCurrentMonth && !isToday && !hasNational && "bg-[hsl(var(--holiday-orthodox)/0.3)] rounded-sm"
               )}
               title={suggestionsOnly ? undefined : day.holidays.map(h => h.name).join(', ')}
             >
-              <span className="block h-4">{day.dayNumber}</span>
+              <span
+                data-testid={isToday ? 'year-today-marker' : undefined}
+                className={cn(
+                  "block h-4",
+                  isToday && "mx-auto flex w-4 items-center justify-center rounded-full bg-primary font-bold leading-none text-primary-foreground"
+                )}
+              >
+                {day.dayNumber}
+              </span>
               {day.isCurrentMonth && <LeaveCellBars segments={leaveSegments[index] ?? []} date={formatDateString(day.date)} compact />}
               {/* Holiday indicators */}
               {day.isCurrentMonth && (hasFasting || hasFolk || hasNameday) && !isToday && (
