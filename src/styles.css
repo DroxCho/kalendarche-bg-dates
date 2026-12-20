@@ -264,9 +264,9 @@
 /* Unlayered on purpose: these must win over utility classes, as they did before the upgrade. */
 .date-dialog :is(h1, h2, h3, h4, h5, h6, .date-dialog-heading) {
   font-family: var(--font-body);
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 500;
-  line-height: 1.25rem;
+  line-height: 1.5rem;
 }
 
 /* Day view: every section title at 18px. */
