@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { DateField } from './DateField';
 import { Switch } from '@/components/ui/switch';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Palmtree, Plus, Trash2, Edit2, Check, X, Clock } from 'lucide-react';
@@ -90,11 +91,11 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">{t('customEvents.startDate')}</Label>
-          <Input type="date" value={form.startDate} onChange={e => set('startDate', e.target.value)} className="h-8 text-sm" />
+          <DateField label={t('customEvents.startDate')} value={form.startDate} onChange={value => set('startDate', value)} />
         </div>
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">{t('customEvents.endDate')}</Label>
-          <Input type="date" value={form.endDate} min={form.startDate} onChange={e => set('endDate', e.target.value)} className="h-8 text-sm" />
+          <DateField label={t('customEvents.endDate')} value={form.endDate} min={form.startDate} onChange={value => set('endDate', value)} />
         </div>
       </div>
 
