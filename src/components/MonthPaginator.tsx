@@ -46,22 +46,36 @@ export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showT
     const observer = new ResizeObserver(centerSelection);
     observer.observe(slider);
     return () => observer.disconnect();
-  }, [currentIndex, isEnglish]);
+  }, [currentIndex, isEnglish, yearOnly]);
+
+  // Year view steps through years: the same month in the chosen year, or the nearest one in range.
+  const years = [...new Set(months.map(m => m.year))];
+  const indexForYear = (year: number) => {
+    const same = months.findIndex(m => m.year === year && m.month === currentMonth.month);
+    if (same !== -1) return same;
+    const first = months.findIndex(m => m.year === year);
+    return year < currentMonth.year ? months.map(m => m.year).lastIndexOf(year) : first;
+  };
+  const steps = yearOnly ? years.map(indexForYear) : months.map((_, index) => index);
+  const position = yearOnly ? years.indexOf(currentMonth.year) : currentIndex;
+  const goTo = (step: number) => {
+    const index = steps[step];
+    if (index !== undefined && index !== -1) onIndexChange(index);
+  };
+  const stepLabel = (step: number) => yearOnly
+    ? String(years[step] ?? '')
+    : `${getMonthName(months[step]?.month ?? 0).slice(0, 3)} ${String(months[step]?.year ?? '').slice(2)}`;
 
   const getMonthName = (monthIndex: number) => {
     return (isEnglish ? ENGLISH_MONTHS[monthIndex] : BULGARIAN_MONTHS[monthIndex]) ?? '';
   };
 
   const handlePrevious = () => {
-    if (currentIndex > 0) {
-      onIndexChange(currentIndex - 1);
-    }
+    if (position > 0) goTo(position - 1);
   };
 
   const handleNext = () => {
-    if (currentIndex < months.length - 1) {
-      onIndexChange(currentIndex + 1);
-    }
+    if (position < steps.length - 1) goTo(position + 1);
   };
 
   return (
@@ -73,7 +87,7 @@ export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showT
             variant="outline"
             size="icon"
             onClick={handlePrevious}
-            disabled={currentIndex === 0}
+            disabled={position <= 0}
             className="h-10 w-10"
           >
             <ChevronLeft className="h-5 w-5" />
@@ -103,7 +117,7 @@ export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showT
             variant="outline"
             size="icon"
             onClick={handleNext}
-            disabled={currentIndex === months.length - 1}
+            disabled={position >= steps.length - 1}
             className="h-10 w-10"
           >
             <ChevronRight className="h-5 w-5" />
@@ -117,9 +131,9 @@ export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showT
         <Button
           variant="outline"
           size="icon"
-          aria-label={isEnglish ? 'Previous month in slider' : 'Предишен месец в слайдера'}
+          aria-label={yearOnly ? (isEnglish ? 'Previous year in slider' : 'Предишна година в слайдера') : (isEnglish ? 'Previous month in slider' : 'Предишен месец в слайдера')}
           onClick={handlePrevious}
-          disabled={currentIndex === 0}
+          disabled={position <= 0}
           className="h-9 w-9 shrink-0 rounded-full"
         >
           <ChevronLeft className="h-5 w-5" />
@@ -127,25 +141,25 @@ export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showT
       <div
         ref={sliderRef}
         role="region"
-        aria-label={isEnglish ? 'Month selection' : 'Избор на месец'}
+        aria-label={yearOnly ? (isEnglish ? 'Year selection' : 'Избор на година') : (isEnglish ? 'Month selection' : 'Избор на месец')}
         className="relative flex min-w-0 flex-1 flex-nowrap gap-1.5 overflow-x-auto overscroll-x-contain py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <span className="shrink-0 w-[calc(50%-2.875rem)]" aria-hidden="true" />
-        {months.map((month, index) => (
+        {steps.map((_, index) => (
           <button
-            key={`${month.year}-${month.month}`}
-            ref={index === currentIndex ? selectedRef : undefined}
-            aria-pressed={index === currentIndex}
-            onClick={() => onIndexChange(index)}
+            key={stepLabel(index)}
+            ref={index === position ? selectedRef : undefined}
+            aria-pressed={index === position}
+            onClick={() => goTo(index)}
             className={cn(
               "w-20 shrink-0 whitespace-nowrap px-2 py-1 text-xs rounded-full transition-all duration-200",
               "hover:bg-secondary",
-              index === currentIndex
+              index === position
                 ? "bg-primary text-primary-foreground font-medium"
                 : "bg-muted text-muted-foreground"
             )}
           >
-            {getMonthName(month.month).slice(0, 3)} {month.year.toString().slice(2)}
+            {stepLabel(index)}
           </button>
         ))}
         <span className="shrink-0 w-[calc(50%-2.875rem)]" aria-hidden="true" />
@@ -153,9 +167,9 @@ export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showT
         <Button
           variant="outline"
           size="icon"
-          aria-label={isEnglish ? 'Next month in slider' : 'Следващ месец в слайдера'}
+          aria-label={yearOnly ? (isEnglish ? 'Next year in slider' : 'Следваща година в слайдера') : (isEnglish ? 'Next month in slider' : 'Следващ месец в слайдера')}
           onClick={handleNext}
-          disabled={currentIndex === months.length - 1}
+          disabled={position >= steps.length - 1}
           className="h-9 w-9 shrink-0 rounded-full"
         >
           <ChevronRight className="h-5 w-5" />
@@ -167,25 +181,25 @@ export function MonthPaginator({ currentIndex, onIndexChange, onGoToToday, showT
             <span
               className="absolute top-0 h-1 w-8 rounded-full bg-primary/70 transition-[left,transform] duration-150 motion-reduce:transition-none"
               style={{
-                left: `${currentIndex / (months.length - 1) * 100}%`,
-                transform: `translateX(-${currentIndex / (months.length - 1) * 100}%)`,
+                left: `${position / Math.max(steps.length - 1, 1) * 100}%`,
+                transform: `translateX(-${position / Math.max(steps.length - 1, 1) * 100}%)`,
               }}
             />
           </div>
         <input
           type="range"
           min={0}
-          max={months.length - 1}
+          max={steps.length - 1}
           step={1}
-          value={currentIndex}
-          onChange={(event) => onIndexChange(Number(event.target.value))}
-          aria-label={isEnglish ? 'Position in month selection' : 'Позиция в избора на месец'}
-          aria-valuetext={`${getMonthName(currentMonth.month)} ${currentMonth.year}`}
+          value={position}
+          onChange={(event) => goTo(Number(event.target.value))}
+          aria-label={yearOnly ? (isEnglish ? 'Position in year selection' : 'Позиция в избора на година') : (isEnglish ? 'Position in month selection' : 'Позиция в избора на месец')}
+          aria-valuetext={yearOnly ? String(currentMonth.year) : `${getMonthName(currentMonth.month)} ${currentMonth.year}`}
           className="absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0"
         />
         </div>
         <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground/70" aria-hidden="true">
-          {currentIndex + 1} / {months.length}
+          {position + 1} / {steps.length}
         </span>
       </div>
       </div>
