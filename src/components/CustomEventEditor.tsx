@@ -80,7 +80,7 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
   };
 
   const renderForm = () => (
-    <div className="space-y-3 rounded-lg border bg-muted/40 p-3">
+    <div className="space-y-3 rounded-lg border border-green-500/30 bg-background/60 p-3">
       <RadioGroup
         aria-label={t('customEvents.leaveType')}
         value={normalizeLeaveType(form.leaveType)}
@@ -88,7 +88,7 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
         className="flex flex-wrap gap-x-4 gap-y-2"
       >
         {LEAVE_TYPES.map(type => (
-          <Label key={type} className="flex cursor-pointer items-center gap-2 text-sm font-normal">
+          <Label key={type} className="flex cursor-pointer items-center gap-2 text-sm font-normal text-green-600">
             <RadioGroupItem value={type} className="border-green-600 text-green-600" />
             {t(`customEvents.leaveTypes.${type}`)}
           </Label>
@@ -135,8 +135,11 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
     </div>
   );
 
+  // The section takes the saved-leave green while it holds leave or its form is open.
+  const highlighted = events.length > 0 || isAdding || editingId !== null;
+
   return (
-    <div data-testid="leave-section" className={compact ? cn("min-w-0 rounded-lg border p-3", events.length > 0 ? "border-green-500/30 bg-green-500/10" : "border-border bg-muted/20", (events.length > 0 || isAdding || editingId) && "col-span-full") : cn("border-t pt-4 mt-4", events.length > 0 && "rounded-lg border border-green-500/30 bg-green-500/10 p-3")}>
+    <div data-testid="leave-section" className={compact ? cn("min-w-0 rounded-lg border p-3", highlighted ? "border-green-500/30 bg-green-500/10" : "border-border bg-muted/20", (events.length > 0 || isAdding || editingId) && "col-span-full") : cn("border-t pt-4 mt-4", highlighted && "rounded-lg border border-green-500/30 bg-green-500/10 p-3")}>
       <div className={cn("flex gap-2 mb-3", compact && events.length === 0 && !isAdding ? "flex-col items-start" : "items-center justify-between flex-wrap")}>
         <div className="min-w-0">
           <h4 className="date-dialog-heading text-sm font-medium flex items-center gap-2 text-green-600">
