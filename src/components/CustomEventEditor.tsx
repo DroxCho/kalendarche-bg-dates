@@ -119,7 +119,7 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
   );
 
   return (
-    <div className={compact ? cn("min-w-0 rounded-lg border border-border bg-muted/20 p-3", (events.length > 0 || isAdding || editingId) && "col-span-full") : "border-t pt-4 mt-4"}>
+    <div data-testid="leave-section" className={compact ? cn("min-w-0 rounded-lg border p-3", events.length > 0 ? "border-green-500/30 bg-green-500/10" : "border-border bg-muted/20", (events.length > 0 || isAdding || editingId) && "col-span-full") : cn("border-t pt-4 mt-4", events.length > 0 && "rounded-lg border border-green-500/30 bg-green-500/10 p-3")}>
       <div className={cn("flex gap-2 mb-3", compact && events.length === 0 && !isAdding ? "flex-col items-start" : "items-center justify-between flex-wrap")}>
         <h4 className="date-dialog-heading text-sm font-medium flex items-center gap-2 text-[hsl(var(--holiday-vacation))]">
           <Palmtree className="h-4 w-4" />
@@ -144,7 +144,7 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
             editingId === event.id ? (
               <div key={event.id}>{renderForm()}</div>
             ) : (
-              <div key={event.id} data-testid="saved-leave-row" className="flex items-start gap-2 rounded-lg border border-green-500/30 bg-green-500/10 p-2">
+              <div key={event.id} data-testid="saved-leave-row" className="flex items-start gap-2 rounded-lg border border-green-500/30 p-2">
                 <span className={cn('mt-1 h-full min-h-[28px] w-1 rounded-full', CUSTOM_EVENT_COLORS[event.color].bar)} />
                 <div className="flex-1 min-w-0">
                   <p className="date-dialog-heading text-sm font-medium truncate text-[hsl(var(--holiday-vacation))]">{event.title}</p>
