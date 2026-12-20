@@ -60,15 +60,15 @@ export function NoteEditor({ date, notes, onAdd, onUpdate, onDelete, compact = f
     <div className={compact ? cn("min-w-0 rounded-lg border border-border bg-muted/20 p-3", (notes.length > 0 || isAdding || editingId) && "col-span-full") : "mt-4 pt-4 border-t border-border"}>
       <div className={cn("flex gap-2 mb-3", compact && notes.length === 0 && !isAdding ? "flex-col items-start" : "items-center justify-between flex-wrap")}>
         <div className="flex items-center gap-2">
-          <StickyNote className="w-4 h-4 text-amber-500" />
-          <span className="date-dialog-heading text-sm font-medium text-amber-500">{t('notes.title')} ({notes.length})</span>
+          <StickyNote className="w-4 h-4 text-slate-500" />
+          <span className="date-dialog-heading text-sm font-medium text-slate-500">{t('notes.title')} ({notes.length})</span>
         </div>
         {!isAdding && (
           <Button 
             size="sm" 
             variant="ghost" 
             onClick={() => setIsAdding(true)}
-            className="gap-1 text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950"
+            className="gap-1 text-slate-600 hover:text-slate-700 hover:bg-slate-50 dark:hover:bg-slate-950"
           >
             <Plus className="h-3 w-3" />
             {t('notes.add')}

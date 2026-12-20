@@ -22,7 +22,7 @@ export const FILTER_ORDER: HolidayType[] = ["national", "orthodox", "nameday", "
 /** Saved leave, the light green of the website. */
 export const leaveColor = { light: "#2e8b47", dark: "#6fd08a" };
 export const personalColors = {
-  note: { light: "#a86a00", dark: "#f0b54a" },
+  note: { light: "#475569", dark: "#94a3b8" },
   birthday: { light: "#c2337a", dark: "#f48cbc" },
   anniversary: { light: "#8a39c2", dark: "#c592ee" },
 };

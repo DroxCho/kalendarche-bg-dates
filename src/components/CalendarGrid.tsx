@@ -208,7 +208,7 @@ export function CalendarGrid({
     // Create a custom drag image
     const dragEl = document.createElement('div');
     dragEl.textContent = noteText.length > 30 ? noteText.slice(0, 30) + '...' : noteText;
-    dragEl.className = 'bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200 px-2 py-1 rounded text-xs shadow-lg';
+    dragEl.className = 'bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200 px-2 py-1 rounded text-xs shadow-lg';
     dragEl.style.position = 'absolute';
     dragEl.style.top = '-1000px';
     document.body.appendChild(dragEl);
@@ -403,11 +403,11 @@ export function CalendarGrid({
                             className="cursor-grab active:cursor-grabbing"
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <StickyNote className="w-3 h-3 text-amber-500 hover:text-amber-600 transition-colors" />
+                            <StickyNote className="w-3 h-3 text-slate-500 hover:text-slate-600 transition-colors" />
                           </div>
                         ))}
                         {notesCount > 3 && (
-                          <span className="text-[8px] text-amber-600 font-bold">+{notesCount - 3}</span>
+                          <span className="text-[8px] text-slate-600 font-bold">+{notesCount - 3}</span>
                         )}
                       </div>
                     </TooltipTrigger>

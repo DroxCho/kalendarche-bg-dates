@@ -215,7 +215,7 @@ export function WeekView(props: WeekViewProps) {
                 </div>
                 <div className="flex items-center gap-1">
                   {hasFasting && <Leaf className="w-3.5 h-3.5 text-[hsl(var(--holiday-fasting))]" />}
-                  {dayNotes.length > 0 && <StickyNote className="w-3.5 h-3.5 text-amber-500" />}
+                  {dayNotes.length > 0 && <StickyNote className="w-3.5 h-3.5 text-slate-500" />}
                   {dayBirthdays.length > 0 && <Cake className="w-3.5 h-3.5 text-pink-500" />}
                   {dayEvents.length > 0 && <Heart className="w-3.5 h-3.5 text-cyan-600" />}
                 </div>
@@ -264,7 +264,7 @@ export function WeekView(props: WeekViewProps) {
                   );
                 })}
                 {dayNotes.slice(0, 2).map(n => (
-                  <div key={n.id} className="text-sm leading-5 px-1.5 py-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 flex items-start gap-1">
+                  <div key={n.id} className="text-sm leading-5 px-1.5 py-1 rounded bg-slate-100 dark:bg-slate-900/30 text-slate-800 dark:text-slate-200 flex items-start gap-1">
                     <StickyNote className="w-3 h-3 shrink-0" />
                     <span className="min-w-0 whitespace-normal break-words">{n.text}</span>
                   </div>
