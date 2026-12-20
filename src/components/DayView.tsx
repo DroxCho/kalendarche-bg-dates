@@ -164,7 +164,7 @@ export function DayView(props: DayViewProps) {
 
       <p className="text-center text-sm text-muted-foreground -mt-2">{dayName}</p>
 
-      <div className="max-w-2xl mx-auto bg-card border border-border rounded-xl p-5 space-y-4">
+      <div className="day-view max-w-2xl mx-auto bg-card border border-border rounded-xl p-5 space-y-4">
         {holidays.length === 0 ? (
           <p className="text-muted-foreground text-center py-4">{t(props.suggestionsOnly ? 'holidays.noLeaveSuggestion' : 'holidays.noHolidays')}</p>
         ) : (

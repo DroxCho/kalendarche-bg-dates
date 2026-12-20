@@ -269,6 +269,12 @@
   line-height: 1.25rem;
 }
 
+/* Day view: every section title at 18px. */
+.day-view :is(h3, h4, .date-dialog-heading) {
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+}
+
 .date-dialog button:not(.absolute) {
   height: auto;
   min-height: 2rem;
