@@ -178,7 +178,7 @@ export function DayView(props: DayViewProps) {
                   <p className={cn('text-xs capitalize mt-0.5', holiday.type === 'vacation' ? vacationText : 'text-muted-foreground')}>{t(`holidays.${holiday.type}`)}</p>
                   {desc && <p className={cn('text-sm mt-2 leading-relaxed', holiday.type === 'vacation' ? vacationText : 'text-muted-foreground')}>{desc}</p>}
                   <NamedayDetails holiday={holiday} language={i18n.language} />
-                  {holiday.type === 'vacation' && <SuggestedLeaveButton holiday={holiday} className={cn(vacationText, 'hover:bg-[hsl(var(--holiday-vacation))]/10 hover:text-[hsl(var(--holiday-vacation))]')} />}
+                  {holiday.type === 'vacation' && <SuggestedLeaveButton holiday={holiday} />}
                 </div>
               </div>
             );

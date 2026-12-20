@@ -288,7 +288,7 @@ export function HolidayModal({
                       if (holiday.type === 'folk' && getFolkHolidayDetails(holiday.name)) return null;
                       const desc = holiday.type === 'vacation' ? (lang === 'en' ? holiday.descriptionEn : holiday.description) : holiday.description ? undefined : translateHolidayDescription(holiday.name, lang, holidayDescriptions);
                       return desc ? (
-                        <p className={cn("text-sm mt-2 leading-relaxed", holiday.type === 'nameday' ? "text-[hsl(var(--holiday-nameday))]" : "text-muted-foreground")}>
+                        <p className={cn("text-sm mt-2 leading-relaxed", holiday.type === 'nameday' ? "text-[hsl(var(--holiday-nameday))]" : holiday.type === 'vacation' ? "text-[hsl(var(--holiday-vacation))]" : "text-muted-foreground")}>
                           {desc}
                         </p>
                       ) : null;
