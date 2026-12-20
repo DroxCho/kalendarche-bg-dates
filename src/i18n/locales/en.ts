@@ -289,6 +289,8 @@ const en = {
   customEvents: {
     title: 'Leave',
     savedBadge: 'Requested leave',
+    leaveType: 'Leave type',
+    leaveTypes: { paid: 'Paid annual', sick: 'Sick leave', unpaid: 'Unpaid' },
     add: 'Add',
     titlePlaceholder: 'Event title',
     descriptionPlaceholder: 'Description (optional)',

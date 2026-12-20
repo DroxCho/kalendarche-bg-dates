@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Palmtree, Plus, Trash2, Edit2, Check, X, Clock } from 'lucide-react';
-import { CustomEvent, CustomEventInput } from '@/hooks/useCustomEvents';
+import { CustomEvent, CustomEventInput, DEFAULT_LEAVE_TYPE, LEAVE_TYPES, normalizeLeaveType } from '@/hooks/useCustomEvents';
 import { CUSTOM_EVENT_COLORS } from './customEventColors';
 import { cn } from '@/lib/utils';
 
@@ -27,6 +28,7 @@ const emptyForm = (date: string): CustomEventInput => ({
   startTime: '09:00',
   endTime: '10:00',
   color: 'green',
+  leaveType: DEFAULT_LEAVE_TYPE,
 });
 
 export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, compact = false }: CustomEventEditorProps) {
@@ -62,6 +64,7 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
       startTime: event.startTime || '09:00',
       endTime: event.endTime || '10:00',
       color: event.color,
+      leaveType: normalizeLeaveType(event.leaveType),
     });
   };
 
@@ -78,6 +81,20 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
 
   const renderForm = () => (
     <div className="space-y-3 rounded-lg border bg-muted/40 p-3">
+      <RadioGroup
+        aria-label={t('customEvents.leaveType')}
+        value={normalizeLeaveType(form.leaveType)}
+        onValueChange={value => set('leaveType', normalizeLeaveType(value))}
+        className="flex flex-wrap gap-x-4 gap-y-2"
+      >
+        {LEAVE_TYPES.map(type => (
+          <Label key={type} className="flex cursor-pointer items-center gap-2 text-sm font-normal">
+            <RadioGroupItem value={type} className="border-green-600 text-green-600" />
+            {t(`customEvents.leaveTypes.${type}`)}
+          </Label>
+        ))}
+      </RadioGroup>
+
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">{t('customEvents.startDate')}</Label>
@@ -160,6 +177,9 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
                       {event.startDate === event.endDate
                         ? event.startDate
                         : `${event.startDate} → ${event.endDate}`}
+                    </span>
+                    <span data-testid="saved-leave-type" className="text-[11px] px-1.5 py-0.5 rounded bg-green-500/20 text-green-600">
+                      {t(`customEvents.leaveTypes.${normalizeLeaveType(event.leaveType)}`)}
                     </span>
                     {!event.allDay && event.startTime && (
                       <span className="flex items-center gap-1 text-[11px] text-muted-foreground">

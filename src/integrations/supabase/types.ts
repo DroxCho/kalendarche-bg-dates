@@ -79,6 +79,7 @@ export type Database = {
           end_date: string
           end_time: string | null
           id: string
+          leave_type: string
           start_date: string
           start_time: string | null
           title: string
@@ -94,6 +95,7 @@ export type Database = {
           end_date: string
           end_time?: string | null
           id?: string
+          leave_type?: string
           start_date: string
           start_time?: string | null
           title: string
@@ -108,6 +110,7 @@ export type Database = {
           end_date?: string
           end_time?: string | null
           id?: string
+          leave_type?: string
           start_date?: string
           start_time?: string | null
           title?: string

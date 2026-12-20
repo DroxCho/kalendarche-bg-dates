@@ -6,6 +6,14 @@ const STORAGE_KEY = 'bulgarian-calendar-custom-events';
 
 export type CustomEventColor = 'blue' | 'green' | 'purple' | 'orange' | 'red';
 
+export const LEAVE_TYPES = ['paid', 'sick', 'unpaid'] as const;
+export type LeaveType = (typeof LEAVE_TYPES)[number];
+export const DEFAULT_LEAVE_TYPE: LeaveType = 'paid';
+
+/** Entries saved before leave types existed count as paid annual leave. */
+export const normalizeLeaveType = (value: unknown): LeaveType =>
+  LEAVE_TYPES.includes(value as LeaveType) ? (value as LeaveType) : DEFAULT_LEAVE_TYPE;
+
 export interface CustomEvent {
   id: string;
   title: string;
@@ -16,6 +24,7 @@ export interface CustomEvent {
   startTime?: string | undefined; // HH:MM
   endTime?: string | undefined;   // HH:MM
   color: CustomEventColor;
+  leaveType?: LeaveType | undefined;
 }
 
 export interface CustomEventInput {
@@ -27,6 +36,7 @@ export interface CustomEventInput {
   startTime?: string | undefined;
   endTime?: string | undefined;
   color: CustomEventColor;
+  leaveType?: LeaveType | undefined;
 }
 
 type Row = {
@@ -39,6 +49,7 @@ type Row = {
   start_time: string | null;
   end_time: string | null;
   color: string;
+  leave_type?: string | null;
 };
 
 const mapRow = (e: Row): CustomEvent => ({
@@ -51,6 +62,7 @@ const mapRow = (e: Row): CustomEvent => ({
   startTime: e.start_time ? e.start_time.slice(0, 5) : undefined,
   endTime: e.end_time ? e.end_time.slice(0, 5) : undefined,
   color: (e.color || 'blue') as CustomEventColor,
+  leaveType: normalizeLeaveType(e.leave_type),
 });
 
 const toRow = (input: CustomEventInput) => ({
@@ -62,6 +74,7 @@ const toRow = (input: CustomEventInput) => ({
   start_time: input.allDay ? null : input.startTime || null,
   end_time: input.allDay ? null : input.endTime || null,
   color: input.color,
+  leave_type: normalizeLeaveType(input.leaveType),
 });
 
 export function useCustomEvents() {

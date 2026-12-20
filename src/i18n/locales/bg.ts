@@ -289,6 +289,8 @@ const bg = {
   customEvents: {
     title: 'Отпуск',
     savedBadge: 'Заявен отпуск',
+    leaveType: 'Вид отпуск',
+    leaveTypes: { paid: 'Платен годишен', sick: 'Болничен', unpaid: 'Неплатен' },
     add: 'Добави',
     titlePlaceholder: 'Заглавие на събитието',
     descriptionPlaceholder: 'Описание (по избор)',
