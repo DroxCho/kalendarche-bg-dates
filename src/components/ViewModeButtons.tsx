@@ -44,9 +44,9 @@ export function ViewModeButtons({ active, onSelect, planningYear }: {
         <Link
           to="/leave-planning"
           search={{ year: planningYear }}
-          className={cn(pill, 'bg-[hsl(var(--holiday-vacation))] text-white border-[hsl(var(--holiday-vacation))] hover:opacity-90')}
+          className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-[hsl(var(--holiday-vacation))] bg-[hsl(var(--holiday-vacation))] px-3 text-sm font-medium text-white transition-colors hover:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
-          <Palmtree className="w-3 h-3" />
+          <Palmtree className="h-4 w-4 shrink-0" />
           {t('holidays.leavePlanning')}
         </Link>
       )}
