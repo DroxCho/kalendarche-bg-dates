@@ -37,7 +37,7 @@ export function DateField({ value, onChange, min, label, className }: DateFieldP
             className,
           )}
         >
-          <span>{value}</span>
+          <span>{format(toDate(value), 'dd-MM-yyyy')}</span>
           <CalendarDays className="h-4 w-4 shrink-0 text-muted-foreground" />
         </button>
       </PopoverTrigger>
