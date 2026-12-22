@@ -4,14 +4,14 @@ import { BULGARIAN_DAYS, getHolidaysForDate, hasNonWorkingHoliday, Holiday } fro
 import { translateHolidayName } from '@/data/holidayTranslations';
 import { cn } from '@/lib/utils';
 import { HolidayModal } from './HolidayModal';
-import { CUSTOM_EVENT_COLORS } from './customEventColors';
+import { CUSTOM_EVENT_COLORS, LEAVE_TYPE_STRIPE } from './customEventColors';
 import { useCustomEventsContext } from '@/hooks/useCustomEventsContext';
 import { HolidayType } from './HolidayFilter';
 import { Leaf, StickyNote, Flag, Cross, Star, Flower2, Cake, Heart, Palmtree } from 'lucide-react';
 import { CalendarNote } from '@/hooks/useCalendarNotes';
 import { Birthday } from '@/hooks/useBirthdays';
 import { RecurringEvent, EventType, EventIcon, EventColor } from '@/hooks/useRecurringEvents';
-import { CustomEvent, CustomEventColor } from '@/hooks/useCustomEvents';
+import { CustomEvent, CustomEventColor, LeaveType } from '@/hooks/useCustomEvents';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useCurrentDate } from '@/hooks/useCurrentDate';
 import { mergeLeaveDisplayEvents, getSuggestedLeaveDisplayEvents } from '@/data/leaveDisplayRanges';
@@ -55,6 +55,7 @@ interface DayInfo {
 type CustomEventSegData = {
   eventId: string;
   color: CustomEventColor;
+  leaveType: LeaveType;
   title: string;
   allDay: boolean;
   startTime?: string | undefined;
@@ -301,6 +302,7 @@ export function CalendarGrid({
           cell[slot] = {
             eventId: rg.ev.id,
             color: rg.ev.color,
+            leaveType: rg.ev.leaveType ?? 'paid',
             title: rg.ev.title,
             allDay: rg.ev.allDay,
             startTime: rg.ev.startTime,
@@ -504,6 +506,7 @@ export function CalendarGrid({
                     className={cn(
                       'custom-event-bar',
                       seg.isSuggestion ? 'holiday-vacation' : color.bar,
+                      !seg.isSuggestion && LEAVE_TYPE_STRIPE[seg.leaveType],
                       seg.isStart ? 'rounded-l-sm' : 'rounded-l-none',
                       seg.isEnd ? 'rounded-r-sm' : 'rounded-r-none',
                     )}
@@ -511,6 +514,7 @@ export function CalendarGrid({
                     data-testid={seg.isSuggestion ? 'suggested-leave-bar' : 'saved-leave-bar'}
                     data-date={dateString}
                     data-range-id={seg.eventId}
+                    data-leave-type={seg.isSuggestion ? undefined : seg.leaveType}
                   >
                     {seg.isStart && (
                       <>

@@ -30,7 +30,7 @@ export function getLeaveCellSegments(dates: (string | null)[], events: CustomEve
 export function mergeLeaveDisplayEvents(events: CustomEvent[], isOff: (date: string) => boolean): CustomEvent[] {
   const result: CustomEvent[] = [];
   for (const event of [...events].sort((a, b) => a.startDate.localeCompare(b.startDate))) {
-    const previous = [...result].reverse().find(candidate => candidate.allDay && event.allDay && candidate.title === event.title && candidate.color === event.color && (candidate.description ?? '') === (event.description ?? ''));
+    const previous = [...result].reverse().find(candidate => candidate.allDay && event.allDay && candidate.title === event.title && candidate.color === event.color && (candidate.leaveType ?? 'paid') === (event.leaveType ?? 'paid') && (candidate.description ?? '') === (event.description ?? ''));
     let joins = !!previous && event.startDate <= nextDate(previous.endDate);
     if (previous && !joins && previous.description) {
       joins = true;

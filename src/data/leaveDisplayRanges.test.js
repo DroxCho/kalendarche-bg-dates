@@ -58,6 +58,12 @@ describe('continuous leave display ranges', () => {
     expect(mergeLeaveDisplayEvents(saved, date => date === '2026-03-03')).toHaveLength(1);
     expect(mergeLeaveDisplayEvents(saved, () => false)).toHaveLength(2);
   });
+  test('keeps adjacent leave of different types as separate bars', () => {
+    const sick = { ...event('2', '2026-09-22'), leaveType: 'sick' };
+    expect(mergeLeaveDisplayEvents([event('1', '2026-09-21'), sick], () => false)).toHaveLength(2);
+    expect(mergeLeaveDisplayEvents([{ ...event('1', '2026-09-21'), leaveType: 'sick' }, sick], () => false)).toHaveLength(1);
+    expect(mergeLeaveDisplayEvents([{ ...event('1', '2026-09-21'), leaveType: 'paid' }, event('2', '2026-09-22')], () => false)).toHaveLength(1);
+  });
   test('does not merge timed events or unrelated colors and titles', () => {
     expect(mergeLeaveDisplayEvents([event('1', '2026-09-21'), { ...event('2', '2026-09-22'), allDay: false }], () => false)).toHaveLength(2);
     expect(mergeLeaveDisplayEvents([event('1', '2026-09-21'), { ...event('2', '2026-09-22'), color: 'blue' }], () => false)).toHaveLength(2);

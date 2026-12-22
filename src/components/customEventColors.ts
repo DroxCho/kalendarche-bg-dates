@@ -1,4 +1,4 @@
-import { CustomEventColor } from '@/hooks/useCustomEvents';
+import type { CustomEventColor, LeaveType } from '@/hooks/useCustomEvents';
 
 export const CUSTOM_EVENT_COLORS: Record<CustomEventColor, { bar: string; chip: string }> = {
   blue: { bar: 'bg-blue-500', chip: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200' },
@@ -6,4 +6,11 @@ export const CUSTOM_EVENT_COLORS: Record<CustomEventColor, { bar: string; chip: 
   purple: { bar: 'bg-purple-500', chip: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-200' },
   orange: { bar: 'bg-orange-500', chip: 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-200' },
   red: { bar: 'bg-red-500', chip: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200' },
+};
+
+/** Lower stripe on a saved-leave bar naming its type; paid annual leave keeps the plain bar. Drawn inside the bar, so its height is unchanged. */
+export const LEAVE_TYPE_STRIPE: Record<LeaveType, string> = {
+  paid: '',
+  sick: 'shadow-[inset_0_-5px_0_0_var(--color-purple-600)]',
+  unpaid: 'shadow-[inset_0_-5px_0_0_var(--color-red-600)]',
 };
