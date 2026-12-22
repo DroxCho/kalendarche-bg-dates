@@ -83,14 +83,12 @@ export default function DayScreen() {
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={[readable, { paddingHorizontal: 20, paddingBottom: insets.bottom + 32 }]}
     >
-      <View className="flex-row items-end gap-inset">
-        <Numeral dayKey={key} size={96} style={{ letterSpacing: -2 }} />
-        <View className="flex-1 pb-item">
-          <Text className="text-[22px] font-semibold text-foreground">{weekdayName(key)}</Text>
-          <Text className="text-[15px] text-muted-foreground">
-            {monthName(key)} {parseKey(key).getFullYear()}
-          </Text>
-        </View>
+      <View className="items-center">
+        <Text className="text-center text-[22px] font-semibold text-foreground">{weekdayName(key)}</Text>
+        <Text className="text-center text-[15px] text-muted-foreground">
+          {monthName(key)} {parseKey(key).getFullYear()}
+        </Text>
+        <Numeral dayKey={key} size={96} style={{ letterSpacing: -2, textAlign: "center" }} />
       </View>
 
       {idea && missing.length > 0 ? (
@@ -106,7 +104,7 @@ export default function DayScreen() {
               </Text>
             </View>
           </View>
-          <Button onPress={saveIdea} style={{ backgroundColor: color("vacation") }}>
+          <Button onPress={saveIdea} tint={color("vacation")}>
             Запиши в моята отпуска
           </Button>
         </View>
@@ -161,16 +159,16 @@ export default function DayScreen() {
 
       <Text className="mb-item mt-pause text-[17px] font-semibold text-foreground">Добави за този ден</Text>
       <View className="flex-row flex-wrap gap-stack">
-        <Button variant="tinted" onPress={() => add("note")}>
+        <Button variant="tinted" tint={personalColors.note[scheme]} onPress={() => add("note")}>
           Бележка
         </Button>
-        <Button variant="tinted" onPress={() => add("birthday")}>
+        <Button variant="tinted" tint={personalColors.birthday[scheme]} onPress={() => add("birthday")}>
           Рожден ден
         </Button>
-        <Button variant="tinted" onPress={() => add("anniversary")}>
+        <Button variant="tinted" tint={personalColors.anniversary[scheme]} onPress={() => add("anniversary")}>
           Годишнина
         </Button>
-        <Button variant="tinted" onPress={() => add("leave")}>
+        <Button variant="tinted" tint={color("vacation")} onPress={() => add("leave")}>
           Отпуска
         </Button>
       </View>

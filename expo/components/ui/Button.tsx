@@ -7,6 +7,8 @@ import { Text } from "./Text";
 interface ButtonProps extends PressableProps {
   // Use tinted for secondary actions, not outline.
   variant?: "default" | "tinted" | "ghost";
+  /** The section's own color in place of the app's wine red, as the website colors each section's buttons. */
+  tint?: string;
   children: string;
 }
 
@@ -25,10 +27,19 @@ const textVariantStyles = {
   ghost: "text-primary",
 };
 
-export function Button({ variant = "default", children, className, ...props }: ButtonProps) {
+export function Button({ variant = "default", tint, children, className, style, ...props }: ButtonProps) {
+  // 8-digit hex: the tint at 15% behind a tinted label, solid behind a default one.
+  const fill = tint && variant !== "ghost" ? { backgroundColor: variant === "tinted" ? `${tint}26` : tint } : undefined;
   return (
-    <Pressable accessibilityRole="button" className={cn(baseStyles, variantStyles[variant], className)} {...props}>
-      <Text className={textVariantStyles[variant]}>{children}</Text>
+    <Pressable
+      accessibilityRole="button"
+      className={cn(baseStyles, variantStyles[variant], tint && "active:opacity-70", className)}
+      style={[fill, style as PressableProps["style"] & object]}
+      {...props}
+    >
+      <Text className={textVariantStyles[variant]} style={tint && variant !== "default" ? { color: tint } : undefined}>
+        {children}
+      </Text>
     </Pressable>
   );
 }

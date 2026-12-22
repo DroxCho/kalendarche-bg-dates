@@ -24,7 +24,8 @@ export const leaveColor = { light: "#2e8b47", dark: "#6fd08a" };
 export const personalColors = {
   note: { light: "#475569", dark: "#94a3b8" },
   birthday: { light: "#c2337a", dark: "#f48cbc" },
-  anniversary: { light: "#8a39c2", dark: "#c592ee" },
+  // Turquoise as on the website, so anniversaries never read as name days.
+  anniversary: { light: "#0e7490", dark: "#22d3ee" },
 };
 
 export function useKindColor() {

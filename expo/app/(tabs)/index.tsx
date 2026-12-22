@@ -69,11 +69,11 @@ export default function TodayScreen() {
           onPress={() => openDay(today)}
           className="px-margin active:opacity-70"
         >
-          <Text className="text-[22px] font-semibold text-foreground">{weekdayName(today)}</Text>
-          <Text className="text-[15px] text-muted-foreground">
+          <Text className="text-center text-[22px] font-semibold text-foreground">{weekdayName(today)}</Text>
+          <Text className="text-center text-[15px] text-muted-foreground">
             {monthName(today)} {parseKey(today).getFullYear()}
           </Text>
-          <Numeral dayKey={today} size={176} style={{ marginTop: -8, marginLeft: -6, letterSpacing: -2 }} />
+          <Numeral dayKey={today} size={176} style={{ marginTop: -8, letterSpacing: -2, textAlign: "center" }} />
           <View className="gap-stack">
             {named.length === 0 && !fasting ? <Text className="text-[17px] text-muted-foreground">Обикновен ден, без празник</Text> : null}
             {named.map((h) => (
@@ -132,7 +132,7 @@ export default function TodayScreen() {
                 <Text className="text-[15px] text-muted-foreground">{leaveIdeaSummary(idea)}</Text>
               </View>
             </View>
-            <Button onPress={saveIdea} style={{ backgroundColor: color("vacation") }}>
+            <Button onPress={saveIdea} tint={color("vacation")}>
               Запиши в моята отпуска
             </Button>
           </View>
