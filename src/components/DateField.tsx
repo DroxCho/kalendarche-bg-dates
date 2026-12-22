@@ -32,6 +32,7 @@ export function DateField({ value, onChange, min, label, className }: DateFieldP
         <button
           type="button"
           aria-label={label}
+          data-form-field
           className={cn(
             'flex h-8 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
             className,

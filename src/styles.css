@@ -275,7 +275,8 @@
   line-height: 1.5rem;
 }
 
-.date-dialog button:not(.absolute) {
+/* Form controls (switch, radio, date field) keep their own shape. */
+.date-dialog button:not(.absolute, [role="switch"], [role="radio"], [data-form-field]) {
   height: auto;
   min-height: 2rem;
   min-width: 2rem;
@@ -287,12 +288,12 @@
   gap: 0.375rem;
 }
 
-.date-dialog button:not(.absolute):is(.w-7, .w-8, .w-10, [aria-label]):has(> svg) {
+.date-dialog button:not(.absolute, [role="switch"], [role="radio"], [data-form-field]):is(.w-7, .w-8, .w-10, [aria-label]):has(> svg) {
   width: 2rem;
   padding: 0.375rem;
 }
 
-.date-dialog button:not(.absolute) svg {
+.date-dialog button:not(.absolute, [role="switch"], [role="radio"], [data-form-field]) svg {
   width: 0.875rem;
   height: 0.875rem;
   flex-shrink: 0;
