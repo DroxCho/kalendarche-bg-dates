@@ -44,14 +44,14 @@ export default function MineScreen() {
   const sections = [
     {
       title: "Отпуска",
-      sf: "beach.umbrella.fill" as const,
+      sf: "palm" as const,
       android: "beach_access" as const,
       color: leaveColor[scheme],
       data: [...p.leave]
         .sort((a, b) => a.startDate.localeCompare(b.startDate))
         .map<Row>((l) => ({ kind: "leave", id: l.id, title: rangeLabel(l.startDate, l.endDate), detail: `${leaveDayCount(l)} ${leaveDayCount(l) === 1 ? "ден" : "дни"}, ${l.startDate.slice(0, 4)} г.`, date: l.startDate })),
     },
-    { title: "Рождени дни", sf: "gift.fill" as const, android: "redeem" as const, color: personalColors.birthday[scheme], data: yearly("birthday", p.birthdays) },
+    { title: "Рождени дни", sf: "birthday.cake.fill" as const, android: "cake" as const, color: personalColors.birthday[scheme], data: yearly("birthday", p.birthdays) },
     { title: "Годишнини и събития", sf: "heart.fill" as const, android: "favorite" as const, color: personalColors.anniversary[scheme], data: yearly("anniversary", p.anniversaries) },
     {
       title: "Бележки",

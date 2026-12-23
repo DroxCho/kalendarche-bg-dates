@@ -46,7 +46,7 @@ export default function DayScreen() {
     {
       kind: "leave" as const,
       title: "Отпуска",
-      sf: "beach.umbrella.fill" as const,
+      sf: "palm" as const,
       android: "beach_access" as const,
       color: leaveColor[scheme],
       rows: mine.leave.map((l) => ({ id: l.id, title: rangeLabel(l.startDate, l.endDate), detail: `${leaveDayCount(l)} ${leaveDayCount(l) === 1 ? "ден" : "дни"}` })),
@@ -62,8 +62,8 @@ export default function DayScreen() {
     {
       kind: "birthday" as const,
       title: "Рождени дни",
-      sf: "gift.fill" as const,
-      android: "redeem" as const,
+      sf: "birthday.cake.fill" as const,
+      android: "cake" as const,
       color: personalColors.birthday[scheme],
       rows: mine.birthdays.map((b) => ({ id: b.id, title: b.name, detail: yearsOn(b, key) ? `навършва ${yearsOn(b, key)} г.` : "" })),
     },
