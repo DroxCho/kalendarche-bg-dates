@@ -1,10 +1,12 @@
-import { Pressable, type PressableProps } from "react-native";
+import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
 
 import { cn } from "@/lib/utils";
 
 import { Text } from "./Text";
 
-interface ButtonProps extends PressableProps {
+interface ButtonProps extends Omit<PressableProps, "style"> {
+  // Never a function: NativeWind drops one on the phone.
+  style?: StyleProp<ViewStyle>;
   // Use tinted for secondary actions, not outline.
   variant?: "default" | "tinted" | "ghost";
   /** The section's own color in place of the app's wine red, as the website colors each section's buttons. */
@@ -34,7 +36,7 @@ export function Button({ variant = "default", tint, children, className, style, 
     <Pressable
       accessibilityRole="button"
       className={cn(baseStyles, variantStyles[variant], tint && "active:opacity-70", className)}
-      style={[fill, style as PressableProps["style"] & object]}
+      style={[fill, style]}
       {...props}
     >
       <Text className={textVariantStyles[variant]} style={tint && variant !== "default" ? { color: tint } : undefined}>

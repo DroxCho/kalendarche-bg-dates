@@ -77,6 +77,14 @@ export default function DayScreen() {
     },
   ];
 
+  // Icon-only: the label is spoken, not shown. Leave uses the suggestion green of the website's Add button.
+  const labels = { note: "бележка", birthday: "рожден ден", anniversary: "годишнина", leave: "отпуска" };
+  const order = ["note", "birthday", "anniversary", "leave"] as const;
+  const addButtons = order.flatMap((kind) => {
+    const section = own.find((s) => s.kind === kind);
+    return section ? [{ ...section, label: labels[kind], color: kind === "leave" ? color("vacation") : section.color }] : [];
+  });
+
   return (
     <ScrollView
       className="flex-1 bg-background"
@@ -158,19 +166,20 @@ export default function DayScreen() {
       })}
 
       <Text className="mb-item mt-pause text-[17px] font-semibold text-foreground">Добави за този ден</Text>
-      <View className="flex-row flex-wrap gap-stack">
-        <Button variant="tinted" tint={personalColors.note[scheme]} onPress={() => add("note")}>
-          Бележка
-        </Button>
-        <Button variant="tinted" tint={personalColors.birthday[scheme]} onPress={() => add("birthday")}>
-          Рожден ден
-        </Button>
-        <Button variant="tinted" tint={personalColors.anniversary[scheme]} onPress={() => add("anniversary")}>
-          Годишнина
-        </Button>
-        <Button variant="tinted" tint={color("vacation")} onPress={() => add("leave")}>
-          Отпуска
-        </Button>
+      <View className="flex-row gap-stack">
+        {addButtons.map((b) => (
+          <Pressable
+            key={b.kind}
+            accessibilityRole="button"
+            accessibilityLabel={`Добави ${b.label}`}
+            onPress={() => add(b.kind)}
+            // 8-digit hex: the section's color at 15% behind its icon.
+            style={{ backgroundColor: `${b.color}26` }}
+            className="min-h-[52px] flex-1 items-center justify-center rounded-control active:opacity-70"
+          >
+            <Icon sf={b.sf} android={b.android} color={b.color} size={24} />
+          </Pressable>
+        ))}
       </View>
     </ScrollView>
   );
