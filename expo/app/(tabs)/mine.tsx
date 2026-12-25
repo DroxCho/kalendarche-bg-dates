@@ -7,7 +7,7 @@ import { useNow } from "@/components/native";
 import { TabActionFab } from "@/components/tab-action";
 import { Button } from "@/components/ui/Button";
 import { dayAndMonth, dayKey, longDate, rangeLabel } from "@/lib/calendar";
-import { leaveColor, personalColors } from "@/lib/kinds";
+import { leaveColor, personalColors, sectionSurface } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { leaveDayCount, type PersonalKind, usePersonal, type YearlyEntry } from "@/lib/personal";
 import { tabAction } from "@/lib/tabs";
@@ -92,22 +92,24 @@ export default function MineScreen() {
           )
         }
         renderSectionHeader={({ section }) => (
-          <View className="mt-group flex-row items-center gap-stack pb-inline">
+          <View className="mt-group flex-row items-center gap-stack pb-stack">
             <Icon sf={section.sf} android={section.android} color={section.color} size={18} />
             <Text style={{ color: section.color }} className="text-[17px] font-semibold">
               {section.title}
             </Text>
           </View>
         )}
-        ItemSeparatorComponent={() => <View style={{ backgroundColor: c.border }} className="h-hairline" />}
-        renderItem={({ item }) => (
-          <EntryRow
-            kind={item.kind}
-            id={item.id}
-            title={item.title}
-            {...(item.detail ? { detail: item.detail } : {})}
-            onPress={() => router.push({ pathname: "/day/[date]", params: { date: item.date } })}
-          />
+        ItemSeparatorComponent={() => <View className="h-[8px]" />}
+        renderItem={({ item, section }) => (
+          <View style={sectionSurface(section.color)} className="rounded-card pl-item">
+            <EntryRow
+              kind={item.kind}
+              id={item.id}
+              title={item.title}
+              {...(item.detail ? { detail: item.detail } : {})}
+              onPress={() => router.push({ pathname: "/day/[date]", params: { date: item.date } })}
+            />
+          </View>
         )}
       />
       <TabActionFab action={tabAction} />

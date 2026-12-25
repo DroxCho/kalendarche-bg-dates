@@ -10,11 +10,11 @@ import { useToast } from "@/components/ui/Toast";
 import { getFolkHolidayDetails } from "@/data/folkHolidayDetails";
 import { dayKey, holidaysOn, leaveIdeaSummary, monthName, parseKey, rangeLabel, weekdayName } from "@/lib/calendar";
 import { success } from "@/lib/haptics";
-import { kinds, leaveColor, personalColors, useKindColor } from "@/lib/kinds";
+import { kinds, leaveColor, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { missingLeaveDates, toRanges } from "@/lib/leave";
 import { addLeave, entriesOn, leaveDayCount, type PersonalKind, usePersonal, yearsOn } from "@/lib/personal";
-import { useAppColorScheme, useDepth, useThemeColors } from "@/lib/theme";
+import { useAppColorScheme, useThemeColors } from "@/lib/theme";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -24,7 +24,6 @@ export default function DayScreen() {
   const c = useThemeColors();
   const scheme = useAppColorScheme();
   const color = useKindColor();
-  const depth = useDepth();
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const personal = usePersonal();
@@ -100,7 +99,7 @@ export default function DayScreen() {
       </View>
 
       {idea && missing.length > 0 ? (
-        <View style={depth} className="mt-inset gap-item rounded-card bg-card p-inset">
+        <View style={sectionSurface(color("vacation"))} className="mt-inset gap-item rounded-card p-inset">
           <View className="flex-row items-start gap-item">
             <KindIcon type="vacation" size={22} />
             <View className="flex-1">
@@ -121,7 +120,7 @@ export default function DayScreen() {
       {own
         .filter((s) => s.rows.length > 0)
         .map((s) => (
-          <View key={s.kind} className="mt-group">
+          <View key={s.kind} style={sectionSurface(s.color)} className="mt-item rounded-card px-inset pb-inline pt-item">
             <View className="flex-row items-center gap-stack">
               <Icon sf={s.sf} android={s.android} color={s.color} size={18} />
               <Text style={{ color: s.color }} className="text-[17px] font-semibold">
@@ -140,7 +139,7 @@ export default function DayScreen() {
         const text = folk?.description ?? h.description;
         const source = folk?.sourceUrl ?? h.sourceUrl;
         return (
-          <View key={`${h.type}|${h.name}|${i}`} className="mt-group gap-inline">
+          <View key={`${h.type}|${h.name}|${i}`} style={sectionSurface(color(h.type))} className="mt-item gap-inline rounded-card p-inset">
             <View className="flex-row items-center gap-stack">
               <KindIcon type={h.type} size={15} />
               <Text style={{ color: color(h.type) }} className="text-[13px] font-semibold">
@@ -150,7 +149,7 @@ export default function DayScreen() {
             </View>
             <Text className="text-[22px] font-semibold text-foreground">{h.name}</Text>
             {h.namedayNames?.length ? <Text className="text-[17px] text-foreground">Празнуват {h.namedayNames.join(", ")}</Text> : null}
-            {text ? <Text className="text-[15px] leading-[22px] text-muted-foreground">{text}</Text> : null}
+            {text ? <Text className="text-[15px] leading-[22px] text-foreground">{text}</Text> : null}
             {source ? (
               <Pressable
                 accessibilityRole="link"

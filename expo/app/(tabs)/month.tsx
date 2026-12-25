@@ -181,7 +181,7 @@ export default function MonthScreen() {
         keyExtractor={(r) => r.key}
         ListHeaderComponent={header}
         ListEmptyComponent={<Text className="px-margin py-group text-[15px] text-muted-foreground">Няма празници за избраните видове през този месец.</Text>}
-        ItemSeparatorComponent={() => <View style={{ marginLeft: 88, backgroundColor: c.border }} className="h-hairline" />}
+        ItemSeparatorComponent={() => <View className="h-[8px]" />}
         renderItem={({ item }) => <DayRow dayKey={item.key} holidays={item.holidays} />}
         contentContainerStyle={[readable, pad]}
       />

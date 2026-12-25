@@ -47,7 +47,7 @@ export default function SearchScreen() {
             {asked ? "Няма намерен празник. Опитай с друго изписване или с дата като 24.05." : "Напиши име, за да видиш кога е именният ден, например Никола, или дата като 6.05."}
           </Text>
         }
-        ItemSeparatorComponent={() => <View style={{ marginLeft: 88, backgroundColor: c.border }} className="h-hairline" />}
+        ItemSeparatorComponent={() => <View className="h-[8px]" />}
         renderItem={({ item }) => (
           <DayRow
             dayKey={item.key}

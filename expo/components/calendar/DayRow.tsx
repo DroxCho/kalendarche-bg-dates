@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 
 import type { Holiday } from "@/data/bulgarianHolidays";
 import { monthName, weekdayName } from "@/lib/calendar";
-import { kinds, useKindColor } from "@/lib/kinds";
+import { kinds, sectionSurface, useKindColor } from "@/lib/kinds";
 
 import { KindIcon } from "./KindIcon";
 import { Numeral } from "./Numeral";
@@ -16,7 +16,8 @@ export function DayRow({ dayKey, holidays, detail, showMonth = false }: { dayKey
     <Pressable
       accessibilityRole="button"
       onPress={() => router.push({ pathname: "/day/[date]", params: { date: dayKey } })}
-      className="min-h-[64px] flex-row items-center gap-inset px-margin py-stack active:bg-secondary"
+      style={first ? sectionSurface(color(first.type)) : undefined}
+      className="mx-margin min-h-[64px] flex-row items-center gap-item rounded-card px-item py-stack active:opacity-70"
     >
       <View className="w-[52px] items-center">
         <Numeral dayKey={dayKey} size={34} />

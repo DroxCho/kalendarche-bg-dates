@@ -29,6 +29,9 @@ export const personalColors = {
   anniversary: { light: "#0891b2", dark: "#22d3ee" },
 };
 
+/** A section's tinted surface, as in the website's date dialog and Day view: its color at 10% with a 30% border. */
+export const sectionSurface = (color: string) => ({ backgroundColor: `${color}1a`, borderColor: `${color}4d`, borderWidth: 1 });
+
 export function useKindColor() {
   const scheme = useAppColorScheme();
   return (type: HolidayType) => kinds[type][scheme];

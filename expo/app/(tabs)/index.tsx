@@ -24,11 +24,12 @@ import {
   weekdayName,
 } from "@/lib/calendar";
 import { success } from "@/lib/haptics";
-import { kinds, leaveColor, useKindColor } from "@/lib/kinds";
+import { kinds, leaveColor, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { missingLeaveDates, toRanges } from "@/lib/leave";
 import { addLeave, entriesOn, usePersonal, yearsOn } from "@/lib/personal";
 import { tabAction } from "@/lib/tabs";
+import { cn } from "@/lib/utils";
 import { useTabInsets } from "@/lib/tabInsets";
 import { display, displaySoft, useAppColorScheme, useDepth, useThemeColors } from "@/lib/theme";
 
@@ -77,38 +78,46 @@ export default function TodayScreen() {
           <View className="gap-stack">
             {named.length === 0 && !fasting ? <Text className="text-[17px] text-muted-foreground">Обикновен ден, без празник</Text> : null}
             {named.map((h) => (
-              <View key={`${h.type}|${h.name}`} className="flex-row items-center gap-stack">
+              <View key={`${h.type}|${h.name}`} style={sectionSurface(color(h.type))} className="flex-row items-center gap-stack rounded-control px-item py-stack">
                 <KindIcon type={h.type} />
                 <Text className="flex-1 text-[17px] text-foreground">{h.name}</Text>
               </View>
             ))}
             {fasting && !named.some((h) => h.type === "fasting") ? (
-              <View className="flex-row items-center gap-stack">
+              <View style={sectionSurface(color("fasting"))} className="flex-row items-center gap-stack rounded-control px-item py-stack">
                 <KindIcon type="fasting" />
                 <Text className="flex-1 text-[17px] text-foreground">Постен ден</Text>
               </View>
             ) : null}
             {names.length ? (
-              <Text className="text-[15px] text-muted-foreground" numberOfLines={3}>
-                Празнуват {names.join(", ")}
-              </Text>
+              <View style={sectionSurface(color("nameday"))} className="rounded-control px-item py-stack">
+                <Text className="text-[15px] text-foreground" numberOfLines={3}>
+                  Празнуват {names.join(", ")}
+                </Text>
+              </View>
             ) : null}
             {mine.birthdays.map((b) => (
-              <Text key={b.id} className="text-[17px] text-foreground">
-                Рожден ден на {b.name}
-                {yearsOn(b, today) ? `, ${yearsOn(b, today)} г.` : ""}
-              </Text>
+              <View key={b.id} style={sectionSurface(personalColors.birthday[scheme])} className="rounded-control px-item py-stack">
+                <Text className="text-[17px] text-foreground">
+                  Рожден ден на {b.name}
+                  {yearsOn(b, today) ? `, ${yearsOn(b, today)} г.` : ""}
+                </Text>
+              </View>
             ))}
             {mine.anniversaries.map((a) => (
-              <Text key={a.id} className="text-[17px] text-foreground">
-                {a.name}
-                {yearsOn(a, today) ? `, ${yearsOn(a, today)} г.` : ""}
-              </Text>
+              <View key={a.id} style={sectionSurface(personalColors.anniversary[scheme])} className="rounded-control px-item py-stack">
+                <Text className="text-[17px] text-foreground">
+                  {a.name}
+                  {yearsOn(a, today) ? `, ${yearsOn(a, today)} г.` : ""}
+                </Text>
+              </View>
             ))}
             {mine.notes.map((n) => (
-              <Text key={n.id} className="text-[15px] text-muted-foreground" numberOfLines={2}>
-                {n.text}
-              </Text>
+              <View key={n.id} style={sectionSurface(personalColors.note[scheme])} className="rounded-control px-item py-stack">
+                <Text className="text-[15px] text-foreground" numberOfLines={2}>
+                  {n.text}
+                </Text>
+              </View>
             ))}
           </View>
         </Pressable>
@@ -124,12 +133,12 @@ export default function TodayScreen() {
         ) : null}
 
         {idea && missing.length > 0 ? (
-          <View style={depth} className="mx-margin mt-group gap-item rounded-card bg-card p-inset">
+          <View style={sectionSurface(color("vacation"))} className="mx-margin mt-group gap-item rounded-card p-inset">
             <View className="flex-row items-start gap-item">
               <Icon sf={kinds.vacation.sf} android={kinds.vacation.android} color={color("vacation")} size={22} />
               <View className="flex-1">
                 <Text className="text-[17px] font-semibold text-foreground">Отпуска {rangeLabel(ideaDates[0] ?? "", ideaDates[ideaDates.length - 1] ?? "")}</Text>
-                <Text className="text-[15px] text-muted-foreground">{leaveIdeaSummary(idea)}</Text>
+                <Text className="text-[15px] text-foreground">{leaveIdeaSummary(idea)}</Text>
               </View>
             </View>
             <Button onPress={saveIdea} tint={color("vacation")}>
@@ -137,7 +146,7 @@ export default function TodayScreen() {
             </Button>
           </View>
         ) : idea ? (
-          <View className="mt-group flex-row items-center gap-stack px-margin">
+          <View style={sectionSurface(leaveColor[scheme])} className="mx-margin mt-group flex-row items-center gap-stack rounded-card p-item">
             <Icon sf="checkmark.circle.fill" android="check_circle" color={leaveColor[scheme]} size={20} />
             <Text className="flex-1 text-[15px] text-foreground">
               Отпуската ти {rangeLabel(ideaDates[0] ?? "", ideaDates[ideaDates.length - 1] ?? "")} е записана
@@ -159,8 +168,8 @@ export default function TodayScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`${dayAndMonth(item.key)}, ${first?.name ?? ""}`}
                 onPress={() => openDay(item.key)}
-                style={[depth, { width: 148 }]}
-                className="min-h-[168px] rounded-card bg-card p-item active:opacity-70"
+                style={[first ? sectionSurface(color(first.type)) : depth, { width: 148 }]}
+                className={cn("min-h-[168px] rounded-card p-item active:opacity-70", !first && "bg-card")}
               >
                 <Text className="text-[13px] text-muted-foreground">
                   {weekdayName(item.key).slice(0, 3)}, {monthName(item.key).slice(0, 3)}
