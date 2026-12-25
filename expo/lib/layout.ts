@@ -12,6 +12,10 @@ export const READABLE_WIDTH = 640;
  */
 export const readable: ViewStyle = { width: "100%", maxWidth: READABLE_WIDTH, alignSelf: "center" };
 
+/** Tablet-size windows: there the "+" for a new entry is a tab beside Search, not a button in the title row. */
+export const TABLET_WIDTH = 600;
+export const useIsTablet = () => useWindowDimensions().width >= TABLET_WIDTH;
+
 /**
  * How many columns of at least `minWidth` fit the window, for grids that should grow on wide screens
  * (`numColumns={columns}`, `key={columns}` on a FlatList). `width` is each column's width inside the page margins.

@@ -11,7 +11,7 @@ import { useToast } from "@/components/ui/Toast";
 import { dayKey, parseKey } from "@/lib/calendar";
 import { success } from "@/lib/haptics";
 import { personalColors, useKindColor } from "@/lib/kinds";
-import { readable } from "@/lib/layout";
+import { readable, TABLET_WIDTH } from "@/lib/layout";
 import { addLeave, addNote, addYearly, type PersonalKind } from "@/lib/personal";
 import { useAppColorScheme } from "@/lib/theme";
 
@@ -42,7 +42,7 @@ export default function AddScreen() {
   const green = kindColor("vacation");
   const tabColor = (k: PersonalKind) => (k === "leave" ? green : personalColors[k][scheme]);
   // A phone is too narrow for icon and name side by side in four tabs: there the icon sits above the name.
-  const wide = useWindowDimensions().width >= 600;
+  const wide = useWindowDimensions().width >= TABLET_WIDTH;
 
   const yearly = kind === "birthday" || kind === "anniversary";
   const lastDay = end < date ? date : end;

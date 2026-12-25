@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { SymbolView } from "expo-symbols";
-import { Platform, Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAppColorScheme, useThemeColors } from "@/lib/theme";
@@ -33,6 +33,7 @@ export function FloatingTabBar({
   const colors = useThemeColors();
   const dark = useAppColorScheme() === "dark";
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   useToastClearance(BAR_HEIGHT + BAR_GAP);
   const glass = {
     backgroundColor: dark ? "rgba(36,36,38,0.82)" : "rgba(255,255,255,0.86)",
@@ -55,6 +56,8 @@ export function FloatingTabBar({
     };
     return o.href !== null && o.tabBarItemStyle?.display !== "none";
   });
+  // Five tabs fit a phone only when each is narrower.
+  const compact = routes.length > 4 && width < 600;
   return (
     <>
       {/* The scroll edge under the bar: content fades into the ground, so a row never reads through the capsule. */}
@@ -131,9 +134,9 @@ export function FloatingTabBar({
                   accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
                   onPress={onPress}
                   style={{
-                    minWidth: routes.length > 4 ? 60 : 76,
+                    minWidth: compact ? 60 : 76,
                     minHeight: 44,
-                    paddingHorizontal: routes.length > 4 ? 6 : 14,
+                    paddingHorizontal: compact ? 6 : 14,
                     borderRadius: (BAR_HEIGHT - 8) / 2,
                     alignItems: "center",
                     justifyContent: "center",
