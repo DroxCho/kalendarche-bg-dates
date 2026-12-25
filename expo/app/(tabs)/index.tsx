@@ -124,9 +124,9 @@ export default function TodayScreen() {
 
         {off ? (
           <Pressable accessibilityRole="button" onPress={() => openDay(off.key)} className="mt-group px-margin active:opacity-70">
-            <Text className="text-[13px] text-muted-foreground">Следващ почивен ден</Text>
-            <Text style={{ fontFamily: displaySoft, fontSize: 28, lineHeight: 34, color: c.primary }}>{inDays(daysBetween(today, off.key))}</Text>
-            <Text className="text-[15px] text-foreground">
+            <Text style={{ color: color("national") }} className="text-[13px]">Следващ почивен ден</Text>
+            <Text style={{ fontFamily: displaySoft, fontSize: 28, lineHeight: 34, color: color("national") }}>{inDays(daysBetween(today, off.key))}</Text>
+            <Text style={{ color: color("national") }} className="text-[15px]">
               {off.holiday.name}, {weekdayName(off.key)}, {dayAndMonth(off.key)}
             </Text>
           </Pressable>
