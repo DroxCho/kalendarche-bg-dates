@@ -1,23 +1,27 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { DateField, SegmentedControl, useNow } from "@/components/native";
+import { Icon } from "@/components/calendar/KindIcon";
+import { DateField, useNow } from "@/components/native";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { dayKey, parseKey } from "@/lib/calendar";
 import { success } from "@/lib/haptics";
+import { personalColors, useKindColor } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { addLeave, addNote, addYearly, type PersonalKind } from "@/lib/personal";
+import { useAppColorScheme } from "@/lib/theme";
 
-const KINDS: { label: string; value: PersonalKind }[] = [
-  { label: "Отпуска", value: "leave" },
-  { label: "Бележка", value: "note" },
-  { label: "Рожден ден", value: "birthday" },
-  { label: "Годишнина", value: "anniversary" },
-];
+// Same order, icons and colors as the "Добави за този ден" buttons on the day screen.
+const KINDS = [
+  { label: "Бележка", value: "note", sf: "note.text", android: "sticky_note_2" },
+  { label: "Рожден ден", value: "birthday", sf: "birthday.cake.fill", android: "cake" },
+  { label: "Годишнина", value: "anniversary", sf: "heart.fill", android: "favorite" },
+  { label: "Отпуска", value: "leave", sf: "palm", android: "beach_access" },
+] as const satisfies readonly { label: string; value: PersonalKind; sf: string; android: string }[];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export default function AddScreen() {
@@ -26,12 +30,19 @@ export default function AddScreen() {
   const toast = useToast();
   const now = useNow("hour");
   const start = typeof params.date === "string" && DATE.test(params.date) ? parseKey(params.date) : now;
-  const [kind, setKind] = useState<PersonalKind>(KINDS.some((k) => k.value === params.kind) ? (params.kind as PersonalKind) : "leave");
+  const [kind, setKind] = useState<PersonalKind>(KINDS.some((k) => k.value === params.kind) ? (params.kind as PersonalKind) : "note");
   const [date, setDate] = useState(start);
   const [end, setEnd] = useState(start);
   const [text, setText] = useState("");
   const [year, setYear] = useState("");
   const [error, setError] = useState("");
+
+  const scheme = useAppColorScheme();
+  const kindColor = useKindColor();
+  const green = kindColor("vacation");
+  const tabColor = (k: PersonalKind) => (k === "leave" ? green : personalColors[k][scheme]);
+  // A phone is too narrow for icon and name side by side in four tabs: there the icon sits above the name.
+  const wide = useWindowDimensions().width >= 600;
 
   const yearly = kind === "birthday" || kind === "anniversary";
   const lastDay = end < date ? date : end;
@@ -62,14 +73,30 @@ export default function AddScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={[readable, { padding: 20, paddingBottom: insets.bottom + 32, gap: 16 }]}
       >
-        <SegmentedControl
-          options={KINDS}
-          value={kind}
-          onChange={(k) => {
-            setKind(k);
-            setError("");
-          }}
-        />
+        <View className="flex-row gap-1 rounded-control bg-muted p-1" accessibilityRole="tablist">
+          {KINDS.map((k) => {
+            const selected = k.value === kind;
+            const tint = tabColor(k.value);
+            return (
+              <Pressable
+                key={k.value}
+                accessibilityRole="tab"
+                accessibilityState={{ selected }}
+                onPress={() => {
+                  setKind(k.value);
+                  setError("");
+                }}
+                style={{ minHeight: 44, borderColor: selected ? tint : "transparent", backgroundColor: selected ? `${tint}26` : "transparent" }}
+                className={`flex-1 items-center justify-center gap-1 rounded-control border px-1 py-1.5 active:opacity-70 ${wide ? "flex-row gap-2" : ""}`}
+              >
+                <Icon sf={k.sf} android={k.android} color={tint} size={18} />
+                <Text numberOfLines={1} style={{ color: tint }} className={`text-[13px] ${selected ? "font-semibold" : ""}`}>
+                  {k.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
         <View className="rounded-card bg-card px-inset py-stack">
           <DateField label={kind === "leave" ? "От" : "Дата"} value={date} onChange={setDate} />
           {kind === "leave" ? <DateField label="До" value={lastDay} onChange={setEnd} /> : null}
@@ -101,7 +128,9 @@ export default function AddScreen() {
           />
         ) : null}
         {error ? <Text className="text-[15px] text-destructive">{error}</Text> : null}
-        <Button onPress={save}>Запиши</Button>
+        <Button onPress={save} tint={green}>
+          Запиши
+        </Button>
       </ScrollView>
     </KeyboardAvoidingView>
   );
