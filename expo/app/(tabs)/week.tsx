@@ -2,7 +2,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 
-import { AddButton, FloatingAddButton } from "@/components/calendar/AddButton";
+import { AddButton, FloatingAccountButton, FloatingAddButton } from "@/components/calendar/AddButton";
 import { Icon, KindIcon } from "@/components/calendar/KindIcon";
 import { Numeral } from "@/components/calendar/Numeral";
 import { useNow } from "@/components/native";
@@ -10,7 +10,7 @@ import { isIntermediateFastingDay } from "@/data/sidebarHolidays";
 import { addDays, dayAndMonth, dayKey, FIRST_DAY, holidaysOn, LAST_DAY, weekdayName, weekLabel, weekStart } from "@/lib/calendar";
 import { tick } from "@/lib/haptics";
 import { leaveColor, leaveTypes, onKind, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
-import { readable } from "@/lib/layout";
+import { readable, useIsTablet } from "@/lib/layout";
 import { leaveTypeOn } from "@/lib/leave";
 import { entriesOn, usePersonal, yearsOn } from "@/lib/personal";
 import { useTabInsets } from "@/lib/tabInsets";
@@ -20,6 +20,7 @@ const MAX_HOLIDAYS = 4;
 
 export default function WeekScreen() {
   const c = useThemeColors();
+  const tablet = useIsTablet();
   const scheme = useAppColorScheme();
   const color = useKindColor();
   const pad = useTabInsets();
@@ -64,7 +65,8 @@ export default function WeekScreen() {
   const header = (
     <View className="px-margin pb-item">
       <View className="flex-row items-center gap-stack">
-        <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: 26, lineHeight: 32, color: c.foreground }} className="flex-1">
+        <AddButton />
+        <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: 26, lineHeight: 32, color: c.foreground }} className={tablet ? "flex-1" : "flex-1 text-center"}>
           {weekLabel(start)}
         </Text>
         <AddButton />
@@ -185,6 +187,7 @@ export default function WeekScreen() {
           );
         }}
       />
+      <FloatingAccountButton offset={-6} onOpen={() => (away.current = true)} />
       <FloatingAddButton offset={-6} onOpen={() => (away.current = true)} />
     </View>
   );

@@ -5,13 +5,13 @@ import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
 import { DayRow } from "@/components/calendar/DayRow";
 import { Icon, KindIcon } from "@/components/calendar/KindIcon";
 import { useNow } from "@/components/native";
-import { AddButton, FloatingAddButton } from "@/components/calendar/AddButton";
+import { AddButton, FloatingAccountButton, FloatingAddButton } from "@/components/calendar/AddButton";
 import { BULGARIAN_DAYS, type Holiday, type HolidayType } from "@/data/bulgarianHolidays";
 import { getSidebarHolidays } from "@/data/sidebarHolidays";
 import { allHolidays, dayKey, FIRST_MONTH, holidaysOn, isRestDay, LAST_MONTH, monthTitle } from "@/lib/calendar";
 import { tick } from "@/lib/haptics";
 import { FILTER_ORDER, kinds, leaveColor, leaveTypes, useKindColor } from "@/lib/kinds";
-import { readable } from "@/lib/layout";
+import { readable, useIsTablet } from "@/lib/layout";
 import { leaveTypeOn } from "@/lib/leave";
 import { entriesOn, hasEntries, usePersonal } from "@/lib/personal";
 import { useTabInsets } from "@/lib/tabInsets";
@@ -24,6 +24,7 @@ const two = (n: number) => String(n).padStart(2, "0");
 
 export default function MonthScreen() {
   const c = useThemeColors();
+  const tablet = useIsTablet();
   const scheme = useAppColorScheme();
   const color = useKindColor();
   const pad = useTabInsets();
@@ -63,15 +64,14 @@ export default function MonthScreen() {
 
   const header = (
     <View>
-      <View className="flex-row items-center px-margin">
-        <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: 34, lineHeight: 40, color: c.foreground }} className="flex-1" numberOfLines={1}>
+      <View className="flex-row items-center gap-stack px-margin">
+        <AddButton />
+        <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: tablet ? 34 : 30, lineHeight: 44, color: c.foreground }} className={tablet ? "flex-1" : "flex-1 text-center"} numberOfLines={1}>
           {monthTitle(year, month)}
         </Text>
-        {at !== thisMonth ? (
-          <Pressable accessibilityRole="button" onPress={() => go(thisMonth)} className="min-h-[44px] min-w-[44px] items-center justify-center px-stack active:opacity-60">
-            <Text className="text-[15px] font-semibold text-primary">Днес</Text>
-          </Pressable>
-        ) : null}
+        <AddButton />
+      </View>
+      <View className="flex-row items-center px-margin">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Предишен месец"
@@ -82,6 +82,15 @@ export default function MonthScreen() {
         >
           <Icon sf="chevron.left" color={c.primary} size={20} />
         </Pressable>
+        <View className="flex-1 items-center">
+          {at === thisMonth ? (
+            <Text className="text-[15px] text-muted-foreground">Този месец</Text>
+          ) : (
+            <Pressable accessibilityRole="button" onPress={() => go(thisMonth)} className="min-h-[44px] min-w-[44px] items-center justify-center px-item active:opacity-60">
+              <Text className="text-[15px] font-semibold text-primary">Към този месец</Text>
+            </Pressable>
+          )}
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Следващ месец"
@@ -92,7 +101,6 @@ export default function MonthScreen() {
         >
           <Icon sf="chevron.right" color={c.primary} size={20} />
         </Pressable>
-        <AddButton />
       </View>
 
       <View className="mt-stack flex-row px-stack">
@@ -189,6 +197,7 @@ export default function MonthScreen() {
         renderItem={({ item }) => <DayRow dayKey={item.key} holidays={item.holidays} />}
         contentContainerStyle={[readable, pad]}
       />
+      <FloatingAccountButton offset={0} />
       <FloatingAddButton offset={0} />
     </View>
   );

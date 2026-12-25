@@ -4,11 +4,11 @@ import { Pressable, SectionList, Text, View } from "react-native";
 import { EntryRow } from "@/components/calendar/EntryRow";
 import { Icon } from "@/components/calendar/KindIcon";
 import { useNow } from "@/components/native";
-import { AddButton, FloatingAddButton } from "@/components/calendar/AddButton";
+import { AddButton, FloatingAccountButton, FloatingAddButton } from "@/components/calendar/AddButton";
 import { Button } from "@/components/ui/Button";
 import { dayAndMonth, dayKey, longDate, rangeLabel } from "@/lib/calendar";
 import { leaveColor, leaveTypes, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
-import { readable } from "@/lib/layout";
+import { readable, useIsTablet } from "@/lib/layout";
 import { type LeaveType, normalizeLeaveType } from "@/lib/leave";
 import { leaveDayCount, type PersonalKind, usePersonal, type YearlyEntry } from "@/lib/personal";
 import { useTabInsets } from "@/lib/tabInsets";
@@ -27,6 +27,7 @@ function nextOccurrence(e: YearlyEntry, today: string) {
 
 export default function MineScreen() {
   const c = useThemeColors();
+  const tablet = useIsTablet();
   const scheme = useAppColorScheme();
   const kindColor = useKindColor();
   const pad = useTabInsets();
@@ -74,7 +75,8 @@ export default function MineScreen() {
         ListHeaderComponent={
           <View>
             <View className="flex-row items-center gap-stack">
-              <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: 34, lineHeight: 40, color: c.foreground }} className="flex-1">
+              <AddButton />
+              <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: tablet ? 34 : 30, lineHeight: 40, color: c.foreground }} className={tablet ? "flex-1" : "flex-1 text-center"}>
                 Моите записи
               </Text>
               <AddButton />
@@ -132,6 +134,7 @@ export default function MineScreen() {
           </View>
         )}
       />
+      <FloatingAccountButton offset={-2} />
       <FloatingAddButton offset={-2} />
     </View>
   );

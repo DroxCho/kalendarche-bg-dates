@@ -4,7 +4,7 @@ import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
 import { Icon, KindIcon } from "@/components/calendar/KindIcon";
 import { Numeral } from "@/components/calendar/Numeral";
 import { useNow } from "@/components/native";
-import { FloatingAddButton } from "@/components/calendar/AddButton";
+import { FloatingAccountButton, FloatingAddButton } from "@/components/calendar/AddButton";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import {
@@ -198,6 +198,7 @@ export default function TodayScreen() {
           Българският календар
         </Text>
       </ScrollView>
+      <FloatingAccountButton offset={-8} />
       <FloatingAddButton offset={-8} />
     </View>
   );
