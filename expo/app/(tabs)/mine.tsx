@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { SectionList, Text, View } from "react-native";
+import { Pressable, SectionList, Text, View } from "react-native";
 
 import { EntryRow } from "@/components/calendar/EntryRow";
 import { Icon } from "@/components/calendar/KindIcon";
@@ -79,7 +79,19 @@ export default function MineScreen() {
               </Text>
               <AddButton />
             </View>
-            <Text className="mt-inline text-[15px] text-muted-foreground">Пазят се на този телефон.</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={p.account ? "Профил" : "Вход в профила"}
+              onPress={() => router.push("/account")}
+              className="mt-inline min-h-[44px] flex-row items-center gap-stack active:opacity-60"
+            >
+              <Text className="flex-1 text-[15px] text-muted-foreground">
+                {p.account ? "Общи със сайта, в твоя профил." : "Пазят се на този телефон. Влез, за да ги виждаш и в сайта."}
+              </Text>
+              <Text style={{ color: c.primary }} className="text-[15px] font-semibold">
+                {p.account ? "Профил" : "Вход"}
+              </Text>
+            </Pressable>
           </View>
         }
         ListEmptyComponent={

@@ -16,6 +16,17 @@ import { Route as LeavePlanningRouteImport } from './routes/leave-planning'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicAnniversariesRouteImport } from './routes/api/public/anniversaries'
+import { Route as ApiPublicBirthdaysRouteImport } from './routes/api/public/birthdays'
+import { Route as ApiPublicLeaveRouteImport } from './routes/api/public/leave'
+import { Route as ApiPublicNotesRouteImport } from './routes/api/public/notes'
+import { Route as ApiPublicPersonalRouteImport } from './routes/api/public/personal'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicAnniversariesIdRouteImport } from './routes/api/public/anniversaries.$id'
+import { Route as ApiPublicBirthdaysIdRouteImport } from './routes/api/public/birthdays.$id'
+import { Route as ApiPublicLeaveIdRouteImport } from './routes/api/public/leave.$id'
+import { Route as ApiPublicNotesIdRouteImport } from './routes/api/public/notes.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +63,62 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
+  id: '/api/public/account',
+  path: '/api/public/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAnniversariesRoute = ApiPublicAnniversariesRouteImport.update({
+  id: '/api/public/anniversaries',
+  path: '/api/public/anniversaries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicBirthdaysRoute = ApiPublicBirthdaysRouteImport.update({
+  id: '/api/public/birthdays',
+  path: '/api/public/birthdays',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLeaveRoute = ApiPublicLeaveRouteImport.update({
+  id: '/api/public/leave',
+  path: '/api/public/leave',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicNotesRoute = ApiPublicNotesRouteImport.update({
+  id: '/api/public/notes',
+  path: '/api/public/notes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPersonalRoute = ApiPublicPersonalRouteImport.update({
+  id: '/api/public/personal',
+  path: '/api/public/personal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAnniversariesIdRoute =
+  ApiPublicAnniversariesIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => ApiPublicAnniversariesRoute,
+  } as any)
+const ApiPublicBirthdaysIdRoute = ApiPublicBirthdaysIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicBirthdaysRoute,
+} as any)
+const ApiPublicLeaveIdRoute = ApiPublicLeaveIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicLeaveRoute,
+} as any)
+const ApiPublicNotesIdRoute = ApiPublicNotesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicNotesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +128,17 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/anniversaries': typeof ApiPublicAnniversariesRouteWithChildren
+  '/api/public/birthdays': typeof ApiPublicBirthdaysRouteWithChildren
+  '/api/public/leave': typeof ApiPublicLeaveRouteWithChildren
+  '/api/public/notes': typeof ApiPublicNotesRouteWithChildren
+  '/api/public/personal': typeof ApiPublicPersonalRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/anniversaries/$id': typeof ApiPublicAnniversariesIdRoute
+  '/api/public/birthdays/$id': typeof ApiPublicBirthdaysIdRoute
+  '/api/public/leave/$id': typeof ApiPublicLeaveIdRoute
+  '/api/public/notes/$id': typeof ApiPublicNotesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +148,17 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/anniversaries': typeof ApiPublicAnniversariesRouteWithChildren
+  '/api/public/birthdays': typeof ApiPublicBirthdaysRouteWithChildren
+  '/api/public/leave': typeof ApiPublicLeaveRouteWithChildren
+  '/api/public/notes': typeof ApiPublicNotesRouteWithChildren
+  '/api/public/personal': typeof ApiPublicPersonalRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/anniversaries/$id': typeof ApiPublicAnniversariesIdRoute
+  '/api/public/birthdays/$id': typeof ApiPublicBirthdaysIdRoute
+  '/api/public/leave/$id': typeof ApiPublicLeaveIdRoute
+  '/api/public/notes/$id': typeof ApiPublicNotesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +169,17 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/anniversaries': typeof ApiPublicAnniversariesRouteWithChildren
+  '/api/public/birthdays': typeof ApiPublicBirthdaysRouteWithChildren
+  '/api/public/leave': typeof ApiPublicLeaveRouteWithChildren
+  '/api/public/notes': typeof ApiPublicNotesRouteWithChildren
+  '/api/public/personal': typeof ApiPublicPersonalRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/anniversaries/$id': typeof ApiPublicAnniversariesIdRoute
+  '/api/public/birthdays/$id': typeof ApiPublicBirthdaysIdRoute
+  '/api/public/leave/$id': typeof ApiPublicLeaveIdRoute
+  '/api/public/notes/$id': typeof ApiPublicNotesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +191,17 @@ export interface FileRouteTypes {
     | '/profile'
     | '/settings'
     | '/api/chat'
+    | '/api/public/account'
+    | '/api/public/anniversaries'
+    | '/api/public/birthdays'
+    | '/api/public/leave'
+    | '/api/public/notes'
+    | '/api/public/personal'
+    | '/api/public/version'
+    | '/api/public/anniversaries/$id'
+    | '/api/public/birthdays/$id'
+    | '/api/public/leave/$id'
+    | '/api/public/notes/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +211,17 @@ export interface FileRouteTypes {
     | '/profile'
     | '/settings'
     | '/api/chat'
+    | '/api/public/account'
+    | '/api/public/anniversaries'
+    | '/api/public/birthdays'
+    | '/api/public/leave'
+    | '/api/public/notes'
+    | '/api/public/personal'
+    | '/api/public/version'
+    | '/api/public/anniversaries/$id'
+    | '/api/public/birthdays/$id'
+    | '/api/public/leave/$id'
+    | '/api/public/notes/$id'
   id:
     | '__root__'
     | '/'
@@ -109,6 +231,17 @@ export interface FileRouteTypes {
     | '/profile'
     | '/settings'
     | '/api/chat'
+    | '/api/public/account'
+    | '/api/public/anniversaries'
+    | '/api/public/birthdays'
+    | '/api/public/leave'
+    | '/api/public/notes'
+    | '/api/public/personal'
+    | '/api/public/version'
+    | '/api/public/anniversaries/$id'
+    | '/api/public/birthdays/$id'
+    | '/api/public/leave/$id'
+    | '/api/public/notes/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +252,13 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   SettingsRoute: typeof SettingsRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicAnniversariesRoute: typeof ApiPublicAnniversariesRouteWithChildren
+  ApiPublicBirthdaysRoute: typeof ApiPublicBirthdaysRouteWithChildren
+  ApiPublicLeaveRoute: typeof ApiPublicLeaveRouteWithChildren
+  ApiPublicNotesRoute: typeof ApiPublicNotesRouteWithChildren
+  ApiPublicPersonalRoute: typeof ApiPublicPersonalRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,8 +312,134 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/account': {
+      id: '/api/public/account'
+      path: '/api/public/account'
+      fullPath: '/api/public/account'
+      preLoaderRoute: typeof ApiPublicAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/anniversaries': {
+      id: '/api/public/anniversaries'
+      path: '/api/public/anniversaries'
+      fullPath: '/api/public/anniversaries'
+      preLoaderRoute: typeof ApiPublicAnniversariesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/birthdays': {
+      id: '/api/public/birthdays'
+      path: '/api/public/birthdays'
+      fullPath: '/api/public/birthdays'
+      preLoaderRoute: typeof ApiPublicBirthdaysRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/leave': {
+      id: '/api/public/leave'
+      path: '/api/public/leave'
+      fullPath: '/api/public/leave'
+      preLoaderRoute: typeof ApiPublicLeaveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/notes': {
+      id: '/api/public/notes'
+      path: '/api/public/notes'
+      fullPath: '/api/public/notes'
+      preLoaderRoute: typeof ApiPublicNotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/personal': {
+      id: '/api/public/personal'
+      path: '/api/public/personal'
+      fullPath: '/api/public/personal'
+      preLoaderRoute: typeof ApiPublicPersonalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/anniversaries/$id': {
+      id: '/api/public/anniversaries/$id'
+      path: '/$id'
+      fullPath: '/api/public/anniversaries/$id'
+      preLoaderRoute: typeof ApiPublicAnniversariesIdRouteImport
+      parentRoute: typeof ApiPublicAnniversariesRoute
+    }
+    '/api/public/birthdays/$id': {
+      id: '/api/public/birthdays/$id'
+      path: '/$id'
+      fullPath: '/api/public/birthdays/$id'
+      preLoaderRoute: typeof ApiPublicBirthdaysIdRouteImport
+      parentRoute: typeof ApiPublicBirthdaysRoute
+    }
+    '/api/public/leave/$id': {
+      id: '/api/public/leave/$id'
+      path: '/$id'
+      fullPath: '/api/public/leave/$id'
+      preLoaderRoute: typeof ApiPublicLeaveIdRouteImport
+      parentRoute: typeof ApiPublicLeaveRoute
+    }
+    '/api/public/notes/$id': {
+      id: '/api/public/notes/$id'
+      path: '/$id'
+      fullPath: '/api/public/notes/$id'
+      preLoaderRoute: typeof ApiPublicNotesIdRouteImport
+      parentRoute: typeof ApiPublicNotesRoute
+    }
   }
 }
+
+interface ApiPublicAnniversariesRouteChildren {
+  ApiPublicAnniversariesIdRoute: typeof ApiPublicAnniversariesIdRoute
+}
+
+const ApiPublicAnniversariesRouteChildren: ApiPublicAnniversariesRouteChildren =
+  {
+    ApiPublicAnniversariesIdRoute: ApiPublicAnniversariesIdRoute,
+  }
+
+const ApiPublicAnniversariesRouteWithChildren =
+  ApiPublicAnniversariesRoute._addFileChildren(
+    ApiPublicAnniversariesRouteChildren,
+  )
+
+interface ApiPublicBirthdaysRouteChildren {
+  ApiPublicBirthdaysIdRoute: typeof ApiPublicBirthdaysIdRoute
+}
+
+const ApiPublicBirthdaysRouteChildren: ApiPublicBirthdaysRouteChildren = {
+  ApiPublicBirthdaysIdRoute: ApiPublicBirthdaysIdRoute,
+}
+
+const ApiPublicBirthdaysRouteWithChildren =
+  ApiPublicBirthdaysRoute._addFileChildren(ApiPublicBirthdaysRouteChildren)
+
+interface ApiPublicLeaveRouteChildren {
+  ApiPublicLeaveIdRoute: typeof ApiPublicLeaveIdRoute
+}
+
+const ApiPublicLeaveRouteChildren: ApiPublicLeaveRouteChildren = {
+  ApiPublicLeaveIdRoute: ApiPublicLeaveIdRoute,
+}
+
+const ApiPublicLeaveRouteWithChildren = ApiPublicLeaveRoute._addFileChildren(
+  ApiPublicLeaveRouteChildren,
+)
+
+interface ApiPublicNotesRouteChildren {
+  ApiPublicNotesIdRoute: typeof ApiPublicNotesIdRoute
+}
+
+const ApiPublicNotesRouteChildren: ApiPublicNotesRouteChildren = {
+  ApiPublicNotesIdRoute: ApiPublicNotesIdRoute,
+}
+
+const ApiPublicNotesRouteWithChildren = ApiPublicNotesRoute._addFileChildren(
+  ApiPublicNotesRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -183,6 +449,13 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   SettingsRoute: SettingsRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicAnniversariesRoute: ApiPublicAnniversariesRouteWithChildren,
+  ApiPublicBirthdaysRoute: ApiPublicBirthdaysRouteWithChildren,
+  ApiPublicLeaveRoute: ApiPublicLeaveRouteWithChildren,
+  ApiPublicNotesRoute: ApiPublicNotesRouteWithChildren,
+  ApiPublicPersonalRoute: ApiPublicPersonalRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

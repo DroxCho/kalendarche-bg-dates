@@ -12,12 +12,14 @@ import { useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
 import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
+import { PersonalSync } from "../components/PersonalSync";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
@@ -91,6 +93,7 @@ export default function RootLayout() {
                 <OSBridge />
                 <StatusBar style="auto" />
                 <ExpandHost>
+                  <LovableApiGate>
                   <Stack
                     screenOptions={{
                       headerShown: false,
@@ -100,9 +103,12 @@ export default function RootLayout() {
                     <Stack.Screen name="(tabs)" />
                     <Stack.Screen name="day/[date]" options={{ headerShown: false }} />
                     <Stack.Screen name="add" options={{ presentation: "modal", headerShown: true, title: "Нов запис", headerShadowVisible: false }} />
+                    <Stack.Screen name="account" options={{ presentation: "modal", headerShown: true, title: "Профил", headerShadowVisible: false }} />
                   </Stack>
+                  </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />
+                <PersonalSync />
               </ThemeProvider>
             </LovableSimulatorGuard>
           </LovablePreviewSafeArea>
