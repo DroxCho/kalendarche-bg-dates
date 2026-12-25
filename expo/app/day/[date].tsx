@@ -118,7 +118,7 @@ export default function DayScreen() {
               <Text style={{ color: color("vacation") }} className="text-[17px] font-semibold">
                 {kinds.vacation.label}
               </Text>
-              <Text className="text-[15px] text-foreground">
+              <Text style={{ color: color("vacation") }} className="text-[15px]">
                 {rangeLabel(idea.vacationDates?.[0] ?? key, idea.vacationDates?.[idea.vacationDates.length - 1] ?? key)}, {leaveIdeaSummary(idea)}
               </Text>
             </View>
@@ -159,9 +159,9 @@ export default function DayScreen() {
                 {h.nonWorking ? ", неработен ден" : ""}
               </Text>
             </View>
-            <Text className="text-[22px] font-semibold text-foreground">{h.name}</Text>
-            {h.namedayNames?.length ? <Text className="text-[17px] text-foreground">Празнуват {h.namedayNames.join(", ")}</Text> : null}
-            {text ? <Text className="text-[15px] leading-[22px] text-foreground">{text}</Text> : null}
+            <Text style={{ color: color(h.type) }} className="text-[22px] font-semibold">{h.name}</Text>
+            {h.namedayNames?.length ? <Text style={{ color: color(h.type) }} className="text-[17px]">Празнуват {h.namedayNames.join(", ")}</Text> : null}
+            {text ? <Text style={{ color: color(h.type) }} className="text-[15px] leading-[22px]">{text}</Text> : null}
             {source ? (
               <Pressable
                 accessibilityRole="link"

@@ -29,7 +29,7 @@ export function DayRow({ dayKey, holidays, detail, showMonth = false }: { dayKey
         {holidays.slice(0, 2).map((h) => (
           <View key={`${h.type}|${h.name}`} className="flex-row items-center gap-stack">
             <KindIcon type={h.type} size={15} />
-            <Text className="flex-1 text-[17px] text-foreground" numberOfLines={1}>
+            <Text style={{ color: color(h.type) }} className="flex-1 text-[17px]" numberOfLines={1}>
               {h.name}
             </Text>
           </View>

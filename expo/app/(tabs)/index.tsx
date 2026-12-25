@@ -80,18 +80,18 @@ export default function TodayScreen() {
             {named.map((h) => (
               <View key={`${h.type}|${h.name}`} style={sectionSurface(color(h.type))} className="flex-row items-center gap-stack rounded-control px-item py-stack">
                 <KindIcon type={h.type} />
-                <Text className="flex-1 text-[17px] text-foreground">{h.name}</Text>
+                <Text style={{ color: color(h.type) }} className="flex-1 text-[17px]">{h.name}</Text>
               </View>
             ))}
             {fasting && !named.some((h) => h.type === "fasting") ? (
               <View style={sectionSurface(color("fasting"))} className="flex-row items-center gap-stack rounded-control px-item py-stack">
                 <KindIcon type="fasting" />
-                <Text className="flex-1 text-[17px] text-foreground">Постен ден</Text>
+                <Text style={{ color: color("fasting") }} className="flex-1 text-[17px]">Постен ден</Text>
               </View>
             ) : null}
             {names.length ? (
               <View style={sectionSurface(color("nameday"))} className="rounded-control px-item py-stack">
-                <Text className="text-[15px] text-foreground" numberOfLines={3}>
+                <Text style={{ color: color("nameday") }} className="text-[15px]" numberOfLines={3}>
                   Празнуват {names.join(", ")}
                 </Text>
               </View>
@@ -137,8 +137,8 @@ export default function TodayScreen() {
             <View className="flex-row items-start gap-item">
               <Icon sf={kinds.vacation.sf} android={kinds.vacation.android} color={color("vacation")} size={22} />
               <View className="flex-1">
-                <Text className="text-[17px] font-semibold text-foreground">Отпуска {rangeLabel(ideaDates[0] ?? "", ideaDates[ideaDates.length - 1] ?? "")}</Text>
-                <Text className="text-[15px] text-foreground">{leaveIdeaSummary(idea)}</Text>
+                <Text style={{ color: color("vacation") }} className="text-[17px] font-semibold">Отпуска {rangeLabel(ideaDates[0] ?? "", ideaDates[ideaDates.length - 1] ?? "")}</Text>
+                <Text style={{ color: color("vacation") }} className="text-[15px]">{leaveIdeaSummary(idea)}</Text>
               </View>
             </View>
             <Button onPress={saveIdea} tint={color("vacation")}>
@@ -180,7 +180,7 @@ export default function TodayScreen() {
                     <View className="pt-[2px]">
                       <KindIcon type={first.type} size={13} />
                     </View>
-                    <Text className="flex-1 text-[15px] text-foreground" numberOfLines={3}>
+                    <Text style={{ color: color(first.type) }} className="flex-1 text-[15px]" numberOfLines={3}>
                       {first.name}
                     </Text>
                   </View>
