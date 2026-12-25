@@ -107,7 +107,7 @@ export default function DayScreen() {
         <Text className="text-center text-[15px] text-muted-foreground">
           {monthName(key)} {parseKey(key).getFullYear()}
         </Text>
-        <Numeral dayKey={key} size={96} style={{ letterSpacing: -2, textAlign: "center" }} />
+        <Numeral dayKey={key} size={56} style={{ textAlign: "center" }} />
       </View>
 
       {idea && missing.length > 0 ? (
