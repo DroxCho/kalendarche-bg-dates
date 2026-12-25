@@ -2,7 +2,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 
-import { AddButton, FloatingAccountButton, FloatingAddButton } from "@/components/calendar/AddButton";
+import { AccountButton, AddButton, FloatingAddButton } from "@/components/calendar/AddButton";
 import { Icon, KindIcon } from "@/components/calendar/KindIcon";
 import { Numeral } from "@/components/calendar/Numeral";
 import { useNow } from "@/components/native";
@@ -65,7 +65,7 @@ export default function WeekScreen() {
   const header = (
     <View className="px-margin pb-item">
       <View className="flex-row items-center gap-stack">
-        <AddButton />
+        <AccountButton onOpen={() => (away.current = true)} style={{ top: -6 }} />
         <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: 26, lineHeight: 32, color: c.foreground }} className={tablet ? "flex-1" : "flex-1 text-center"}>
           {weekLabel(start)}
         </Text>
@@ -187,7 +187,6 @@ export default function WeekScreen() {
           );
         }}
       />
-      <FloatingAccountButton offset={-6} onOpen={() => (away.current = true)} />
       <FloatingAddButton offset={-6} onOpen={() => (away.current = true)} />
     </View>
   );

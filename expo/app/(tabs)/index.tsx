@@ -4,7 +4,7 @@ import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
 import { Icon, KindIcon } from "@/components/calendar/KindIcon";
 import { Numeral } from "@/components/calendar/Numeral";
 import { useNow } from "@/components/native";
-import { FloatingAccountButton, FloatingAddButton } from "@/components/calendar/AddButton";
+import { AccountButton, FloatingAddButton } from "@/components/calendar/AddButton";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import {
@@ -62,6 +62,7 @@ export default function TodayScreen() {
   return (
     <View className="flex-1 bg-background">
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={[readable, pad]}>
+        <View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Днес, ${weekdayName(today)}, ${dayAndMonth(today)}. Отвори деня`}
@@ -125,6 +126,8 @@ export default function TodayScreen() {
             ))}
           </View>
         </Pressable>
+        <AccountButton style={{ position: "absolute", top: -8, left: space.margin }} />
+        </View>
 
         {off ? (
           <Pressable accessibilityRole="button" onPress={() => openDay(off.key)} style={sectionSurface(color("national"))} className="mx-margin mt-group rounded-card p-inset active:opacity-70">
@@ -198,7 +201,6 @@ export default function TodayScreen() {
           Българският календар
         </Text>
       </ScrollView>
-      <FloatingAccountButton offset={-8} />
       <FloatingAddButton offset={-8} />
     </View>
   );

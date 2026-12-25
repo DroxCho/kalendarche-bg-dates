@@ -5,7 +5,7 @@ import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
 import { DayRow } from "@/components/calendar/DayRow";
 import { Icon, KindIcon } from "@/components/calendar/KindIcon";
 import { useNow } from "@/components/native";
-import { AddButton, FloatingAccountButton, FloatingAddButton } from "@/components/calendar/AddButton";
+import { AccountButton, AddButton, FloatingAddButton } from "@/components/calendar/AddButton";
 import { BULGARIAN_DAYS, type Holiday, type HolidayType } from "@/data/bulgarianHolidays";
 import { getSidebarHolidays } from "@/data/sidebarHolidays";
 import { allHolidays, dayKey, FIRST_MONTH, holidaysOn, isRestDay, LAST_MONTH, monthTitle } from "@/lib/calendar";
@@ -65,7 +65,7 @@ export default function MonthScreen() {
   const header = (
     <View>
       <View className="flex-row items-center gap-stack px-margin">
-        <AddButton />
+        <AccountButton />
         <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: tablet ? 34 : 30, lineHeight: 44, color: c.foreground }} className={tablet ? "flex-1" : "flex-1 text-center"} numberOfLines={1}>
           {monthTitle(year, month)}
         </Text>
@@ -197,7 +197,6 @@ export default function MonthScreen() {
         renderItem={({ item }) => <DayRow dayKey={item.key} holidays={item.holidays} />}
         contentContainerStyle={[readable, pad]}
       />
-      <FloatingAccountButton offset={0} />
       <FloatingAddButton offset={0} />
     </View>
   );
