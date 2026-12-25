@@ -1,5 +1,5 @@
-import { router } from "expo-router";
-import { useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useRef, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 
 import { AddButton } from "@/components/calendar/AddButton";
@@ -31,6 +31,31 @@ export default function WeekScreen() {
   const canPrev = addDays(start, -1) >= FIRST_DAY;
   const canNext = addDays(start, 7) <= LAST_DAY;
 
+  // Opening the tab shows this week with today in view; coming back from a day or a new entry keeps the place.
+  const list = useRef<FlatList<string>>(null);
+  const away = useRef(false);
+  const todayIndex = (new Date(`${today}T12:00:00`).getDay() + 6) % 7;
+  const reveal = useRef(false);
+  const showToday = useCallback(() => {
+    if (reveal.current) list.current?.scrollToIndex({ index: todayIndex, viewOffset: 8, animated: false });
+  }, [todayIndex]);
+  useFocusEffect(
+    useCallback(() => {
+      if (away.current) {
+        away.current = false;
+        return;
+      }
+      setStart(thisWeek);
+      // The rows are measured a moment after the tab opens, so try as they lay out and once more when settled.
+      reveal.current = true;
+      const timer = setTimeout(() => {
+        showToday();
+        reveal.current = false;
+      }, 400);
+      return () => clearTimeout(timer);
+    }, [thisWeek, showToday]),
+  );
+
   const go = (next: string) => {
     tick();
     setStart(next);
@@ -42,7 +67,9 @@ export default function WeekScreen() {
         <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: 26, lineHeight: 32, color: c.foreground }} className="flex-1">
           {weekLabel(start)}
         </Text>
-        <AddButton />
+        <View onTouchStart={() => (away.current = true)} onClickCapture={() => (away.current = true)}>
+          <AddButton />
+        </View>
       </View>
       <View className="mt-stack flex-row items-center">
         <Pressable
@@ -81,6 +108,9 @@ export default function WeekScreen() {
   return (
     <View className="flex-1 bg-background">
       <FlatList
+        ref={list}
+        onScrollToIndexFailed={() => undefined}
+        onContentSizeChange={showToday}
         contentInsetAdjustmentBehavior="automatic"
         data={days}
         keyExtractor={(key) => key}
@@ -104,7 +134,10 @@ export default function WeekScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${weekdayName(key)}, ${dayAndMonth(key)}${isToday ? ", днес" : ""}${holidays[0] ? `, ${holidays[0].name}` : ""}${saved ? ", отпуска" : ""}. Отвори деня`}
-              onPress={() => router.push({ pathname: "/day/[date]", params: { date: key } })}
+              onPress={() => {
+                away.current = true;
+                router.push({ pathname: "/day/[date]", params: { date: key } });
+              }}
               style={{ borderColor: isToday ? c.primary : c.border, borderWidth: isToday ? 2 : 1 }}
               className="mx-margin min-h-[72px] flex-row gap-item rounded-card bg-card px-item py-stack active:opacity-70"
             >
@@ -112,7 +145,13 @@ export default function WeekScreen() {
                 <Text className="text-[13px] text-muted-foreground" numberOfLines={1}>
                   {weekdayName(key).slice(0, 3)}
                 </Text>
-                <Numeral dayKey={key} size={34} />
+                {isToday ? (
+                  <View style={{ backgroundColor: color("national") }} className="my-[2px] h-[44px] w-[44px] items-center justify-center rounded-full">
+                    <Numeral dayKey={key} size={28} style={{ color: onKind }} />
+                  </View>
+                ) : (
+                  <Numeral dayKey={key} size={34} />
+                )}
                 {fasting ? <KindIcon type="fasting" size={13} /> : null}
               </View>
               <View className="flex-1 justify-center gap-inline">
