@@ -24,7 +24,7 @@ export function AppJsTabs() {
           options={{
             title: tab.title,
             tabBarIcon: ({ color, size, focused }) => (
-              <SymbolView name={{ ios: focused ? tab.sf.selected : tab.sf.default, android: tab.md, web: tab.web } as never} tintColor={color} size={size} />
+              <SymbolView name={{ ios: focused ? tab.sf.selected : tab.sf.default, android: tab.md, web: tab.web } as never} tintColor={color} size={size} weight="medium" />
             ),
           }}
         />
@@ -37,7 +37,7 @@ export function AppJsTabs() {
             ? {
                 title: tabAction.title,
                 tabBarIcon: ({ color, size }) => (
-                  <SymbolView name={{ ios: tabAction.sf, android: tabAction.md, web: tabAction.web } as never} tintColor={color} size={size} />
+                  <SymbolView name={{ ios: tabAction.sf, android: tabAction.md, web: tabAction.web } as never} tintColor={color} size={size} weight="medium" />
                 ),
               }
             : { href: null }

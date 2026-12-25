@@ -151,7 +151,7 @@ export function FloatingTabBar({
                   }}
                 >
                   <View>
-                    {options.tabBarIcon?.({ focused, color: tint, size: 24 })}
+                    {options.tabBarIcon?.({ focused, color: tint, size: 28 })}
                     {badge != null ? (
                       <View
                         style={{
