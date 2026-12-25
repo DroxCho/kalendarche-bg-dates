@@ -4,13 +4,12 @@ import { SectionList, Text, View } from "react-native";
 import { EntryRow } from "@/components/calendar/EntryRow";
 import { Icon } from "@/components/calendar/KindIcon";
 import { useNow } from "@/components/native";
-import { TabActionFab } from "@/components/tab-action";
+import { AddButton } from "@/components/calendar/AddButton";
 import { Button } from "@/components/ui/Button";
 import { dayAndMonth, dayKey, longDate, rangeLabel } from "@/lib/calendar";
 import { leaveColor, personalColors, sectionSurface } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { leaveDayCount, type PersonalKind, usePersonal, type YearlyEntry } from "@/lib/personal";
-import { tabAction } from "@/lib/tabs";
 import { useTabInsets } from "@/lib/tabInsets";
 import { display, useAppColorScheme, useThemeColors } from "@/lib/theme";
 
@@ -72,9 +71,12 @@ export default function MineScreen() {
         contentContainerStyle={[readable, pad, { paddingHorizontal: 20 }]}
         ListHeaderComponent={
           <View>
-            <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: 34, lineHeight: 40, color: c.foreground }}>
-              Моите записи
-            </Text>
+            <View className="flex-row items-center gap-stack">
+              <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: 34, lineHeight: 40, color: c.foreground }} className="flex-1">
+                Моите записи
+              </Text>
+              <AddButton />
+            </View>
             <Text className="mt-inline text-[15px] text-muted-foreground">Пазят се на този телефон.</Text>
           </View>
         }
@@ -113,7 +115,6 @@ export default function MineScreen() {
           </View>
         )}
       />
-      <TabActionFab action={tabAction} />
     </View>
   );
 }

@@ -1,0 +1,150 @@
+import { router } from "expo-router";
+import { useState } from "react";
+import { FlatList, Pressable, Text, View } from "react-native";
+
+import { AddButton } from "@/components/calendar/AddButton";
+import { Icon, KindIcon } from "@/components/calendar/KindIcon";
+import { Numeral } from "@/components/calendar/Numeral";
+import { useNow } from "@/components/native";
+import { isIntermediateFastingDay } from "@/data/sidebarHolidays";
+import { addDays, dayAndMonth, dayKey, FIRST_DAY, holidaysOn, LAST_DAY, weekdayName, weekLabel, weekStart } from "@/lib/calendar";
+import { tick } from "@/lib/haptics";
+import { leaveColor, onKind, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
+import { readable } from "@/lib/layout";
+import { isLeaveDate } from "@/lib/leave";
+import { entriesOn, usePersonal, yearsOn } from "@/lib/personal";
+import { useTabInsets } from "@/lib/tabInsets";
+import { display, useAppColorScheme, useThemeColors } from "@/lib/theme";
+
+const MAX_HOLIDAYS = 4;
+
+export default function WeekScreen() {
+  const c = useThemeColors();
+  const scheme = useAppColorScheme();
+  const color = useKindColor();
+  const pad = useTabInsets();
+  const personal = usePersonal();
+  const today = dayKey(useNow("hour"));
+  const thisWeek = weekStart(today);
+  const [start, setStart] = useState(thisWeek);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+  const canPrev = addDays(start, -1) >= FIRST_DAY;
+  const canNext = addDays(start, 7) <= LAST_DAY;
+
+  const go = (next: string) => {
+    tick();
+    setStart(next);
+  };
+
+  const header = (
+    <View className="px-margin pb-item">
+      <View className="flex-row items-center gap-stack">
+        <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: 26, lineHeight: 32, color: c.foreground }} className="flex-1">
+          {weekLabel(start)}
+        </Text>
+        <AddButton />
+      </View>
+      <View className="mt-stack flex-row items-center">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Предишна седмица"
+          disabled={!canPrev}
+          onPress={() => go(addDays(start, -7))}
+          style={{ opacity: canPrev ? 1 : 0.3 }}
+          className="min-h-[44px] min-w-[44px] items-center justify-center active:opacity-60"
+        >
+          <Icon sf="chevron.left" color={c.primary} size={20} />
+        </Pressable>
+        <View className="flex-1 items-center">
+          {start === thisWeek ? (
+            <Text className="text-[15px] text-muted-foreground">Тази седмица</Text>
+          ) : (
+            <Pressable accessibilityRole="button" onPress={() => go(thisWeek)} className="min-h-[44px] min-w-[44px] items-center justify-center px-item active:opacity-60">
+              <Text className="text-[15px] font-semibold text-primary">Към тази седмица</Text>
+            </Pressable>
+          )}
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Следваща седмица"
+          disabled={!canNext}
+          onPress={() => go(addDays(start, 7))}
+          style={{ opacity: canNext ? 1 : 0.3 }}
+          className="min-h-[44px] min-w-[44px] items-center justify-center active:opacity-60"
+        >
+          <Icon sf="chevron.right" color={c.primary} size={20} />
+        </Pressable>
+      </View>
+    </View>
+  );
+
+  return (
+    <View className="flex-1 bg-background">
+      <FlatList
+        contentInsetAdjustmentBehavior="automatic"
+        data={days}
+        keyExtractor={(key) => key}
+        ListHeaderComponent={header}
+        ItemSeparatorComponent={() => <View className="h-[8px]" />}
+        contentContainerStyle={[readable, pad]}
+        renderItem={({ item: key }) => {
+          const all = holidaysOn(key);
+          const holidays = all.filter((h) => h.type !== "vacation" && !isIntermediateFastingDay(h));
+          const fasting = all.some((h) => h.type === "fasting");
+          const saved = isLeaveDate(key, personal.leave);
+          const suggested = !saved && all.some((h) => h.type === "vacation");
+          const mine = entriesOn(personal, key);
+          const isToday = key === today;
+          const own = [
+            ...mine.birthdays.map((b) => ({ id: `b${b.id}`, sf: "birthday.cake.fill" as const, android: "cake" as const, tint: personalColors.birthday[scheme], text: `${b.name}${yearsOn(b, key) ? ` (${yearsOn(b, key)})` : ""}` })),
+            ...mine.anniversaries.map((a) => ({ id: `a${a.id}`, sf: "heart.fill" as const, android: "favorite" as const, tint: personalColors.anniversary[scheme], text: `${a.name}${yearsOn(a, key) ? ` (${yearsOn(a, key)})` : ""}` })),
+            ...mine.notes.map((n) => ({ id: `n${n.id}`, sf: "note.text" as const, android: "sticky_note_2" as const, tint: personalColors.note[scheme], text: n.text })),
+          ];
+          return (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${weekdayName(key)}, ${dayAndMonth(key)}${isToday ? ", днес" : ""}${holidays[0] ? `, ${holidays[0].name}` : ""}${saved ? ", отпуска" : ""}. Отвори деня`}
+              onPress={() => router.push({ pathname: "/day/[date]", params: { date: key } })}
+              style={{ borderColor: isToday ? c.primary : c.border, borderWidth: isToday ? 2 : 1 }}
+              className="mx-margin min-h-[72px] flex-row gap-item rounded-card bg-card px-item py-stack active:opacity-70"
+            >
+              <View className="w-[52px] items-center">
+                <Text className="text-[13px] text-muted-foreground" numberOfLines={1}>
+                  {weekdayName(key).slice(0, 3)}
+                </Text>
+                <Numeral dayKey={key} size={34} />
+                {fasting ? <KindIcon type="fasting" size={13} /> : null}
+              </View>
+              <View className="flex-1 justify-center gap-inline">
+                {saved || suggested ? (
+                  <View style={{ backgroundColor: saved ? leaveColor[scheme] : color("vacation") }} className="flex-row items-center gap-inline rounded-control px-stack py-[4px]">
+                    <Icon sf="palm" color={onKind} size={14} />
+                    <Text style={{ color: onKind }} className="flex-1 text-[15px]" numberOfLines={1}>
+                      {saved ? "Отпуска" : "Предложение за отпуска"}
+                    </Text>
+                  </View>
+                ) : null}
+                {holidays.slice(0, MAX_HOLIDAYS).map((h) => (
+                  <View key={`${h.type}|${h.name}`} style={{ backgroundColor: color(h.type) }} className="rounded-control px-stack py-[4px]">
+                    <Text style={{ color: onKind }} className="text-[15px]">
+                      {h.name}
+                    </Text>
+                  </View>
+                ))}
+                {holidays.length > MAX_HOLIDAYS ? <Text className="text-[13px] text-muted-foreground">и още {holidays.length - MAX_HOLIDAYS}</Text> : null}
+                {own.map((e) => (
+                  <View key={e.id} style={sectionSurface(e.tint)} className="flex-row items-center gap-inline rounded-control px-stack py-[4px]">
+                    <Icon sf={e.sf} android={e.android} color={e.tint} size={14} />
+                    <Text className="flex-1 text-[15px] text-foreground" numberOfLines={2}>
+                      {e.text}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </Pressable>
+          );
+        }}
+      />
+    </View>
+  );
+}

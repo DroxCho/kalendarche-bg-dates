@@ -2,7 +2,7 @@ import type { AndroidSymbol, SFSymbol } from "expo-symbols";
 
 import type { HolidayType } from "@/data/bulgarianHolidays";
 
-import { useAppColorScheme } from "./theme";
+import { palette, useAppColorScheme } from "./theme";
 
 type Kind = { label: string; sf: SFSymbol | "palm"; android: AndroidSymbol; light: string; dark: string };
 
@@ -16,6 +16,9 @@ export const kinds: Record<HolidayType, Kind> = {
   fasting: { label: "Постен", sf: "leaf.fill", android: "eco", light: "#2463eb", dark: "#4c8bf0" },
   vacation: { label: "Предложение за отпуска", sf: "palm", android: "beach_access", light: "#13867c", dark: "#1f938a" },
 };
+
+/** Text on a bar filled with a kind's color: white in light and dark, as on the website. */
+export const onKind = palette.light.primaryForeground;
 
 export const FILTER_ORDER: HolidayType[] = ["national", "orthodox", "nameday", "folk", "fasting", "vacation"];
 

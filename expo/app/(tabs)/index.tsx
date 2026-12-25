@@ -4,7 +4,7 @@ import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
 import { Icon, KindIcon } from "@/components/calendar/KindIcon";
 import { Numeral } from "@/components/calendar/Numeral";
 import { useNow } from "@/components/native";
-import { TabActionFab } from "@/components/tab-action";
+import { AddButton } from "@/components/calendar/AddButton";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import {
@@ -28,10 +28,9 @@ import { kinds, leaveColor, personalColors, sectionSurface, useKindColor } from 
 import { readable } from "@/lib/layout";
 import { missingLeaveDates, toRanges } from "@/lib/leave";
 import { addLeave, entriesOn, usePersonal, yearsOn } from "@/lib/personal";
-import { tabAction } from "@/lib/tabs";
 import { cn } from "@/lib/utils";
 import { useTabInsets } from "@/lib/tabInsets";
-import { display, displaySoft, palette, useAppColorScheme, useDepth, useThemeColors } from "@/lib/theme";
+import { display, displaySoft, palette, space, useAppColorScheme, useDepth, useThemeColors } from "@/lib/theme";
 
 const openDay = (date: string) => router.push({ pathname: "/day/[date]", params: { date } });
 
@@ -64,6 +63,9 @@ export default function TodayScreen() {
   return (
     <View className="flex-1 bg-background">
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={[readable, pad]}>
+        <View style={{ position: "absolute", top: pad.paddingTop - 8, right: space.margin, zIndex: 1 }}>
+          <AddButton />
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Днес, ${weekdayName(today)}, ${dayAndMonth(today)}. Отвори деня`}
@@ -200,7 +202,6 @@ export default function TodayScreen() {
           Българският календар
         </Text>
       </ScrollView>
-      <TabActionFab action={tabAction} />
     </View>
   );
 }

@@ -5,7 +5,7 @@ import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
 import { DayRow } from "@/components/calendar/DayRow";
 import { Icon, KindIcon } from "@/components/calendar/KindIcon";
 import { useNow } from "@/components/native";
-import { TabActionFab } from "@/components/tab-action";
+import { AddButton } from "@/components/calendar/AddButton";
 import { BULGARIAN_DAYS, type Holiday, type HolidayType } from "@/data/bulgarianHolidays";
 import { getSidebarHolidays } from "@/data/sidebarHolidays";
 import { allHolidays, dayKey, FIRST_MONTH, holidaysOn, isRestDay, LAST_MONTH, monthTitle } from "@/lib/calendar";
@@ -14,7 +14,6 @@ import { FILTER_ORDER, kinds, leaveColor, useKindColor } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { isLeaveDate } from "@/lib/leave";
 import { entriesOn, hasEntries, usePersonal } from "@/lib/personal";
-import { tabAction } from "@/lib/tabs";
 import { useTabInsets } from "@/lib/tabInsets";
 import { display, useAppColorScheme, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -93,6 +92,7 @@ export default function MonthScreen() {
         >
           <Icon sf="chevron.right" color={c.primary} size={20} />
         </Pressable>
+        <AddButton />
       </View>
 
       <View className="mt-stack flex-row px-stack">
@@ -185,7 +185,6 @@ export default function MonthScreen() {
         renderItem={({ item }) => <DayRow dayKey={item.key} holidays={item.holidays} />}
         contentContainerStyle={[readable, pad]}
       />
-      <TabActionFab action={tabAction} />
     </View>
   );
 }

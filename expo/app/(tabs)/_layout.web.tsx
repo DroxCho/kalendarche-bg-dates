@@ -3,7 +3,7 @@ import { SymbolView } from "expo-symbols";
 
 import { FloatingTabBar } from "@/components/floating-tab-bar";
 import { TAB_ACTION_ROUTE } from "@/components/tab-action-shared";
-import { tabAction, tabs } from "@/lib/tabs";
+import { tabs } from "@/lib/tabs";
 import { useThemeColors } from "@/lib/theme";
 
 export default function TabsLayout() {
@@ -11,7 +11,7 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{ headerShown: false, tabBarActiveTintColor: c.primary }}
-      tabBar={(props) => <FloatingTabBar {...props} action={tabAction} />}
+      tabBar={(props) => <FloatingTabBar {...props} />}
     >
       {tabs.map((tab) => (
         <Tabs.Screen

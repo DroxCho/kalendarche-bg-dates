@@ -7,6 +7,7 @@ export type { Holiday, HolidayType };
 export const FIRST_MONTH = { year: 2025, month: 11 };
 export const LAST_MONTH = { year: 2028, month: 0 };
 export const LAST_DAY = "2028-01-31";
+export const FIRST_DAY = "2025-12-01";
 
 export const dayKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -111,6 +112,18 @@ export function nextLeaveSuggestion(from: string): Holiday | null {
     if (!best || first < (best.vacationDates?.[0] ?? "")) best = h;
   }
   return best;
+}
+
+/** The Monday of the week that holds `key`. */
+export const weekStart = (key: string) => addDays(key, -((parseKey(key).getDay() + 6) % 7));
+
+/** "21 – 27 декември 2026", or "28 декември – 3 януари 2027" across months. */
+export function weekLabel(start: string) {
+  const end = addDays(start, 6);
+  const year = parseKey(end).getFullYear();
+  return start.slice(0, 7) === end.slice(0, 7)
+    ? `${parseKey(start).getDate()} – ${dayAndMonth(end)} ${year}`
+    : `${dayAndMonth(start)} – ${dayAndMonth(end)} ${year}`;
 }
 
 /** "3 дни отпуска за 10 дни почивка" */

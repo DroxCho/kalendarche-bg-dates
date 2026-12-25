@@ -11,6 +11,6 @@ export function useTabInsets() {
   const clearance = useTabBarClearance();
   return {
     paddingTop: (Platform.OS === "ios" ? 0 : insets.top) + space.inset,
-    paddingBottom: clearance + space.group + (Platform.OS === "android" ? 72 : 0),
+    paddingBottom: clearance + space.group,
   };
 }
