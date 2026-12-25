@@ -98,7 +98,7 @@ export default function RootLayout() {
                     }}
                   >
                     <Stack.Screen name="(tabs)" />
-                    <Stack.Screen name="day/[date]" options={{ headerShown: true, title: "", headerBackTitle: "Назад", headerShadowVisible: false }} />
+                    <Stack.Screen name="day/[date]" options={{ headerShown: false }} />
                     <Stack.Screen name="add" options={{ presentation: "modal", headerShown: true, title: "Нов запис", headerShadowVisible: false }} />
                   </Stack>
                 </ExpandHost>

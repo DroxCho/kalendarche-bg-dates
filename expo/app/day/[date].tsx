@@ -87,11 +87,23 @@ export default function DayScreen() {
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={[readable, { paddingHorizontal: 20, paddingBottom: insets.bottom + 32 }]}
+      contentInsetAdjustmentBehavior="never"
+      contentContainerStyle={[readable, { paddingHorizontal: 20, paddingTop: insets.top, paddingBottom: insets.bottom + 32 }]}
     >
       <View className="items-center">
-        <Text className="text-center text-[22px] font-semibold text-foreground">{weekdayName(key)}</Text>
+        {/* No header bar: the back arrow shares the weekday's row, on the page ground. */}
+        <View className="min-h-[44px] flex-row items-center self-stretch">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Назад"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+            className="-ml-[12px] min-h-[44px] w-[44px] items-center justify-center active:opacity-50"
+          >
+            <Icon sf="chevron.left" android="arrow_back" color={c.primary} size={22} />
+          </Pressable>
+          <Text className="flex-1 text-center text-[22px] font-semibold text-foreground">{weekdayName(key)}</Text>
+          <View className="-mr-[12px] w-[44px]" />
+        </View>
         <Text className="text-center text-[15px] text-muted-foreground">
           {monthName(key)} {parseKey(key).getFullYear()}
         </Text>
