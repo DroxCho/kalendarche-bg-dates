@@ -127,7 +127,7 @@ export default function TodayScreen() {
         </Pressable>
 
         {off ? (
-          <Pressable accessibilityRole="button" onPress={() => openDay(off.key)} className="mt-group px-margin active:opacity-70">
+          <Pressable accessibilityRole="button" onPress={() => openDay(off.key)} style={sectionSurface(color("national"))} className="mx-margin mt-group rounded-card p-inset active:opacity-70">
             <Text style={{ color: color("national") }} className="text-[13px]">Следващ почивен ден</Text>
             <Text style={{ fontFamily: displaySoft, fontSize: 28, lineHeight: 34, color: color("national") }}>{inDays(daysBetween(today, off.key))}</Text>
             <Text style={{ color: color("national") }} className="text-[15px]">
