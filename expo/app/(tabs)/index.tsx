@@ -31,7 +31,7 @@ import { addLeave, entriesOn, usePersonal, yearsOn } from "@/lib/personal";
 import { tabAction } from "@/lib/tabs";
 import { cn } from "@/lib/utils";
 import { useTabInsets } from "@/lib/tabInsets";
-import { display, displaySoft, useAppColorScheme, useDepth, useThemeColors } from "@/lib/theme";
+import { display, displaySoft, palette, useAppColorScheme, useDepth, useThemeColors } from "@/lib/theme";
 
 const openDay = (date: string) => router.push({ pathname: "/day/[date]", params: { date } });
 
@@ -75,10 +75,11 @@ export default function TodayScreen() {
             {monthName(today)} {parseKey(today).getFullYear()}
           </Text>
           <View
-            style={{ borderColor: color("national") }}
-            className="my-stack h-[88px] w-[88px] items-center justify-center self-center rounded-full border-2"
+            style={{ backgroundColor: color("national") }}
+            className="my-stack h-[88px] w-[88px] items-center justify-center self-center rounded-full"
           >
-            <Numeral dayKey={today} size={56} style={{ textAlign: "center" }} />
+            {/* White in both appearances: the red disc stays red in the dark. */}
+            <Numeral dayKey={today} size={56} style={{ textAlign: "center", color: palette.light.primaryForeground }} />
           </View>
           <View className="gap-stack">
             {named.length === 0 && !fasting ? <Text className="text-[17px] text-muted-foreground">Обикновен ден, без празник</Text> : null}
