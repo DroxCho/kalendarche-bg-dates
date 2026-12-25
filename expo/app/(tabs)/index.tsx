@@ -74,7 +74,7 @@ export default function TodayScreen() {
           <Text className="text-center text-[15px] text-muted-foreground">
             {monthName(today)} {parseKey(today).getFullYear()}
           </Text>
-          <Numeral dayKey={today} size={176} style={{ marginTop: -8, letterSpacing: -2, textAlign: "center" }} />
+          <Numeral dayKey={today} size={56} style={{ textAlign: "center" }} />
           <View className="gap-stack">
             {named.length === 0 && !fasting ? <Text className="text-[17px] text-muted-foreground">Обикновен ден, без празник</Text> : null}
             {named.map((h) => (
