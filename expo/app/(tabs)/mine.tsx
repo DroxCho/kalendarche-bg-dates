@@ -4,7 +4,7 @@ import { SectionList, Text, View } from "react-native";
 import { EntryRow } from "@/components/calendar/EntryRow";
 import { Icon } from "@/components/calendar/KindIcon";
 import { useNow } from "@/components/native";
-import { AddButton } from "@/components/calendar/AddButton";
+import { AddButton, FloatingAddButton } from "@/components/calendar/AddButton";
 import { Button } from "@/components/ui/Button";
 import { dayAndMonth, dayKey, longDate, rangeLabel } from "@/lib/calendar";
 import { leaveColor, personalColors, sectionSurface } from "@/lib/kinds";
@@ -115,6 +115,7 @@ export default function MineScreen() {
           </View>
         )}
       />
+      <FloatingAddButton offset={-2} />
     </View>
   );
 }

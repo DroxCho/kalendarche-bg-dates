@@ -2,7 +2,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 
-import { AddButton } from "@/components/calendar/AddButton";
+import { AddButton, FloatingAddButton } from "@/components/calendar/AddButton";
 import { Icon, KindIcon } from "@/components/calendar/KindIcon";
 import { Numeral } from "@/components/calendar/Numeral";
 import { useNow } from "@/components/native";
@@ -67,9 +67,7 @@ export default function WeekScreen() {
         <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: 26, lineHeight: 32, color: c.foreground }} className="flex-1">
           {weekLabel(start)}
         </Text>
-        <View onTouchStart={() => (away.current = true)} onClickCapture={() => (away.current = true)}>
-          <AddButton />
-        </View>
+        <AddButton />
       </View>
       <View className="mt-stack flex-row items-center">
         <Pressable
@@ -184,6 +182,7 @@ export default function WeekScreen() {
           );
         }}
       />
+      <FloatingAddButton offset={-6} onOpen={() => (away.current = true)} />
     </View>
   );
 }

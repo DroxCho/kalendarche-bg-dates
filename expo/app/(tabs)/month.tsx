@@ -5,7 +5,7 @@ import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
 import { DayRow } from "@/components/calendar/DayRow";
 import { Icon, KindIcon } from "@/components/calendar/KindIcon";
 import { useNow } from "@/components/native";
-import { AddButton } from "@/components/calendar/AddButton";
+import { AddButton, FloatingAddButton } from "@/components/calendar/AddButton";
 import { BULGARIAN_DAYS, type Holiday, type HolidayType } from "@/data/bulgarianHolidays";
 import { getSidebarHolidays } from "@/data/sidebarHolidays";
 import { allHolidays, dayKey, FIRST_MONTH, holidaysOn, isRestDay, LAST_MONTH, monthTitle } from "@/lib/calendar";
@@ -185,6 +185,7 @@ export default function MonthScreen() {
         renderItem={({ item }) => <DayRow dayKey={item.key} holidays={item.holidays} />}
         contentContainerStyle={[readable, pad]}
       />
+      <FloatingAddButton offset={0} />
     </View>
   );
 }
