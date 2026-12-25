@@ -46,7 +46,6 @@ export default function TodayScreen() {
 
   const named = namedHolidays(today);
   const fasting = holidaysOn(today).some((h) => h.type === "fasting");
-  const names = [...new Set(named.flatMap((h) => h.namedayNames ?? []))];
   const mine = entriesOn(personal, today);
   const off = nextDayOff(today);
   const idea = nextLeaveSuggestion(today);
@@ -83,22 +82,22 @@ export default function TodayScreen() {
           <View className="gap-stack">
             {named.length === 0 && !fasting ? <Text className="text-[17px] text-muted-foreground">Обикновен ден, без празник</Text> : null}
             {named.map((h) => (
-              <View key={`${h.type}|${h.name}`} style={sectionSurface(color(h.type))} className="flex-row items-center gap-stack rounded-control px-item py-stack">
-                <KindIcon type={h.type} />
-                <Text style={{ color: color(h.type) }} className="flex-1 text-[17px]">{h.name}</Text>
+              <View key={`${h.type}|${h.name}`} style={sectionSurface(color(h.type))} className="rounded-control px-item py-stack">
+                <View className="flex-row items-center gap-stack">
+                  <KindIcon type={h.type} />
+                  <Text style={{ color: color(h.type) }} className="flex-1 text-[17px]">{h.name}</Text>
+                </View>
+                {h.namedayNames?.length ? (
+                  <Text style={{ color: color(h.type) }} className="mt-inline text-[15px]">
+                    Празнуват {h.namedayNames.join(", ")}
+                  </Text>
+                ) : null}
               </View>
             ))}
             {fasting && !named.some((h) => h.type === "fasting") ? (
               <View style={sectionSurface(color("fasting"))} className="flex-row items-center gap-stack rounded-control px-item py-stack">
                 <KindIcon type="fasting" />
                 <Text style={{ color: color("fasting") }} className="flex-1 text-[17px]">Постен ден</Text>
-              </View>
-            ) : null}
-            {names.length ? (
-              <View style={sectionSurface(color("nameday"))} className="rounded-control px-item py-stack">
-                <Text style={{ color: color("nameday") }} className="text-[15px]" numberOfLines={3}>
-                  Празнуват {names.join(", ")}
-                </Text>
               </View>
             ) : null}
             {mine.birthdays.map((b) => (
