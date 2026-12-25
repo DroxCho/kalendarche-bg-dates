@@ -10,9 +10,9 @@ import { useToast } from "@/components/ui/Toast";
 import { getFolkHolidayDetails } from "@/data/folkHolidayDetails";
 import { dayKey, holidaysOn, leaveIdeaSummary, monthName, parseKey, rangeLabel, weekdayName } from "@/lib/calendar";
 import { success } from "@/lib/haptics";
-import { kinds, leaveColor, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
+import { kinds, leaveColor, leaveTypes, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
-import { missingLeaveDates, toRanges } from "@/lib/leave";
+import { missingLeaveDates, normalizeLeaveType, toRanges } from "@/lib/leave";
 import { addLeave, entriesOn, leaveDayCount, type PersonalKind, usePersonal, yearsOn } from "@/lib/personal";
 import { useAppColorScheme, useThemeColors } from "@/lib/theme";
 
@@ -48,7 +48,7 @@ export default function DayScreen() {
       sf: "palm" as const,
       android: "beach_access" as const,
       color: leaveColor[scheme],
-      rows: mine.leave.map((l) => ({ id: l.id, title: rangeLabel(l.startDate, l.endDate), detail: `${leaveDayCount(l)} ${leaveDayCount(l) === 1 ? "ден" : "дни"}` })),
+      rows: mine.leave.map((l) => ({ id: l.id, title: rangeLabel(l.startDate, l.endDate), detail: `${leaveDayCount(l)} ${leaveDayCount(l) === 1 ? "ден" : "дни"}`, leaveType: normalizeLeaveType(l.leaveType) })),
     },
     {
       kind: "note" as const,
@@ -140,7 +140,7 @@ export default function DayScreen() {
               </Text>
             </View>
             {s.rows.map((r) => (
-              <EntryRow key={r.id} kind={s.kind} id={r.id} title={r.title} {...(r.detail ? { detail: r.detail } : {})} {...(s.kind === "leave" ? { color: s.color } : {})} />
+              <EntryRow key={r.id} kind={s.kind} id={r.id} title={r.title} {...(r.detail ? { detail: r.detail } : {})} {...(s.kind === "leave" ? { color: s.color } : {})} {...("leaveType" in r ? { tag: { label: leaveTypes[r.leaveType].label, color: leaveTypes[r.leaveType][scheme] } } : {})} />
             ))}
           </View>
         ))}

@@ -9,9 +9,9 @@ import { useNow } from "@/components/native";
 import { isIntermediateFastingDay } from "@/data/sidebarHolidays";
 import { addDays, dayAndMonth, dayKey, FIRST_DAY, holidaysOn, LAST_DAY, weekdayName, weekLabel, weekStart } from "@/lib/calendar";
 import { tick } from "@/lib/haptics";
-import { leaveColor, onKind, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
+import { leaveColor, leaveTypes, onKind, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
-import { isLeaveDate } from "@/lib/leave";
+import { leaveTypeOn } from "@/lib/leave";
 import { entriesOn, usePersonal, yearsOn } from "@/lib/personal";
 import { useTabInsets } from "@/lib/tabInsets";
 import { display, useAppColorScheme, useThemeColors } from "@/lib/theme";
@@ -119,7 +119,8 @@ export default function WeekScreen() {
           const all = holidaysOn(key);
           const holidays = all.filter((h) => h.type !== "vacation" && !isIntermediateFastingDay(h));
           const fasting = all.some((h) => h.type === "fasting");
-          const saved = isLeaveDate(key, personal.leave);
+          const leaveType = leaveTypeOn(key, personal.leave);
+          const saved = leaveType !== null;
           const suggested = !saved && all.some((h) => h.type === "vacation");
           const mine = entriesOn(personal, key);
           const isToday = key === today;
@@ -131,7 +132,7 @@ export default function WeekScreen() {
           return (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${weekdayName(key)}, ${dayAndMonth(key)}${isToday ? ", днес" : ""}${holidays[0] ? `, ${holidays[0].name}` : ""}${saved ? ", отпуска" : ""}. Отвори деня`}
+              accessibilityLabel={`${weekdayName(key)}, ${dayAndMonth(key)}${isToday ? ", днес" : ""}${holidays[0] ? `, ${holidays[0].name}` : ""}${leaveType ? `, отпуска (${leaveTypes[leaveType].label.toLowerCase()})` : ""}. Отвори деня`}
               onPress={() => {
                 away.current = true;
                 router.push({ pathname: "/day/[date]", params: { date: key } });
@@ -154,7 +155,9 @@ export default function WeekScreen() {
               </View>
               <View className="flex-1 justify-center gap-inline">
                 {saved || suggested ? (
-                  <View style={{ backgroundColor: saved ? leaveColor[scheme] : color("vacation") }} className="flex-row items-center gap-inline rounded-control px-stack py-[4px]">
+                  <View style={{ backgroundColor: saved ? leaveColor[scheme] : color("vacation") }} className="flex-row items-center gap-inline overflow-hidden rounded-control px-stack py-[4px]">
+                    {/* Sick and unpaid leave: the website's lower stripe, inside the bar so its height stays the same. */}
+                    {leaveType && leaveType !== "paid" ? <View testID={`leave-stripe-${leaveType}`} style={{ backgroundColor: leaveTypes[leaveType].light }} className="absolute bottom-0 left-0 right-0 h-[5px]" /> : null}
                     <Icon sf="palm" color={onKind} size={14} />
                     <Text style={{ color: onKind }} className="flex-1 text-[15px]" numberOfLines={1}>
                       {saved ? "Отпуска" : "Предложение за отпуска"}

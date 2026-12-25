@@ -10,9 +10,9 @@ import { BULGARIAN_DAYS, type Holiday, type HolidayType } from "@/data/bulgarian
 import { getSidebarHolidays } from "@/data/sidebarHolidays";
 import { allHolidays, dayKey, FIRST_MONTH, holidaysOn, isRestDay, LAST_MONTH, monthTitle } from "@/lib/calendar";
 import { tick } from "@/lib/haptics";
-import { FILTER_ORDER, kinds, leaveColor, useKindColor } from "@/lib/kinds";
+import { FILTER_ORDER, kinds, leaveColor, leaveTypes, useKindColor } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
-import { isLeaveDate } from "@/lib/leave";
+import { leaveTypeOn } from "@/lib/leave";
 import { entriesOn, hasEntries, usePersonal } from "@/lib/personal";
 import { useTabInsets } from "@/lib/tabInsets";
 import { display, useAppColorScheme, useThemeColors } from "@/lib/theme";
@@ -109,7 +109,8 @@ export default function MonthScreen() {
               if (!key) return <View key={i} className="flex-1" style={{ height: 58 }} />;
               const holidays = holidaysOn(key).filter(shows);
               const types = [...new Set(holidays.filter((h) => h.type !== "vacation").map((h) => (h.type === "nonworking" ? "national" : h.type)))].slice(0, 3);
-              const saved = isLeaveDate(key, personal.leave);
+              const leaveType = leaveTypeOn(key, personal.leave);
+              const saved = leaveType !== null;
               const suggested = !saved && holidays.some((h) => h.type === "vacation");
               const own = hasEntries({ ...entriesOn(personal, key), leave: [] });
               const isToday = key === today;
@@ -117,7 +118,7 @@ export default function MonthScreen() {
                 <Pressable
                   key={key}
                   accessibilityRole="button"
-                  accessibilityLabel={`${Number(key.slice(8))} ${monthTitle(year, month)}${holidays[0] ? `, ${holidays[0].name}` : ""}${saved ? ", отпуска" : ""}`}
+                  accessibilityLabel={`${Number(key.slice(8))} ${monthTitle(year, month)}${holidays[0] ? `, ${holidays[0].name}` : ""}${leaveType ? `, отпуска (${leaveTypes[leaveType].label.toLowerCase()})` : ""}`}
                   onPress={() => router.push({ pathname: "/day/[date]", params: { date: key } })}
                   style={{ height: 58 }}
                   className="flex-1 items-center pt-inline active:opacity-50"
@@ -142,7 +143,10 @@ export default function MonthScreen() {
                     <View
                       style={{ backgroundColor: saved ? leaveColor[scheme] : color("vacation"), opacity: saved ? 1 : 0.45 }}
                       className="absolute bottom-[3px] left-0 right-0 h-[4px]"
-                    />
+                    >
+                      {/* Sick and unpaid leave: the lower half of the same bar takes the kind's color. */}
+                      {leaveType && leaveType !== "paid" ? <View testID={`leave-stripe-${leaveType}`} style={{ backgroundColor: leaveTypes[leaveType].light }} className="absolute bottom-0 left-0 right-0 h-[2px]" /> : null}
+                    </View>
                   ) : null}
                 </Pressable>
               );

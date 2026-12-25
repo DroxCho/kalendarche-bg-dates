@@ -1,5 +1,10 @@
 // Pure date helpers for leave; no react-native imports so `bun test` can run them.
-export type LeaveRange = { startDate: string; endDate: string };
+// The same three kinds as the website's Leave form; entries saved before the choice existed count as paid.
+export const LEAVE_TYPES = ["paid", "sick", "unpaid"] as const;
+export type LeaveType = (typeof LEAVE_TYPES)[number];
+export const normalizeLeaveType = (value: unknown): LeaveType => (LEAVE_TYPES.includes(value as LeaveType) ? (value as LeaveType) : "paid");
+
+export type LeaveRange = { startDate: string; endDate: string; leaveType?: LeaveType };
 
 const DAY = 86400000;
 const toUtc = (key: string) => {
@@ -17,6 +22,12 @@ export function datesBetween(startDate: string, endDate: string): string[] {
 
 export function isLeaveDate(date: string, leave: readonly LeaveRange[]): boolean {
   return leave.some((l) => l.startDate <= date && date <= l.endDate);
+}
+
+/** The kind of the saved leave covering a date, or null when the date is not leave. */
+export function leaveTypeOn(date: string, leave: readonly LeaveRange[]): LeaveType | null {
+  const found = leave.find((l) => l.startDate <= date && date <= l.endDate);
+  return found ? normalizeLeaveType(found.leaveType) : null;
 }
 
 /** Suggested dates that are not saved yet. */

@@ -10,8 +10,9 @@ import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { dayKey, parseKey } from "@/lib/calendar";
 import { success } from "@/lib/haptics";
-import { personalColors, useKindColor } from "@/lib/kinds";
+import { leaveTypes, personalColors, useKindColor } from "@/lib/kinds";
 import { readable, TABLET_WIDTH } from "@/lib/layout";
+import { LEAVE_TYPES, type LeaveType } from "@/lib/leave";
 import { addLeave, addNote, addYearly, type PersonalKind } from "@/lib/personal";
 import { useAppColorScheme } from "@/lib/theme";
 
@@ -35,6 +36,7 @@ export default function AddScreen() {
   const [end, setEnd] = useState(start);
   const [text, setText] = useState("");
   const [year, setYear] = useState("");
+  const [leaveType, setLeaveType] = useState<LeaveType>("paid");
   const [error, setError] = useState("");
 
   const scheme = useAppColorScheme();
@@ -58,7 +60,7 @@ export default function AddScreen() {
       setError("Годината трябва да е между 1900 и тази на датата.");
       return;
     }
-    if (kind === "leave") addLeave([{ startDate: dayKey(date), endDate: dayKey(lastDay) }]);
+    if (kind === "leave") addLeave([{ startDate: dayKey(date), endDate: dayKey(lastDay), leaveType }]);
     else if (kind === "note") addNote(dayKey(date), value.slice(0, 500));
     else addYearly(kind, { name: value.slice(0, 100), month: date.getMonth() + 1, day: date.getDate(), ...(born ? { year: born } : {}) });
     success();
@@ -101,6 +103,30 @@ export default function AddScreen() {
           <DateField label={kind === "leave" ? "От" : "Дата"} value={date} onChange={setDate} />
           {kind === "leave" ? <DateField label="До" value={lastDay} onChange={setEnd} /> : null}
         </View>
+        {kind === "leave" ? (
+          <View className="flex-row flex-wrap gap-x-item" accessibilityRole="radiogroup" accessibilityLabel="Вид отпуск">
+            {LEAVE_TYPES.map((type) => {
+              const checked = type === leaveType;
+              const tint = leaveTypes[type][scheme];
+              return (
+                <Pressable
+                  key={type}
+                  accessibilityRole="radio"
+                  aria-checked={checked}
+                  onPress={() => setLeaveType(type)}
+                  className="min-h-[44px] flex-row items-center gap-stack active:opacity-60"
+                >
+                  <View style={{ borderColor: tint }} className="h-[20px] w-[20px] items-center justify-center rounded-full border-2">
+                    {checked ? <View style={{ backgroundColor: tint }} className="h-[10px] w-[10px] rounded-full" /> : null}
+                  </View>
+                  <Text style={{ color: tint }} className="text-[15px]">
+                    {leaveTypes[type].label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
         {kind !== "leave" ? (
           <Input
             value={text}

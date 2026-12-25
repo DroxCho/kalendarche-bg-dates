@@ -7,13 +7,14 @@ import { useNow } from "@/components/native";
 import { AddButton, FloatingAddButton } from "@/components/calendar/AddButton";
 import { Button } from "@/components/ui/Button";
 import { dayAndMonth, dayKey, longDate, rangeLabel } from "@/lib/calendar";
-import { leaveColor, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
+import { leaveColor, leaveTypes, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
+import { type LeaveType, normalizeLeaveType } from "@/lib/leave";
 import { leaveDayCount, type PersonalKind, usePersonal, type YearlyEntry } from "@/lib/personal";
 import { useTabInsets } from "@/lib/tabInsets";
 import { display, useAppColorScheme, useThemeColors } from "@/lib/theme";
 
-type Row = { kind: PersonalKind; id: string; title: string; detail?: string; date: string };
+type Row = { kind: PersonalKind; id: string; title: string; detail?: string; date: string; leaveType?: LeaveType };
 
 const two = (n: number) => String(n).padStart(2, "0");
 
@@ -49,7 +50,7 @@ export default function MineScreen() {
       color: leaveColor[scheme],
       data: [...p.leave]
         .sort((a, b) => a.startDate.localeCompare(b.startDate))
-        .map<Row>((l) => ({ kind: "leave", id: l.id, title: rangeLabel(l.startDate, l.endDate), detail: `${leaveDayCount(l)} ${leaveDayCount(l) === 1 ? "ден" : "дни"}, ${l.startDate.slice(0, 4)} г.`, date: l.startDate })),
+        .map<Row>((l) => ({ kind: "leave", id: l.id, title: rangeLabel(l.startDate, l.endDate), detail: `${leaveDayCount(l)} ${leaveDayCount(l) === 1 ? "ден" : "дни"}, ${l.startDate.slice(0, 4)} г.`, date: l.startDate, leaveType: normalizeLeaveType(l.leaveType) })),
     },
     { title: "Рождени дни", sf: "birthday.cake.fill" as const, android: "cake" as const, color: personalColors.birthday[scheme], data: yearly("birthday", p.birthdays) },
     { title: "Годишнини и събития", sf: "heart.fill" as const, android: "favorite" as const, color: personalColors.anniversary[scheme], data: yearly("anniversary", p.anniversaries) },
@@ -113,6 +114,7 @@ export default function MineScreen() {
               title={item.title}
               {...(item.detail ? { detail: item.detail } : {})}
               {...(item.kind === "leave" ? { color: section.color } : {})}
+              {...(item.leaveType ? { tag: { label: leaveTypes[item.leaveType].label, color: leaveTypes[item.leaveType][scheme] } } : {})}
               onPress={() => router.push({ pathname: "/day/[date]", params: { date: item.date } })}
             />
           </View>
