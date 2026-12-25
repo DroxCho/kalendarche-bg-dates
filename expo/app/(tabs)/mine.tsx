@@ -7,7 +7,7 @@ import { useNow } from "@/components/native";
 import { AddButton, FloatingAddButton } from "@/components/calendar/AddButton";
 import { Button } from "@/components/ui/Button";
 import { dayAndMonth, dayKey, longDate, rangeLabel } from "@/lib/calendar";
-import { leaveColor, personalColors, sectionSurface } from "@/lib/kinds";
+import { leaveColor, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { leaveDayCount, type PersonalKind, usePersonal, type YearlyEntry } from "@/lib/personal";
 import { useTabInsets } from "@/lib/tabInsets";
@@ -27,6 +27,7 @@ function nextOccurrence(e: YearlyEntry, today: string) {
 export default function MineScreen() {
   const c = useThemeColors();
   const scheme = useAppColorScheme();
+  const kindColor = useKindColor();
   const pad = useTabInsets();
   const p = usePersonal();
   const today = dayKey(useNow("hour"));
@@ -84,7 +85,9 @@ export default function MineScreen() {
           p.ready ? (
             <View className="mt-group gap-item">
               <Text className="text-[17px] text-foreground">Тук ще се подредят твоята отпуска, рождените дни, годишнините и бележките.</Text>
-              <Button onPress={() => router.push("/add")}>Добави първия запис</Button>
+              <Button onPress={() => router.push("/add")} tint={kindColor("vacation")}>
+                Добави първия запис
+              </Button>
             </View>
           ) : (
             <View className="mt-group gap-item">
