@@ -21,7 +21,7 @@ export function EntryRow({ kind, id, title, detail, onPress }: { kind: PersonalK
         {detail ? <Text className="text-[13px] text-muted-foreground">{detail}</Text> : null}
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={`Изтрий ${title}`} onPress={remove} className="min-h-[44px] min-w-[44px] items-center justify-center active:opacity-50">
-        <Icon sf="trash" color={c.mutedForeground} size={18} />
+        <Icon sf="trash" color={c.destructive} size={18} />
       </Pressable>
     </View>
   );
