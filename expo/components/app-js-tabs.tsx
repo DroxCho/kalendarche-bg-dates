@@ -3,6 +3,7 @@ import { Tabs } from "expo-router/js-tabs";
 import { SymbolView } from "expo-symbols";
 
 import { FloatingTabBar } from "@/components/floating-tab-bar-view";
+import { TabGlyph } from "@/components/tab-glyph";
 import { TAB_ACTION_ROUTE } from "@/components/tab-action-shared";
 import { useIsTablet } from "@/lib/layout";
 import { tabAction, tabs } from "@/lib/tabs";
@@ -23,9 +24,12 @@ export function AppJsTabs() {
           name={tab.name}
           options={{
             title: tab.title,
-            tabBarIcon: ({ color, size, focused }) => (
-              <SymbolView name={{ ios: focused ? tab.sf.selected : tab.sf.default, android: tab.md, web: tab.web } as never} tintColor={color} size={size} weight="medium" />
-            ),
+            tabBarIcon: ({ color, size, focused }) =>
+              "glyph" in tab ? (
+                <TabGlyph name={tab.glyph} color={color} size={size} />
+              ) : (
+                <SymbolView name={{ ios: focused ? tab.sf.selected : tab.sf.default, android: tab.md, web: tab.web } as never} tintColor={color} size={size} weight="medium" />
+              ),
           }}
         />
       ))}
