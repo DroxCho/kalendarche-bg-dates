@@ -22,6 +22,12 @@ export const addDays = (key: string, days: number) => {
   return dayKey(d);
 };
 
+/** The Monday of the week that holds `key`. */
+export const weekStart = (key: string) => addDays(key, -((parseKey(key).getDay() + 6) % 7));
+
+/** "21–27 декември 2026" or "28 декември – 3 януари 2027" */
+export const weekTitle = (monday: string) => `${rangeLabel(monday, addDays(monday, 6))} ${parseKey(addDays(monday, 6)).getFullYear()}`;
+
 export const daysBetween = (from: string, to: string) => Math.round((parseKey(to).getTime() - parseKey(from).getTime()) / 86400000);
 
 let byDate: Map<string, Holiday[]> | null = null;
