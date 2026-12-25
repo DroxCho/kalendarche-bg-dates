@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from '@/lib/router-compat';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
+import { lovable } from '@/integrations/lovable/index';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -135,13 +136,15 @@ const Auth = () => {
   const handleGoogleLogin = async () => {
     setGoogleLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/`,
-        },
+      const result = await lovable.auth.signInWithOAuth('google', {
+        redirect_uri: window.location.origin,
       });
-      if (error) throw error;
+      if (result.error) throw result.error;
+      // Signed in without leaving the page (the editor preview's popup): go to the calendar.
+      if (!result.redirected) {
+        setGoogleLoading(false);
+        navigate('/');
+      }
     } catch (error: unknown) {
       toast({ title: t('auth.error'), description: getErrorMessage(error), variant: 'destructive' });
       setGoogleLoading(false);
@@ -151,13 +154,15 @@ const Auth = () => {
   const handleAppleLogin = async () => {
     setAppleLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'apple',
-        options: {
-          redirectTo: `${window.location.origin}/`,
-        },
+      const result = await lovable.auth.signInWithOAuth('apple', {
+        redirect_uri: window.location.origin,
       });
-      if (error) throw error;
+      if (result.error) throw result.error;
+      // Signed in without leaving the page (the editor preview's popup): go to the calendar.
+      if (!result.redirected) {
+        setAppleLoading(false);
+        navigate('/');
+      }
     } catch (error: unknown) {
       toast({ title: t('auth.error'), description: getErrorMessage(error), variant: 'destructive' });
       setAppleLoading(false);
