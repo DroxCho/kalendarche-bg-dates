@@ -7,3 +7,4 @@
 - The phone app lives in `expo/` (Expo Router, NativeWind); its holiday data in `expo/data/` is a copy of the same-named files in `src/data/`, because Metro cannot import outside `expo/` — change both together.
 - Phone-only logic that needs tests stays in `expo/lib/*.ts` without `react-native` imports and is tested with `bun test` from `expo/`.
 - The phone keeps personal entries on the device (`expo/lib/personal.ts`) until its account sign-in and shared-data operations exist; add those through the generated phone client, never direct table calls from phone code.
+- The phone app's tabs render through `NativeTabs` on phones and through the shared `AppJsTabs` (JS `Tabs` with the app's floating bar) in Quick view and on tablet-width windows, because the iPad system tab bar has a fixed width and cannot show six tabs at once.

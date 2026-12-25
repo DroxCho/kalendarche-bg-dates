@@ -1,15 +1,11 @@
-import type { BottomTabBarProps } from "expo-router/js-tabs";
+import { useIsTablet } from "@/lib/layout";
 
-import type { TabAction } from "./tab-action-shared";
+import { useFloatingTabBarClearance } from "./floating-tab-bar-view";
 
-/** Bottom space a tab screen's scroll content needs to clear the tab bar. Native tab bars inset content themselves. */
+export { FloatingTabBar } from "./floating-tab-bar-view";
+
+/** Bottom space a tab screen's scroll content needs to clear the tab bar: phones use the system bar, which insets content itself; tablets use the app's own floating bar. */
 export function useTabBarClearance(): number {
-  return 0;
-}
-
-/** The floating tab bar is Quick view only; the phones use `NativeTabs`. */
-export function FloatingTabBar(
-  _props: BottomTabBarProps & { action?: TabAction },
-) {
-  return null;
+  const floating = useFloatingTabBarClearance();
+  return useIsTablet() ? floating : 0;
 }
