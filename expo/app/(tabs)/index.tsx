@@ -148,7 +148,7 @@ export default function TodayScreen() {
         ) : idea ? (
           <View style={sectionSurface(leaveColor[scheme])} className="mx-margin mt-group flex-row items-center gap-stack rounded-card p-item">
             <Icon sf="checkmark.circle.fill" android="check_circle" color={leaveColor[scheme]} size={20} />
-            <Text className="flex-1 text-[15px] text-foreground">
+            <Text style={{ color: leaveColor[scheme] }} className="flex-1 text-[15px]">
               Отпуската ти {rangeLabel(ideaDates[0] ?? "", ideaDates[ideaDates.length - 1] ?? "")} е записана
             </Text>
           </View>

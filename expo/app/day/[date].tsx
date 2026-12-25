@@ -140,7 +140,7 @@ export default function DayScreen() {
               </Text>
             </View>
             {s.rows.map((r) => (
-              <EntryRow key={r.id} kind={s.kind} id={r.id} title={r.title} {...(r.detail ? { detail: r.detail } : {})} />
+              <EntryRow key={r.id} kind={s.kind} id={r.id} title={r.title} {...(r.detail ? { detail: r.detail } : {})} {...(s.kind === "leave" ? { color: s.color } : {})} />
             ))}
           </View>
         ))}

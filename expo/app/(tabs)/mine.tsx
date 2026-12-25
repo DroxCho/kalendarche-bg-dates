@@ -107,6 +107,7 @@ export default function MineScreen() {
               id={item.id}
               title={item.title}
               {...(item.detail ? { detail: item.detail } : {})}
+              {...(item.kind === "leave" ? { color: section.color } : {})}
               onPress={() => router.push({ pathname: "/day/[date]", params: { date: item.date } })}
             />
           </View>
