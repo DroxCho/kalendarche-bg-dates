@@ -104,6 +104,7 @@ export default function RootLayout() {
                     <Stack.Screen name="day/[date]" options={{ headerShown: false }} />
                     <Stack.Screen name="add" options={{ presentation: "modal", headerShown: true, title: "Нов запис", headerShadowVisible: false }} />
                     <Stack.Screen name="plan" options={{ presentation: "modal", headerShown: true, title: "Планиране на отпуска", headerTitle: () => null, headerShadowVisible: false }} />
+                    <Stack.Screen name="plan-preview" options={{ presentation: "modal", headerShown: true, title: "Преглед на отпуската", headerShadowVisible: false }} />
                     <Stack.Screen name="account" options={{ presentation: "modal", headerShown: true, title: "Профил", headerShadowVisible: false }} />
                   </Stack>
                   </LovableApiGate>

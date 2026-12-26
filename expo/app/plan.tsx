@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -218,6 +219,14 @@ export default function PlanScreen() {
                       Записано в моята отпуска
                     </Text>
                   )}
+                  <Button
+                    variant="tinted"
+                    tint={text}
+                    accessibilityLabel={`Преглед на ${rangeLabel(period.start, period.finish)}`}
+                    onPress={() => router.push({ pathname: "/plan-preview", params: { start: period.start, finish: period.finish, leave: period.leaveDates.join(",") } })}
+                  >
+                    Преглед
+                  </Button>
                 </View>
               );
             })}
