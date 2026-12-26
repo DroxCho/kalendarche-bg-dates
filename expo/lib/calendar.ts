@@ -114,6 +114,22 @@ export function nextLeaveSuggestion(from: string): Holiday | null {
   return best;
 }
 
+/** Every leave idea whose whole break covers the day, the long one before its shorter variants. An idea is stored on its leave dates only. */
+export function leaveIdeasOn(key: string): Holiday[] {
+  const found = new Map<string, Holiday>();
+  for (let offset = -14; offset <= 14; offset++) {
+    for (const h of holidaysOn(addDays(key, offset))) {
+      if (h.type !== "vacation") continue;
+      const dates = [...(h.vacationDates ?? [h.date])].sort();
+      const [start, end] = h.vacationRange ?? [dates[0] ?? h.date, dates[dates.length - 1] ?? h.date];
+      if (start > key || end < key) continue;
+      const id = dates.join(",");
+      if (!found.has(id)) found.set(id, h);
+    }
+  }
+  return [...found.values()].sort((a, b) => (a.vacationVariant ?? 0) - (b.vacationVariant ?? 0) || a.date.localeCompare(b.date));
+}
+
 /** The Monday of the week that holds `key`. */
 export const weekStart = (key: string) => addDays(key, -((parseKey(key).getDay() + 6) % 7));
 

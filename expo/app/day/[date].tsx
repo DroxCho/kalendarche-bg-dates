@@ -8,7 +8,7 @@ import { Numeral } from "@/components/calendar/Numeral";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { getFolkHolidayDetails } from "@/data/folkHolidayDetails";
-import { dayKey, holidaysOn, leaveIdeaSummary, monthName, parseKey, rangeLabel, weekdayName } from "@/lib/calendar";
+import { dayKey, holidaysOn, leaveIdeaSummary, leaveIdeasOn, monthName, parseKey, rangeLabel, weekdayName } from "@/lib/calendar";
 import { success } from "@/lib/haptics";
 import { kinds, leaveColor, leaveTypes, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
@@ -30,9 +30,10 @@ export default function DayScreen() {
   const mine = entriesOn(personal, key);
 
   const holidays = holidaysOn(key);
-  // A date can belong to a joined break and to its own week: both are offered, the joined one first.
-  const ideas = holidays
-    .filter((h) => h.type === "vacation")
+  // A day can belong to a joined break and to its shorter variants: all are offered on every day of the break, the joined one first.
+  const covering = leaveIdeasOn(key);
+  const hasVariants = covering.some((h) => (h.vacationVariant ?? 0) > 0);
+  const ideas = covering
     .map((idea) => ({ idea, missing: missingLeaveDates(idea.vacationDates ?? [], personal.leave) }))
     .filter(({ missing }) => missing.length > 0);
   const rest = holidays.filter((h) => h.type !== "vacation");
@@ -124,6 +125,11 @@ export default function DayScreen() {
               <Text style={{ color: color("vacation") }} className="text-[15px]">
                 {rangeLabel(idea.vacationDates?.[0] ?? key, idea.vacationDates?.[idea.vacationDates.length - 1] ?? key)}, {leaveIdeaSummary(idea)}
               </Text>
+              {hasVariants ? (
+                <Text style={{ color: color("vacation") }} className="text-[15px] font-semibold">
+                  {(idea.vacationVariant ?? 0) > 0 ? "Вариант: отделно" : "Вариант: една дълга почивка"}
+                </Text>
+              ) : null}
             </View>
           </View>
           <Button onPress={() => saveIdea(missing)} tint={color("vacation")}>

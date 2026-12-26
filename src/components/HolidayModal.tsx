@@ -5,7 +5,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Holiday, BULGARIAN_DAYS_FULL, BULGARIAN_MONTHS } from '@/data/bulgarianHolidays';
+import { Holiday, BULGARIAN_DAYS_FULL, BULGARIAN_MONTHS, getHolidaysForDate } from '@/data/bulgarianHolidays';
+import { suggestionsCovering } from '@/data/leaveDisplayRanges';
+import { suggestionVariantBorder } from './customEventColors';
 import { translateHolidayName, translateHolidayDescription } from '@/data/holidayTranslations';
 import { cn } from '@/lib/utils';
 import { Calendar, Cross, Flag, Star, Leaf, Flower2, Palmtree } from 'lucide-react';
@@ -207,9 +209,12 @@ export function HolidayModal({
   const monthName = isEnglish ? ENGLISH_MONTHS_FULL[date.getMonth()] : BULGARIAN_MONTHS[date.getMonth()];
   const dateString = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   const leaveEvents = customEventsCtx?.getCustomEventsForDate(dateString) ?? [];
+  // A suggestion is stored on its leave dates only; offer it on every day of its break, the long one before its shorter variants.
+  const suggestions = suggestionsCovering(dateString, getHolidaysForDate);
+  const hasVariants = suggestions.some(holiday => (holiday.vacationVariant ?? 0) > 0);
   const visibleHolidays = planning
-    ? holidays.filter(holiday => holiday.type === 'vacation')
-    : holidays.filter(holiday => !isSuggestedLeaveFullySaved(holiday, customEventsCtx?.customEvents ?? []));
+    ? suggestions
+    : [...holidays.filter(holiday => holiday.type !== 'vacation'), ...suggestions].filter(holiday => !isSuggestedLeaveFullySaved(holiday, customEventsCtx?.customEvents ?? []));
   const leaveFirst = leaveEvents.length > 0;
   const orderedHolidays = leaveFirst ? visibleHolidays : [
     ...visibleHolidays.filter(holiday => holiday.type === 'vacation'),
@@ -256,8 +261,10 @@ export function HolidayModal({
                   holiday.type === 'nameday' && "border-[hsl(var(--holiday-nameday))]/30 bg-[hsl(var(--holiday-nameday))]/5",
                   holiday.type === 'folk' && "border-orange-500/30 bg-orange-500/5",
                   holiday.type === 'fasting' && "border-[hsl(var(--holiday-fasting))]/30 bg-[hsl(var(--holiday-fasting))]/5",
-                  holiday.type === 'vacation' && "border-[hsl(var(--holiday-vacation))]/30 bg-[hsl(var(--holiday-vacation))]/5"
+                  holiday.type === 'vacation' && "border-[hsl(var(--holiday-vacation))]/30 bg-[hsl(var(--holiday-vacation))]/5",
+                  holiday.type === 'vacation' && suggestionVariantBorder(holiday.vacationVariant)
                 )}
+                {...(holiday.type === 'vacation' ? { 'data-testid': 'dialog-suggestion', 'data-variant': holiday.vacationVariant ?? 0 } : {})}
               >
                 <div className="flex items-start gap-3">
                   <div className={cn(
@@ -295,6 +302,11 @@ export function HolidayModal({
                     )}>
                       {getHolidayTypeName(holiday.type, t)}
                     </span>
+                    {holiday.type === 'vacation' && hasVariants && (
+                      <span className="ml-1 text-xs px-2 py-0.5 rounded-full bg-[hsl(var(--holiday-vacation))]/20 text-[hsl(var(--holiday-vacation))]">
+                        {t((holiday.vacationVariant ?? 0) > 0 ? 'leavePlan.variantPart' : 'leavePlan.variantCombined')}
+                      </span>
+                    )}
                     {(() => {
                       if (holiday.type === 'folk' && getFolkHolidayDetails(holiday.name)) return null;
                       const desc = holiday.type === 'vacation' ? (lang === 'en' ? holiday.descriptionEn : holiday.description) : holiday.description ? undefined : translateHolidayDescription(holiday.name, lang, holidayDescriptions);
