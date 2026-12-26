@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { BULGARIAN_DAYS_FULL, getHolidaysForDate, hasNonWorkingHoliday, type Holiday } from '@/data/bulgarianHolidays';
 import { translateHolidayName } from '@/data/holidayTranslations';
 import { isIntermediateFastingDay } from '@/data/sidebarHolidays';
-import { getLeaveCellSegments } from '@/data/leaveDisplayRanges';
+import { getLeaveCellSegments, suggestionsCovering } from '@/data/leaveDisplayRanges';
 import { previewWeeks, type LeavePlanPeriod } from '@/data/leavePlan';
 import { HolidayFilter, type HolidayType } from './HolidayFilter';
 import { LeaveCellBars } from './LeaveCellBars';
@@ -29,19 +29,40 @@ export function LeavePlanPreview({ period, label }: { period: LeavePlanPeriod; l
   const { t, i18n } = useTranslation();
   const [filters, setFilters] = useState<HolidayType[]>(ALL_TYPES);
   const english = i18n.language === 'en';
-  const weeks = useMemo(() => previewWeeks(period.start, period.finish), [period.start, period.finish]);
+  // A short variant is previewed together with the long break it belongs to, so both can be compared.
+  const longer = useMemo(() => {
+    if ((period.holiday.vacationVariant ?? 0) === 0) return null;
+    const found = suggestionsCovering(period.start, getHolidaysForDate).find(h =>
+      (h.vacationVariant ?? 0) === 0 && h.vacationRange && h.vacationRange[0] <= period.start && h.vacationRange[1] >= period.finish);
+    return found?.vacationRange ? { name: found.name, start: found.vacationRange[0], finish: found.vacationRange[1] } : null;
+  }, [period]);
+  const first = longer?.start ?? period.start;
+  const last = longer?.finish ?? period.finish;
+  const weeks = useMemo(() => previewWeeks(first, last), [first, last]);
   const dates = useMemo(() => weeks.flat(), [weeks]);
   const showLeave = filters.includes('vacation');
   const segments = useMemo(
-    () => getLeaveCellSegments(dates, showLeave ? [{
-      id: `suggestion:${period.leaveDates.join(',')}`,
-      title: period.holiday.name,
-      startDate: period.start,
-      endDate: period.finish,
-      allDay: true,
-      color: 'green',
-    }] : []),
-    [dates, showLeave, period],
+    () => getLeaveCellSegments(dates, showLeave ? [
+      ...(longer ? [{
+        id: `suggestion:long:${longer.start}`,
+        title: longer.name,
+        startDate: longer.start,
+        endDate: longer.finish,
+        allDay: true,
+        color: 'green' as const,
+        suggestionVariant: 0,
+      }] : []),
+      {
+        id: `suggestion:${period.leaveDates.join(',')}`,
+        title: period.holiday.name,
+        startDate: period.start,
+        endDate: period.finish,
+        allDay: true,
+        color: 'green' as const,
+        suggestionVariant: period.holiday.vacationVariant ?? 0,
+      },
+    ] : []),
+    [dates, showLeave, period, longer],
   );
   const dayMonth = useMemo(
     () => new Intl.DateTimeFormat(english ? 'en-GB' : 'bg-BG', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
