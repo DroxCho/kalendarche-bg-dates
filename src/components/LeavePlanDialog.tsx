@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Palmtree } from 'lucide-react';
+import { Palmtree, Sun } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
@@ -105,8 +105,11 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
           </div>
           </div>
 
-          <div className={`w-full ${section}`}>
-            <Label htmlFor="leave-plan-summer" className="text-lg font-semibold">{t('leavePlan.summer')}</Label>
+          <div className="flex w-full flex-col items-center gap-2 rounded-lg border border-orange-300 bg-orange-50 p-4 text-orange-700 dark:border-orange-400/40 dark:bg-orange-950/30 dark:text-orange-300">
+            <Label htmlFor="leave-plan-summer" className="flex items-center justify-center gap-2 text-lg font-semibold">
+              <Sun className="h-5 w-5 shrink-0 text-orange-500 dark:text-orange-400" aria-hidden="true" />
+              {t('leavePlan.summer')}
+            </Label>
             <p id="leave-plan-summer-hint" className="text-sm italic opacity-80">{t('leavePlan.summerHint')}</p>
             <Input
               id="leave-plan-summer"
@@ -118,7 +121,7 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
               value={summer}
               onChange={(e) => setSummer(e.target.value)}
               aria-describedby="leave-plan-summer-hint"
-              className={`w-28 bg-background text-center ${greenText}`}
+              className="w-28 border-orange-300 bg-background text-center text-orange-700 focus-visible:ring-orange-400 dark:border-orange-400/40 dark:text-orange-300"
             />
           </div>
 
