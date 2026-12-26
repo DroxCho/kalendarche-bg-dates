@@ -25,7 +25,7 @@ import { NamedayDetails } from './NamedayDetails';
 import { FolkHolidayDetails } from './FolkHolidayDetails';
 import { getFolkHolidayDetails } from '@/data/folkHolidayDetails';
 import { DailyWish } from './DailyWish';
-import { SuggestedLeaveButton } from './SuggestedLeaveButton';
+import { SuggestionActions } from './LeavePlanPreview';
 import { isSuggestedLeaveFullySaved } from '@/data/suggestedLeave';
 
 interface HolidayModalProps {
@@ -318,7 +318,7 @@ export function HolidayModal({
                     })()}
                     <NamedayDetails holiday={holiday} language={lang} textClassName={holidayTextColor[holiday.type]} />
                     {holiday.type === 'folk' && <FolkHolidayDetails name={holiday.name} language={lang} textClassName={holidayTextColor[holiday.type]} />}
-                    {holiday.type === 'vacation' && <SuggestedLeaveButton holiday={holiday} />}
+                    {holiday.type === 'vacation' && <SuggestionActions holiday={holiday} />}
                   </div>
                 </div>
               </div>

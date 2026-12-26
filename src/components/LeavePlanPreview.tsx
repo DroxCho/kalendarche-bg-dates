@@ -4,13 +4,14 @@ import { CalendarRange, Leaf, Palmtree } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { BULGARIAN_DAYS_FULL, getHolidaysForDate, hasNonWorkingHoliday } from '@/data/bulgarianHolidays';
+import { BULGARIAN_DAYS_FULL, getHolidaysForDate, hasNonWorkingHoliday, type Holiday } from '@/data/bulgarianHolidays';
 import { translateHolidayName } from '@/data/holidayTranslations';
 import { isIntermediateFastingDay } from '@/data/sidebarHolidays';
 import { getLeaveCellSegments } from '@/data/leaveDisplayRanges';
 import { previewWeeks, type LeavePlanPeriod } from '@/data/leavePlan';
 import { HolidayFilter, type HolidayType } from './HolidayFilter';
 import { LeaveCellBars } from './LeaveCellBars';
+import { SuggestedLeaveButton } from './SuggestedLeaveButton';
 
 const ALL_TYPES: HolidayType[] = ['national', 'orthodox', 'nameday', 'folk', 'fasting', 'vacation'];
 const ENGLISH_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -129,5 +130,20 @@ export function LeavePlanPreview({ period, label }: { period: LeavePlanPeriod; l
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** The add button of one leave suggestion with “Преглед” beside it, as in the leave planner. */
+export function SuggestionActions({ holiday }: { holiday: Holiday }) {
+  const { i18n } = useTranslation();
+  const leaveDates = [...(holiday.vacationDates ?? [holiday.date])].sort();
+  const [start, finish] = holiday.vacationRange ?? [leaveDates[0] ?? holiday.date, leaveDates[leaveDates.length - 1] ?? holiday.date];
+  const format = (date: string) => new Intl.DateTimeFormat(i18n.language === 'en' ? 'en-GB' : 'bg-BG', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+  const daysOff = Math.round((Date.parse(`${finish}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86400000) + 1;
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2" data-testid="suggestion-actions">
+      <SuggestedLeaveButton holiday={holiday} className="mt-0" />
+      <LeavePlanPreview period={{ holiday, leaveDates, start, finish, daysOff, school: false }} label={`${format(start)} – ${format(finish)}`} />
+    </div>
   );
 }

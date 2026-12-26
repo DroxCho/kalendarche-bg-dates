@@ -19,7 +19,7 @@ import { RecurringEventEditor } from './RecurringEventEditor';
 import { ShareButtons } from './ShareButtons';
 import { CustomEventEditor } from './CustomEventEditor';
 import { NamedayDetails } from './NamedayDetails';
-import { SuggestedLeaveButton } from './SuggestedLeaveButton';
+import { SuggestionActions } from './LeavePlanPreview';
 import { suggestionsCovering } from '@/data/leaveDisplayRanges';
 import { suggestionVariantBorder } from './customEventColors';
 import { useCustomEventsContext } from '@/hooks/useCustomEventsContext';
@@ -203,7 +203,7 @@ export function DayView(props: DayViewProps) {
                   {holiday.type === 'vacation' && hasVariants && <span data-testid="day-suggestion-variant" className={cn('inline-block text-xs px-2 py-0.5 rounded-full mt-1 ml-1', holidayTextColor[holiday.type], holidayBadgeBg[holiday.type])}>{t((holiday.vacationVariant ?? 0) > 0 ? 'leavePlan.variantPart' : 'leavePlan.variantCombined')}</span>}
                   {desc && <p data-testid="day-holiday-description" className={cn('text-sm mt-2 leading-relaxed', holidayTextColor[holiday.type])}>{desc}</p>}
                   <NamedayDetails holiday={holiday} language={i18n.language} textClassName={holidayTextColor[holiday.type]} />
-                  {holiday.type === 'vacation' && <SuggestedLeaveButton holiday={holiday} />}
+                  {holiday.type === 'vacation' && <SuggestionActions holiday={holiday} />}
                 </div>
               </div>
             );
