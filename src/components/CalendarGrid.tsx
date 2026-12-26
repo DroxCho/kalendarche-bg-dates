@@ -612,6 +612,15 @@ export function CalendarGrid({
         open={modalOpen}
         onOpenChange={setModalOpen}
         date={selectedDay?.date || null}
+        onDateChange={date => setSelectedDay({
+          date,
+          dayNumber: date.getDate(),
+          isCurrentMonth: date.getMonth() === month && date.getFullYear() === year,
+          isToday: date.getTime() === currentDate.getTime(),
+          isSaturday: date.getDay() === 6,
+          isSunday: date.getDay() === 0,
+          holidays: getHolidaysForDate(formatDateString(date)),
+        })}
         holidays={selectedDay?.holidays || []}
         notes={selectedDay ? (modalNotes ?? notes)[formatDateString(selectedDay.date)] || [] : []}
         birthdays={selectedDay ? getBirthdaysForDate(selectedDay.date.getMonth() + 1, selectedDay.date.getDate()) : []}

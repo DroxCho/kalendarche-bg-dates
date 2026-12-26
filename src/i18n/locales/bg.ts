@@ -155,6 +155,8 @@ const bg = {
   // Calendar
   calendar: {
     today: 'Днес',
+    previousDay: 'Предишен ден',
+    nextDay: 'Следващ ден',
     day: 'Ден',
     week: 'Седмица',
     month: 'Месец',

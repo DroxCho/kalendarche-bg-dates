@@ -283,6 +283,7 @@ export function WeekView(props: WeekViewProps) {
         open={modalOpen}
         onOpenChange={setModalOpen}
         date={modalDate}
+        onDateChange={setModalDate}
         holidays={modalHolidays}
         notes={modalDate ? (props.modalNotes ?? notes)[modalDateString] || [] : []}
         birthdays={modalBirthdays}

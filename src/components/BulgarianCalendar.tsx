@@ -422,6 +422,7 @@ export function BulgarianCalendar({ viewMode, setViewMode, planning = false, ini
         open={sharedModalOpen}
         onOpenChange={setSharedModalOpen}
         date={sharedDate}
+        onDateChange={setSharedDate}
         holidays={sharedDate ? getHolidaysForDate(
           `${sharedDate.getFullYear()}-${String(sharedDate.getMonth() + 1).padStart(2, '0')}-${String(sharedDate.getDate()).padStart(2, '0')}`
         ) : []}

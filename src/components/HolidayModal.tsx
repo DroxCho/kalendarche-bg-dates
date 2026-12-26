@@ -10,7 +10,8 @@ import { suggestionsCovering } from '@/data/leaveDisplayRanges';
 import { suggestionVariantBorder } from './customEventColors';
 import { translateHolidayName, translateHolidayDescription } from '@/data/holidayTranslations';
 import { cn } from '@/lib/utils';
-import { Calendar, Cross, Flag, Star, Leaf, Flower2, Palmtree } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, Cross, Flag, Star, Leaf, Flower2, Palmtree } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { NoteEditor } from './NoteEditor';
 import { BirthdayEditor } from './BirthdayEditor';
 import { RecurringEventEditor } from './RecurringEventEditor';
@@ -32,6 +33,8 @@ interface HolidayModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   date: Date | null;
+  /** Moves the dialog to another day; without it the arrows beside the date are not shown. */
+  onDateChange?: ((date: Date) => void) | undefined;
   holidays: Holiday[];
   notes: CalendarNote[];
   birthdays?: Birthday[] | undefined;
@@ -179,6 +182,7 @@ export function HolidayModal({
   open, 
   onOpenChange, 
   date, 
+  onDateChange,
   holidays, 
   notes, 
   birthdays = [],
@@ -219,6 +223,13 @@ export function HolidayModal({
   // Leave suggestions come first; saved leave follows them, then the holidays of the day.
   const shownSuggestions = visibleHolidays.filter(holiday => holiday.type === 'vacation');
   const orderedHolidays = [...shownSuggestions, ...visibleHolidays.filter(holiday => holiday.type !== 'vacation')];
+  // The calendar covers December 2025 to January 2028; the arrows stop at its edges.
+  const neighbour = (delta: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + delta);
+  const canStep = (delta: number) => {
+    const next = neighbour(delta);
+    return next >= new Date(2025, 11, 1) && next <= new Date(2028, 0, 31);
+  };
+  const step = (delta: number) => { if (canStep(delta)) onDateChange?.(neighbour(delta)); };
   const leaveEditor = customEventsCtx ? (
     <CustomEventEditor
       compact
@@ -234,11 +245,23 @@ export function HolidayModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="date-dialog w-[calc(100%-1.5rem)] max-w-3xl max-h-[90dvh] overflow-y-auto rounded-lg p-4 sm:p-6">
         {!planning && <DailyWish language={lang} />}
-        <DialogHeader>
-          <DialogTitle className="date-dialog-heading flex items-center gap-2 text-sm">
-            <Calendar className="h-5 w-5 text-primary" />
-            {date.getDate()} {monthName} {date.getFullYear()}
-          </DialogTitle>
+        <DialogHeader className="items-center sm:text-center">
+          <div className="flex items-center justify-center gap-3">
+            {onDateChange && (
+              <Button variant="outline" size="icon" aria-label={t('calendar.previousDay')} disabled={!canStep(-1)} onClick={() => step(-1)} className="h-10 w-10 shrink-0">
+                <ChevronLeft className="h-5 w-5" />
+              </Button>
+            )}
+            <DialogTitle className="date-dialog-heading flex items-center gap-2 text-sm">
+              <Calendar className="h-5 w-5 text-primary" />
+              {date.getDate()} {monthName} {date.getFullYear()}
+            </DialogTitle>
+            {onDateChange && (
+              <Button variant="outline" size="icon" aria-label={t('calendar.nextDay')} disabled={!canStep(1)} onClick={() => step(1)} className="h-10 w-10 shrink-0">
+                <ChevronRight className="h-5 w-5" />
+              </Button>
+            )}
+          </div>
           <p className="text-sm text-muted-foreground">{dayName}</p>
         </DialogHeader>
         

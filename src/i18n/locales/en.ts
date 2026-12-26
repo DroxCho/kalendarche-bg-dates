@@ -155,6 +155,8 @@ const en = {
   // Calendar
   calendar: {
     today: 'Today',
+    previousDay: 'Previous day',
+    nextDay: 'Next day',
     day: 'Day',
     week: 'Week',
     month: 'Month',
