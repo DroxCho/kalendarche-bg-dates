@@ -262,7 +262,7 @@ export function HolidayModal({
                   holiday.type === 'folk' && "border-orange-500/30 bg-orange-500/5",
                   holiday.type === 'fasting' && "border-[hsl(var(--holiday-fasting))]/30 bg-[hsl(var(--holiday-fasting))]/5",
                   holiday.type === 'vacation' && "border-[hsl(var(--holiday-vacation))]/30 bg-[hsl(var(--holiday-vacation))]/5",
-                  holiday.type === 'vacation' && suggestionVariantBorder(holiday.vacationVariant)
+                  holiday.type === 'vacation' && suggestionVariantBorder(holiday.vacationVariant, hasVariants)
                 )}
                 {...(holiday.type === 'vacation' ? { 'data-testid': 'dialog-suggestion', 'data-variant': holiday.vacationVariant ?? 0 } : {})}
               >

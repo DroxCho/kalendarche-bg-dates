@@ -193,7 +193,7 @@ export function DayView(props: DayViewProps) {
                   holiday.type === 'fasting' && 'bg-[hsl(var(--holiday-fasting))]/10 border-[hsl(var(--holiday-fasting))]/30',
                   holiday.type === 'vacation' && 'bg-[hsl(var(--holiday-vacation))]/10 border-[hsl(var(--holiday-vacation))]/30',
                   holiday.type === 'nonworking' && 'bg-[hsl(var(--holiday-nonworking))]/10 border-[hsl(var(--holiday-nonworking))]/30',
-                  holiday.type === 'vacation' && suggestionVariantBorder(holiday.vacationVariant),
+                  holiday.type === 'vacation' && suggestionVariantBorder(holiday.vacationVariant, hasVariants),
                 )}
               >
                 <Icon className={cn('w-5 h-5 mt-0.5 shrink-0', holidayTextColor[holiday.type])} />

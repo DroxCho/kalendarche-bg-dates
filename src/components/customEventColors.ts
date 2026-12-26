@@ -33,8 +33,9 @@ export function suggestionVariantStripe(variant: number | undefined, compact = f
 /** The same variant colours as a lower border, for suggestion cards outside the calendar grid. */
 const SUGGESTION_VARIANT_BORDERS = ['border-b-yellow-400', 'border-b-cyan-300', 'border-b-pink-400', 'border-b-lime-300', 'border-b-indigo-300'] as const;
 
-export function suggestionVariantBorder(variant: number | undefined): string {
-  if (!variant) return '';
+export function suggestionVariantBorder(variant: number | undefined, hasVariants = false): string {
+  // The long break gets a dark green stripe only when shorter variants are offered beside it.
+  if (!variant) return hasVariants ? 'border-b-4 border-b-[hsl(var(--leave-plan))]' : '';
   const border = SUGGESTION_VARIANT_BORDERS[(variant - 1) % SUGGESTION_VARIANT_BORDERS.length];
   return border ? `border-b-4 ${border}` : '';
 }
