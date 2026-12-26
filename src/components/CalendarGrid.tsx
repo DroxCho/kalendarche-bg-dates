@@ -14,7 +14,7 @@ import { RecurringEvent, EventType, EventIcon, EventColor } from '@/hooks/useRec
 import { CustomEvent, CustomEventColor, LeaveType } from '@/hooks/useCustomEvents';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useCurrentDate } from '@/hooks/useCurrentDate';
-import { assignLanes, mergeLeaveDisplayEvents, getSuggestedLeaveDisplayEvents } from '@/data/leaveDisplayRanges';
+import { assignLanes, holidaysNear, mergeLeaveDisplayEvents, getSuggestedLeaveDisplayEvents } from '@/data/leaveDisplayRanges';
 import { isIntermediateFastingDay } from '@/data/sidebarHolidays';
 
 interface CalendarGridProps {
@@ -251,13 +251,14 @@ export function CalendarGrid({
         const day = new Date(`${date}T00:00:00Z`).getUTCDay();
         return day === 0 || day === 6 || hasNonWorkingHoliday(date);
       });
-    const events = [
-      ...savedLeave,
-      ...(activeFilters?.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays), []) : []),
-    ];
     const byCell: (CustomEventSegData | null)[][] = Array.from({ length: 42 }, () => []);
     const firstDay = days[0];
     const lastDay = days[41];
+    const events = [
+      ...savedLeave,
+      ...(activeFilters?.includes('vacation') && firstDay && lastDay
+        ? getSuggestedLeaveDisplayEvents(holidaysNear(formatDateString(firstDay.date), formatDateString(lastDay.date), getHolidaysForDate), []) : []),
+    ];
     if (!events.length || !firstDay || !lastDay) return byCell;
 
     const firstDate = formatDateString(firstDay.date);

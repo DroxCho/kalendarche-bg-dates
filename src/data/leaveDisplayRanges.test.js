@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { mergeLeaveDisplayEvents, getSuggestedLeaveDisplayEvents, isSavedLeaveDate, getLeaveCellSegments } from './leaveDisplayRanges';
+import { mergeLeaveDisplayEvents, getSuggestedLeaveDisplayEvents, isSavedLeaveDate, getLeaveCellSegments, holidaysNear } from './leaveDisplayRanges';
+import { getHolidaysForDate } from './bulgarianHolidays';
 
 const event = (id, startDate, endDate = startDate) => ({ id, title: 'Отпуска', startDate, endDate, color: 'green', allDay: true });
 
@@ -86,5 +87,14 @@ describe('continuous leave display ranges', () => {
     expect(result).toHaveLength(1);
     expect(result[0].startDate).toBe('2026-03-02');
     expect(result[0].endDate).toBe('2026-03-06');
+  });
+  test('a week holding only the days off beside a suggestion still gets its bars', () => {
+    const bars = (first, last) => getSuggestedLeaveDisplayEvents(holidaysNear(first, last, getHolidaysForDate))
+      .filter(bar => bar.startDate <= last && bar.endDate >= first)
+      .map(bar => [bar.suggestionVariant, bar.startDate, bar.endDate]).sort();
+    // 19-20 December 2026: the weekend before the leave dates of the long break and short variant 1.
+    expect(bars('2026-12-14', '2026-12-20')).toEqual([[0, '2026-12-19', '2027-01-03'], [1, '2026-12-19', '2026-12-28']]);
+    // 28 December is the last day off of short variant 1, whose leave dates are a week earlier.
+    expect(bars('2026-12-28', '2027-01-03')).toEqual([[0, '2026-12-19', '2027-01-03'], [1, '2026-12-19', '2026-12-28'], [2, '2026-12-24', '2027-01-03']]);
   });
 });

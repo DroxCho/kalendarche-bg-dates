@@ -3,6 +3,19 @@ import type { Holiday } from './bulgarianHolidays';
 
 const nextDate = (date: string) => new Date(new Date(`${date}T00:00:00Z`).getTime() + 86400000).toISOString().slice(0, 10);
 
+const shiftDate = (date: string, days: number) => new Date(new Date(`${date}T00:00:00Z`).getTime() + days * 86400000).toISOString().slice(0, 10);
+
+/**
+ * Holidays for the visible dates plus a margin on both sides: a suggestion is stored on its
+ * leave dates, while its bar also covers the days off beside them, which can be in view alone.
+ */
+export function holidaysNear(first: string, last: string, lookup: (date: string) => Holiday[], margin = 14): Holiday[] {
+  const result: Holiday[] = [];
+  const end = shiftDate(last, margin);
+  for (let date = shiftDate(first, -margin); date <= end; date = nextDate(date)) result.push(...lookup(date));
+  return result;
+}
+
 export interface LeaveCellSegment {
   event: CustomEvent;
   isStart: boolean;

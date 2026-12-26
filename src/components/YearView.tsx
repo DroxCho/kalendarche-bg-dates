@@ -3,7 +3,7 @@ import { BULGARIAN_MONTHS, BULGARIAN_DAYS, getHolidaysForDate, hasNonWorkingHoli
 import { cn } from '@/lib/utils';
 import { Leaf, Flag, Cross } from 'lucide-react';
 import { useCustomEventsContext } from '@/hooks/useCustomEventsContext';
-import { getLeaveCellSegments, getSuggestedLeaveDisplayEvents, mergeLeaveDisplayEvents } from '@/data/leaveDisplayRanges';
+import { getLeaveCellSegments, getSuggestedLeaveDisplayEvents, holidaysNear, mergeLeaveDisplayEvents } from '@/data/leaveDisplayRanges';
 import { LeaveCellBars } from './LeaveCellBars';
 import type { HolidayType } from './HolidayFilter';
 
@@ -94,7 +94,11 @@ function MiniMonth({ year, month, onMonthClick, onDateClick, onSuggestionClick, 
       const weekday = new Date(`${ds}T00:00:00Z`).getUTCDay();
       return weekday === 0 || weekday === 6 || hasNonWorkingHoliday(ds);
     });
-    const suggestions = activeFilters.includes('vacation') ? getSuggestedLeaveDisplayEvents(days.flatMap(day => day.holidays), []) : [];
+    const shown = dates.filter((date): date is string => date !== null);
+    const first = shown[0];
+    const last = shown[shown.length - 1];
+    const suggestions = activeFilters.includes('vacation') && first && last
+      ? getSuggestedLeaveDisplayEvents(holidaysNear(first, last, getHolidaysForDate), []) : [];
     return getLeaveCellSegments(dates, [...saved, ...suggestions]);
   }, [days, customEventsCtx?.customEvents, activeFilters, suggestionsOnly]);
 

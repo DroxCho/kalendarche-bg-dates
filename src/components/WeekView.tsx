@@ -13,7 +13,7 @@ import {
 } from '@/data/bulgarianHolidays';
 import { translateHolidayName } from '@/data/holidayTranslations';
 import { isIntermediateFastingDay } from '@/data/sidebarHolidays';
-import { getLeaveCellSegments, getSuggestedLeaveDisplayEvents, mergeLeaveDisplayEvents } from '@/data/leaveDisplayRanges';
+import { getLeaveCellSegments, getSuggestedLeaveDisplayEvents, holidaysNear, mergeLeaveDisplayEvents } from '@/data/leaveDisplayRanges';
 import { LeaveCellBars } from './LeaveCellBars';
 import { HolidayType } from './HolidayFilter';
 import { HolidayModal } from './HolidayModal';
@@ -98,9 +98,12 @@ export function WeekView(props: WeekViewProps) {
       const weekday = new Date(`${ds}T00:00:00Z`).getUTCDay();
       return weekday === 0 || weekday === 6 || hasNonWorkingHoliday(ds);
     });
-    const suggestions = activeFilters.includes('vacation')
-      ? getSuggestedLeaveDisplayEvents(days.flatMap(date => getHolidaysForDate(formatDateString(date))), []) : [];
-    return getLeaveCellSegments(days.map(formatDateString), [...saved, ...suggestions]);
+    const dates = days.map(formatDateString);
+    const first = dates[0];
+    const last = dates[dates.length - 1];
+    const suggestions = activeFilters.includes('vacation') && first && last
+      ? getSuggestedLeaveDisplayEvents(holidaysNear(first, last, getHolidaysForDate), []) : [];
+    return getLeaveCellSegments(dates, [...saved, ...suggestions]);
   }, [days, customEventsCtx?.customEvents, activeFilters, props.suggestionsOnly]);
 
   const filterHolidays = (hs: Holiday[]) =>
@@ -194,7 +197,7 @@ export function WeekView(props: WeekViewProps) {
                 hasNonWorking && !isWeekend && 'bg-[hsl(var(--day-sunday-bg))]',
               )}
             >
-              <div className="flex items-baseline justify-between mb-2">
+              <div className="flex h-10 items-start justify-between mb-2">
                 <div className="flex flex-col">
                   <span className={cn(
                     'text-[11px] uppercase tracking-wide font-medium',
