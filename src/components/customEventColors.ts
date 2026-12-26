@@ -33,9 +33,16 @@ export function suggestionVariantStripe(variant: number | undefined, compact = f
 /** The same variant colours as a lower border, for suggestion cards outside the calendar grid. */
 const SUGGESTION_VARIANT_BORDERS = ['border-b-yellow-400', 'border-b-cyan-300', 'border-b-pink-400', 'border-b-lime-300', 'border-b-indigo-300'] as const;
 
-export function suggestionVariantBorder(variant: number | undefined, hasVariants = false): string {
-  // The long break gets a dark green stripe only when shorter variants are offered beside it.
-  if (!variant) return hasVariants ? 'border-b-4 border-b-[hsl(var(--leave-plan))]' : '';
+export function suggestionVariantBorder(variant: number | undefined): string {
+  // The long (or only) break always carries the dark green stripe.
+  if (!variant) return 'border-b-4 border-b-[hsl(var(--leave-plan))]';
   const border = SUGGESTION_VARIANT_BORDERS[(variant - 1) % SUGGESTION_VARIANT_BORDERS.length];
   return border ? `border-b-4 ${border}` : '';
 }
+
+/** Lower border of the saved-leave section in the colour of its leave type, as the stripe on the calendar bars; paid leave has none. */
+export const LEAVE_TYPE_SECTION_BORDER: Record<LeaveType, string> = {
+  paid: '',
+  sick: 'border-b-4 border-b-purple-600',
+  unpaid: 'border-b-4 border-b-red-600',
+};

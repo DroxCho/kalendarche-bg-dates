@@ -8,7 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Palmtree, Plus, Trash2, Edit2, Check, X, Clock } from 'lucide-react';
 import { CustomEvent, CustomEventInput, DEFAULT_LEAVE_TYPE, LEAVE_TYPES, LeaveType, normalizeLeaveType } from '@/hooks/useCustomEvents';
-import { CUSTOM_EVENT_COLORS } from './customEventColors';
+import { CUSTOM_EVENT_COLORS, LEAVE_TYPE_SECTION_BORDER } from './customEventColors';
 import { cn } from '@/lib/utils';
 
 interface CustomEventEditorProps {
@@ -144,9 +144,11 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
 
   // The section takes the saved-leave green while it holds leave or its form is open.
   const highlighted = events.length > 0 || isAdding || editingId !== null;
+  // Unpaid or sick leave marks the section with its colour; the first such entry decides on a day with several.
+  const sectionType = events.map(event => normalizeLeaveType(event.leaveType)).find(type => type !== 'paid') ?? 'paid';
 
   return (
-    <div data-testid="leave-section" className={compact ? cn("min-w-0 rounded-lg border p-3", highlighted ? "border-green-500/30 bg-green-500/10" : "border-border bg-muted/20", (events.length > 0 || isAdding || editingId) && "col-span-full") : cn("border-t pt-4 mt-4", highlighted && "rounded-lg border border-green-500/30 bg-green-500/10 p-3")}>
+    <div data-testid="leave-section" data-leave-type={sectionType} className={compact ? cn("min-w-0 rounded-lg border p-3", highlighted ? "border-green-500/30 bg-green-500/10" : "border-border bg-muted/20", (events.length > 0 || isAdding || editingId) && "col-span-full", LEAVE_TYPE_SECTION_BORDER[sectionType]) : cn("border-t pt-4 mt-4", highlighted && "rounded-lg border border-green-500/30 bg-green-500/10 p-3", LEAVE_TYPE_SECTION_BORDER[sectionType])}>
       <div className={cn("flex gap-2 mb-3", compact && events.length === 0 && !isAdding ? "flex-col items-start" : "items-center justify-between flex-wrap")}>
         <div className="min-w-0">
           <h4 className="date-dialog-heading text-sm font-medium flex items-center gap-2 text-green-600">
