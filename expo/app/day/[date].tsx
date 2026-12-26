@@ -135,6 +135,21 @@ export default function DayScreen() {
           <Button onPress={() => saveIdea(missing)} tint={color("vacation")}>
             Запиши в моята отпуска
           </Button>
+          {(() => {
+            // The whole break of this variant: its leave dates and the days off beside them.
+            const dates = idea.vacationDates ?? [key];
+            const [start, finish] = idea.vacationRange ?? [dates[0] ?? key, dates[dates.length - 1] ?? key];
+            return (
+              <Button
+                variant="tinted"
+                tint={color("vacation")}
+                accessibilityLabel={`Преглед на ${rangeLabel(start, finish)}`}
+                onPress={() => router.push({ pathname: "/plan-preview", params: { start, finish, leave: dates.join(",") } })}
+              >
+                Преглед
+              </Button>
+            );
+          })()}
         </View>
       ))}
 
