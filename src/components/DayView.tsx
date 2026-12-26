@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { useCurrentDate } from '@/hooks/useCurrentDate';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, CalendarCheck, Calendar, Flag, Cross, Star, Flower2, Leaf, Palmtree } from 'lucide-react';
@@ -123,6 +123,20 @@ export function DayView(props: DayViewProps) {
   const insertAt = firstSuggestion === -1 ? others.length : firstSuggestion;
   const holidays = [...others.slice(0, insertAt), ...suggestions, ...others.slice(insertAt)];
   const hasVariants = suggestions.some(h => (h.vacationVariant ?? 0) > 0);
+  // Saved leave sits right under the suggestions when the day has both; otherwise it stays with the personal sections.
+  const leaveEvents = customEventsCtx?.getCustomEventsForDate(ds) ?? [];
+  const leaveAfterSuggestions = leaveEvents.length > 0 && suggestions.length > 0;
+  const lastSuggestionIndex = insertAt + suggestions.length - 1;
+  const leaveEditor = customEventsCtx ? (
+    <CustomEventEditor
+      compact
+      date={ds}
+      events={leaveEvents}
+      onAdd={customEventsCtx.addCustomEvent}
+      onUpdate={customEventsCtx.updateCustomEvent}
+      onDelete={customEventsCtx.deleteCustomEvent}
+    />
+  ) : null;
   const hasNonWorking = !props.suggestionsOnly && hasNonWorkingHoliday(ds);
   const dayNotes = notes[ds] || [];
   const dayBirthdays = birthdays.filter(b => b.month === focusDate.getMonth() + 1 && b.day === focusDate.getDate());
@@ -181,8 +195,8 @@ export function DayView(props: DayViewProps) {
             const Icon = getHolidayIcon(holiday.type);
             const desc = holiday.type === 'vacation' ? (isEnglish ? holiday.descriptionEn : holiday.description) : holiday.description ? undefined : translateHolidayDescription(holiday.name, i18n.language, {});
             return (
+              <Fragment key={idx}>
               <div
-                key={idx}
                 {...(holiday.type === 'vacation' ? { 'data-testid': 'day-suggestion', 'data-variant': holiday.vacationVariant ?? 0 } : {})}
                 className={cn(
                   'p-4 rounded-lg border flex items-start gap-3',
@@ -206,6 +220,8 @@ export function DayView(props: DayViewProps) {
                   {holiday.type === 'vacation' && <SuggestionActions holiday={holiday} />}
                 </div>
               </div>
+              {leaveAfterSuggestions && idx === lastSuggestionIndex && leaveEditor}
+              </Fragment>
             );
           })
         )}
@@ -244,16 +260,7 @@ export function DayView(props: DayViewProps) {
         />
         </>}
 
-        {customEventsCtx && (
-          <CustomEventEditor
-            compact
-            date={ds}
-            events={customEventsCtx.getCustomEventsForDate(ds)}
-            onAdd={customEventsCtx.addCustomEvent}
-            onUpdate={customEventsCtx.updateCustomEvent}
-            onDelete={customEventsCtx.deleteCustomEvent}
-          />
-        )}
+        {!leaveAfterSuggestions && leaveEditor}
         </div>
 
         {!props.suggestionsOnly && <ShareButtons date={focusDate} holidays={allHolidays} />}
