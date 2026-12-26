@@ -10,7 +10,7 @@ import { suggestionsCovering } from '@/data/leaveDisplayRanges';
 import { suggestionVariantBorder } from './customEventColors';
 import { translateHolidayName, translateHolidayDescription } from '@/data/holidayTranslations';
 import { cn } from '@/lib/utils';
-import { Calendar, ChevronLeft, ChevronRight, Cross, Flag, Star, Leaf, Flower2, Palmtree } from 'lucide-react';
+import { Calendar, CalendarCheck, ChevronLeft, ChevronRight, Cross, Flag, Star, Leaf, Flower2, Palmtree } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NoteEditor } from './NoteEditor';
 import { BirthdayEditor } from './BirthdayEditor';
@@ -22,6 +22,7 @@ import { ShareButtons } from './ShareButtons';
 import { CustomEventEditor } from './CustomEventEditor';
 import { useCustomEventsContext } from '@/hooks/useCustomEventsContext';
 import { useTranslation } from 'react-i18next';
+import { useCurrentDate } from '@/hooks/useCurrentDate';
 import { NamedayDetails } from './NamedayDetails';
 import { FolkHolidayDetails } from './FolkHolidayDetails';
 import { getFolkHolidayDetails } from '@/data/folkHolidayDetails';
@@ -204,6 +205,7 @@ export function HolidayModal({
   const lang = i18n.language;
   const isEnglish = lang === 'en';
   const customEventsCtx = useCustomEventsContext();
+  const today = useCurrentDate();
 
   if (!date) return null;
 
@@ -230,6 +232,14 @@ export function HolidayModal({
     return next >= new Date(2025, 11, 1) && next <= new Date(2028, 0, 31);
   };
   const step = (delta: number) => { if (canStep(delta)) onDateChange?.(neighbour(delta)); };
+  // Today sits before the arrow that leads towards it: the right one when today is ahead, the left one when it is behind.
+  const todayOffset = today.getTime() - new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const todayButton = (
+    <Button variant="secondary" size="sm" data-testid="dialog-today" onClick={() => onDateChange?.(today)} className="h-10 shrink-0 gap-1.5 bg-emerald-100 text-emerald-700 border-2 border-emerald-700 hover:bg-emerald-200 hover:text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-400 dark:hover:bg-emerald-900/60">
+      <CalendarCheck className="h-4 w-4" />
+      {t('calendar.today')}
+    </Button>
+  );
   const leaveEditor = customEventsCtx ? (
     <CustomEventEditor
       compact
@@ -246,21 +256,27 @@ export function HolidayModal({
       <DialogContent className="date-dialog w-[calc(100%-1.5rem)] max-w-3xl max-h-[90dvh] overflow-y-auto rounded-lg p-4 sm:p-6">
         {!planning && <DailyWish language={lang} />}
         <DialogHeader className="items-center sm:text-center">
-          <div className="flex items-center justify-center gap-3">
+          <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+            <div className="flex items-center justify-end gap-2">
+            {onDateChange && todayOffset < 0 && todayButton}
             {onDateChange && (
               <Button variant="outline" size="icon" aria-label={t('calendar.previousDay')} disabled={!canStep(-1)} onClick={() => step(-1)} className="h-10 w-10 shrink-0">
                 <ChevronLeft className="h-5 w-5" />
               </Button>
             )}
+            </div>
             <DialogTitle className="date-dialog-heading flex items-center gap-2 text-sm">
               <Calendar className="h-5 w-5 text-primary" />
               {date.getDate()} {monthName} {date.getFullYear()}
             </DialogTitle>
+            <div className="flex items-center justify-start gap-2">
+            {onDateChange && todayOffset > 0 && todayButton}
             {onDateChange && (
               <Button variant="outline" size="icon" aria-label={t('calendar.nextDay')} disabled={!canStep(1)} onClick={() => step(1)} className="h-10 w-10 shrink-0">
                 <ChevronRight className="h-5 w-5" />
               </Button>
             )}
+            </div>
           </div>
           <p className="text-sm text-muted-foreground">{dayName}</p>
         </DialogHeader>
