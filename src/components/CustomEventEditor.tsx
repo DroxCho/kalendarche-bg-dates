@@ -153,11 +153,6 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
             <Palmtree className="h-4 w-4" />
             {t('customEvents.title')}
           </h4>
-          {events.length > 0 && (
-            <span data-testid="saved-leave-badge" className="mt-1 inline-block rounded-full bg-green-500/20 px-2 py-0.5 text-xs text-green-600">
-              {t('customEvents.savedBadge')}
-            </span>
-          )}
         </div>
         {!isAdding && !editingId && (
           <Button
@@ -187,6 +182,9 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
                       {event.startDate === event.endDate
                         ? event.startDate
                         : `${event.startDate} → ${event.endDate}`}
+                    </span>
+                    <span data-testid="saved-leave-badge" className="rounded-full bg-green-500/20 px-2 py-0.5 text-[11px] text-green-600">
+                      {t('customEvents.savedBadge')}
                     </span>
                     <span data-testid="saved-leave-type" className={cn('text-[11px] px-1.5 py-0.5 rounded', LEAVE_TYPE_STYLES[normalizeLeaveType(event.leaveType)].chip)}>
                       {t(`customEvents.leaveTypes.${normalizeLeaveType(event.leaveType)}`)}
