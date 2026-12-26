@@ -3,14 +3,14 @@ import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EntryRow } from "@/components/calendar/EntryRow";
-import { Icon, KindIcon } from "@/components/calendar/KindIcon";
+import { Icon, KindIcon, LeaveIcon } from "@/components/calendar/KindIcon";
 import { Numeral } from "@/components/calendar/Numeral";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { getFolkHolidayDetails } from "@/data/folkHolidayDetails";
-import { dayKey, holidaysOn, leaveIdeaSummary, leaveIdeasOn, monthName, parseKey, rangeLabel, weekdayName } from "@/lib/calendar";
+import { dayKey, holidaysOn, isRestDay, leaveIdeaSummary, leaveIdeasOn, monthName, parseKey, rangeLabel, weekdayName } from "@/lib/calendar";
 import { success } from "@/lib/haptics";
-import { kinds, leaveColor, leaveTypes, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
+import { kinds, leaveColor, leaveTypes, lowerStripe, personalColors, sectionSurface, suggestionStripe, useKindColor } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { missingLeaveDates, normalizeLeaveType, toRanges } from "@/lib/leave";
 import { addLeave, entriesOn, leaveDayCount, type PersonalKind, usePersonal, yearsOn } from "@/lib/personal";
@@ -37,6 +37,10 @@ export default function DayScreen() {
     .map((idea) => ({ idea, missing: missingLeaveDates(idea.vacationDates ?? [], personal.leave) }))
     .filter(({ missing }) => missing.length > 0);
   const rest = holidays.filter((h) => h.type !== "vacation");
+  // As on the website: the first sick or unpaid entry decides the leave section's icon and lower stripe.
+  const leaveKind = mine.leave.map((l) => normalizeLeaveType(l.leaveType)).find((t) => t !== "paid") ?? "paid";
+  // Saved leave on a day that is otherwise a working day: the date turns green with a palm before it.
+  const onLeave = mine.leave.length > 0 && !isRestDay(key);
   const add = (kind: PersonalKind) => router.push({ pathname: "/add", params: { kind, date: key } });
 
   const saveIdea = (missing: string[]) => {
@@ -105,17 +109,20 @@ export default function DayScreen() {
           >
             <Icon sf="chevron.left" android="arrow_back" color={c.primary} size={22} />
           </Pressable>
-          <Text className="flex-1 text-center text-[22px] font-semibold text-foreground">{weekdayName(key)}</Text>
+          <View testID="day-date" className="flex-1 flex-row items-center justify-center gap-stack">
+            {onLeave ? <Icon sf="palm" color={leaveColor[scheme]} size={22} /> : null}
+            <Text style={onLeave ? { color: leaveColor[scheme] } : undefined} className="text-center text-[22px] font-semibold text-foreground">{weekdayName(key)}</Text>
+          </View>
           <View className="-mr-[12px] w-[44px]" />
         </View>
         <Text className="text-center text-[15px] text-muted-foreground">
           {monthName(key)} {parseKey(key).getFullYear()}
         </Text>
-        <Numeral dayKey={key} size={56} style={{ textAlign: "center" }} />
+        <Numeral dayKey={key} size={56} style={onLeave ? { textAlign: "center", color: leaveColor[scheme] } : { textAlign: "center" }} />
       </View>
 
       {ideas.map(({ idea, missing }) => (
-        <View key={(idea.vacationDates ?? []).join()} style={sectionSurface(color("vacation"))} className="mt-inset gap-item rounded-card p-inset">
+        <View key={(idea.vacationDates ?? []).join()} testID="day-suggestion" style={[sectionSurface(color("vacation")), lowerStripe(suggestionStripe(idea.vacationVariant, scheme))]} className="mt-inset gap-item rounded-card p-inset">
           <View className="flex-row items-start gap-item">
             <KindIcon type="vacation" size={22} />
             <View className="flex-1">
@@ -156,9 +163,9 @@ export default function DayScreen() {
       {own
         .filter((s) => s.rows.length > 0)
         .map((s) => (
-          <View key={s.kind} style={sectionSurface(s.color)} className="mt-item rounded-card px-inset pb-inline pt-item">
+          <View key={s.kind} testID={`section-${s.kind}`} style={[sectionSurface(s.color), s.kind === "leave" && leaveKind !== "paid" ? lowerStripe(leaveTypes[leaveKind].light) : null]} className="mt-item rounded-card px-inset pb-inline pt-item">
             <View className="flex-row items-center gap-stack">
-              <Icon sf={s.sf} android={s.android} color={s.color} size={18} />
+              {s.kind === "leave" && leaveKind !== "paid" ? <LeaveIcon type={leaveKind} color={leaveTypes[leaveKind][scheme]} size={18} /> : <Icon sf={s.sf} android={s.android} color={s.color} size={18} />}
               <Text style={{ color: s.color }} className="text-[17px] font-semibold">
                 {s.title}
               </Text>

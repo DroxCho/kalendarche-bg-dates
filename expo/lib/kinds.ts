@@ -37,6 +37,12 @@ export const leaveTypes = {
   sick: { label: "Болничен", light: "#9333ea", dark: "#c084fc" },
   unpaid: { label: "Неплатен", light: "#dc2626", dark: "#f87171" },
 };
+/** The website's lower stripe on a leave suggestion: dark green for the long (or only) break, then one color per shorter variant. */
+const VARIANT_STRIPES = ["#facc15", "#67e8f9", "#f472b6", "#bef264", "#a5b4fc"];
+export const suggestionStripe = (variant: number | undefined, scheme: "light" | "dark") =>
+  variant ? (VARIANT_STRIPES[(variant - 1) % VARIANT_STRIPES.length] ?? leavePlanColor[scheme]) : leavePlanColor[scheme];
+/** A 4px lower stripe on a section, as under the website's suggestion and leave sections. */
+export const lowerStripe = (color: string) => ({ borderBottomWidth: 4, borderBottomColor: color });
 export const personalColors = {
   note: { light: "#64748b", dark: "#94a3b8" },
   birthday: { light: "#ec4899", dark: "#f472b6" },

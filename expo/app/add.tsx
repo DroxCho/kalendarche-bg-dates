@@ -154,7 +154,8 @@ export default function AddScreen() {
           />
         ) : null}
         {error ? <Text className="text-[15px] text-destructive">{error}</Text> : null}
-        <Button onPress={save} tint={green}>
+        {/* As on the website: the save button takes the color of the chosen kind of leave. */}
+        <Button testID="save-entry" onPress={save} tint={kind === "leave" && leaveType !== "paid" ? leaveTypes[leaveType].light : green}>
           Запиши
         </Button>
       </ScrollView>

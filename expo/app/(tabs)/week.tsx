@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 
 import { AccountButton, AddButton, FloatingAddButton } from "@/components/calendar/AddButton";
-import { Icon, KindIcon } from "@/components/calendar/KindIcon";
+import { Icon, KindIcon, LeaveIcon } from "@/components/calendar/KindIcon";
 import { Numeral } from "@/components/calendar/Numeral";
 import { useNow } from "@/components/native";
 import { isIntermediateFastingDay } from "@/data/sidebarHolidays";
@@ -160,7 +160,7 @@ export default function WeekScreen() {
                   <View style={{ backgroundColor: saved ? leaveColor[scheme] : color("vacation") }} className="flex-row items-center gap-inline overflow-hidden rounded-control px-stack py-[4px]">
                     {/* Sick and unpaid leave: the website's lower stripe, inside the bar so its height stays the same. */}
                     {leaveType && leaveType !== "paid" ? <View testID={`leave-stripe-${leaveType}`} style={{ backgroundColor: leaveTypes[leaveType].light }} className="absolute bottom-0 left-0 right-0 h-[5px]" /> : null}
-                    <Icon sf="palm" color={onKind} size={14} />
+                    {leaveType && leaveType !== "paid" ? <LeaveIcon type={leaveType} color={leaveTypes[leaveType].light} outline={onKind} size={16} /> : <Icon sf="palm" color={onKind} size={16} />}
                     <Text style={{ color: onKind }} className="flex-1 text-[15px]" numberOfLines={1}>
                       {saved ? "Отпуска" : "Предложение за отпуска"}
                     </Text>
