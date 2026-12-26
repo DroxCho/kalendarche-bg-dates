@@ -16,7 +16,7 @@ export function LeaveCellBars({ segments, date, compact = false, onSuggestionCli
   return <div className={cn('relative z-10 flex flex-col gap-0.5', !compact && '-mx-[13px]')}>
     {segments.map((segment, lane) => {
       if (!segment) return <div key={lane} className={compact ? 'h-2.5' : 'h-5'} />;
-      const { event, isStart, isEnd } = segment;
+      const { event, isStart, isEnd, afterOther } = segment;
       const suggestion = event.id.startsWith('suggestion:');
       const title = suggestion ? translateHolidayName(event.title, i18n.language) : event.title;
       const open = suggestion && onSuggestionClick ? (e: { stopPropagation: () => void }) => {
@@ -31,7 +31,7 @@ export function LeaveCellBars({ segments, date, compact = false, onSuggestionCli
         className={cn('flex items-center gap-1 text-white leading-none overflow-hidden', compact ? 'h-2.5 px-0.5 text-[6px]' : 'h-5 px-1 text-[10px]',
           suggestion ? 'holiday-vacation' : (CUSTOM_EVENT_COLORS[event.color] ?? CUSTOM_EVENT_COLORS.blue).bar,
           !suggestion && !compact && LEAVE_TYPE_STRIPE[event.leaveType ?? 'paid'],
-          isStart && 'rounded-l-sm', isEnd && 'rounded-r-sm',
+          isStart && 'rounded-l-sm', isEnd && 'rounded-r-sm', afterOther && 'border-l-2 border-card',
           open && 'cursor-pointer hover:brightness-110 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring')}
         {...(open ? {
           role: 'button',

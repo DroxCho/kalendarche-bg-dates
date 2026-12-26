@@ -14,7 +14,7 @@ import { RecurringEvent, EventType, EventIcon, EventColor } from '@/hooks/useRec
 import { CustomEvent, CustomEventColor, LeaveType } from '@/hooks/useCustomEvents';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useCurrentDate } from '@/hooks/useCurrentDate';
-import { mergeLeaveDisplayEvents, getSuggestedLeaveDisplayEvents } from '@/data/leaveDisplayRanges';
+import { assignLanes, mergeLeaveDisplayEvents, getSuggestedLeaveDisplayEvents } from '@/data/leaveDisplayRanges';
 import { isIntermediateFastingDay } from '@/data/sidebarHolidays';
 
 interface CalendarGridProps {
@@ -61,6 +61,7 @@ type CustomEventSegData = {
   startTime?: string | undefined;
   endTime?: string | undefined;
   isStart: boolean;
+  afterOther?: boolean;
   isEnd: boolean;
   isSuggestion: boolean;
 };
@@ -284,18 +285,22 @@ export function CalendarGrid({
     for (let r = 0; r < 6; r++) {
       const rowStart = r * 7;
       const rowEnd = rowStart + 6;
-      const inRow = ranges
+      // Entries that do not overlap share a lane, so leave of two kinds on neighbouring days stays on one line.
+      const inRow = assignLanes(ranges
         .filter(rg => rg.from <= rowEnd && rg.to >= rowStart)
-        .sort((a, b) => a.from - b.from || a.to - b.to || a.ev.id.localeCompare(b.ev.id));
-      const maxSlot = Math.min(inRow.length, 4);
+        .map(rg => ({ ev: rg.ev, from: Math.max(rg.from, rowStart), to: Math.min(rg.to, rowEnd) }))
+        .sort((a, b) => a.from - b.from || a.to - b.to || a.ev.id.localeCompare(b.ev.id)))
+        .filter(rg => rg.lane < 4);
+      const maxSlot = Math.max(0, ...inRow.map(rg => rg.lane + 1));
       for (let c = rowStart; c <= rowEnd; c++) {
         const cell = byCell[c];
         if (!cell) continue;
         while (cell.length < maxSlot) cell.push(null);
       }
-      inRow.slice(0, 4).forEach((rg, slot) => {
-        const segFrom = Math.max(rg.from, rowStart);
-        const segTo = Math.min(rg.to, rowEnd);
+      inRow.forEach(rg => {
+        const slot = rg.lane;
+        const segFrom = rg.from;
+        const segTo = rg.to;
         for (let c = segFrom; c <= segTo; c++) {
           const cell = byCell[c];
           if (!cell) continue;
@@ -308,6 +313,7 @@ export function CalendarGrid({
             startTime: rg.ev.startTime,
             endTime: rg.ev.endTime,
             isStart: c === segFrom,
+            afterOther: c === segFrom && c > rowStart && !!byCell[c - 1]?.[slot],
             isEnd: c === segTo,
             isSuggestion: rg.ev.id.startsWith('suggestion:'),
           };
@@ -508,6 +514,7 @@ export function CalendarGrid({
                       seg.isSuggestion ? 'holiday-vacation' : color.bar,
                       !seg.isSuggestion && LEAVE_TYPE_STRIPE[seg.leaveType],
                       seg.isStart ? 'rounded-l-sm' : 'rounded-l-none',
+                      seg.afterOther && 'border-l-2 border-card',
                       seg.isEnd ? 'rounded-r-sm' : 'rounded-r-none',
                     )}
                     title={`${seg.isSuggestion ? translateHolidayName(seg.title, i18n.language) : seg.title}${seg.allDay ? '' : ` (${seg.startTime}–${seg.endTime})`}`}

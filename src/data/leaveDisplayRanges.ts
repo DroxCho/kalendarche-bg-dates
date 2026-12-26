@@ -7,6 +7,19 @@ export interface LeaveCellSegment {
   event: CustomEvent;
   isStart: boolean;
   isEnd: boolean;
+  /** Starts right after a different entry in the same lane: draw a divider. */
+  afterOther?: true;
+}
+
+/** First free lane for a span of cell indices; entries that do not overlap share a lane. */
+export function assignLanes<T extends { from: number; to: number }>(sorted: T[]): (T & { lane: number })[] {
+  const lanes: number[] = [];
+  return sorted.map(range => {
+    let lane = lanes.findIndex(end => end < range.from);
+    if (lane === -1) lane = lanes.length;
+    lanes[lane] = range.to;
+    return { ...range, lane };
+  });
 }
 
 /** Stable row lanes keep bars aligned, splitting only at row or visible-month boundaries. */
@@ -17,10 +30,17 @@ export function getLeaveCellSegments(dates: (string | null)[], events: CustomEve
     const ranges = events.map(event => ({ event, indices: rowDates.flatMap((date, i) => date && event.startDate <= date && event.endDate >= date ? [i] : []) }))
       .filter(range => range.indices.length > 0)
       .sort((a, b) => (a.indices[0] ?? 0) - (b.indices[0] ?? 0) || a.event.id.localeCompare(b.event.id));
+    const placed = assignLanes(ranges.map(range => ({ ...range, from: range.indices[0] ?? 0, to: range.indices[range.indices.length - 1] ?? 0 })));
+    const laneCount = Math.max(0, ...placed.map(range => range.lane + 1));
     rowDates.forEach((_, i) => {
-      cells[row + i] = ranges.map(({ event, indices }) => indices.includes(i)
-        ? { event, isStart: i === indices[0], isEnd: i === indices[indices.length - 1] }
-        : null);
+      const cell: (LeaveCellSegment | null)[] = Array.from({ length: laneCount }, () => null);
+      for (const { event, indices, lane, from, to } of placed) {
+        if (!indices.includes(i)) continue;
+        const segment: LeaveCellSegment = { event, isStart: i === from, isEnd: i === to };
+        if (i === from && i > 0 && cells[row + i - 1]?.[lane]) segment.afterOther = true;
+        cell[lane] = segment;
+      }
+      cells[row + i] = cell;
     });
   }
   return cells;

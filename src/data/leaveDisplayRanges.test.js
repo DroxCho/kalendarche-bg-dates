@@ -26,6 +26,17 @@ describe('continuous leave display ranges', () => {
     expect(cells[4][0]).toBe(null);
     expect(cells[4][1].isEnd).toBe(true);
   });
+  test('leave of two kinds on neighbouring days shares one line, marked as separate entries', () => {
+    const week = Array.from({ length: 7 }, (_, i) => `2026-12-${28 + i > 31 ? '' : 28 + i}`).map((d, i) => i < 4 ? d : `2027-01-0${i - 3}`);
+    const cells = getLeaveCellSegments(week, [
+      { ...event('sick', '2026-12-29'), leaveType: 'sick' }, event('paid', '2026-12-30', '2026-12-31'), event('long', '2026-12-28', '2026-12-31'),
+    ]);
+    expect(cells[1].map(s => s?.event.id)).toEqual(['long', 'sick']);
+    expect(cells[2].map(s => s?.event.id)).toEqual(['long', 'paid']);
+    expect(cells[2][1].isStart).toBe(true);
+    expect(cells[2][1].afterOther).toBe(true);
+    expect(cells[1][1].afterOther).toBeUndefined();
+  });
   const dates = ['2026-03-02', '2026-03-04', '2026-03-05', '2026-03-06'];
   const suggestion = [{ date: dates[0], name: 'Предложение за отпуска', type: 'vacation', vacationDates: dates }];
   test('hides a fully covered suggestion after grouping saved leave', () => {
