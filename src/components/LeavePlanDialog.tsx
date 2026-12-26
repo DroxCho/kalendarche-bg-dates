@@ -66,7 +66,10 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-xl overflow-y-auto rounded-lg p-4 sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-center">{t('leavePlan.open')}</DialogTitle>
+          <DialogTitle className="flex items-center justify-center gap-2 text-center text-[20px] text-[hsl(var(--leave-plan))] dark:text-emerald-400">
+            <Palmtree className="h-5 w-5 shrink-0" aria-hidden="true" />
+            {t('leavePlan.open')}
+          </DialogTitle>
           <DialogDescription className="text-center">{t('leavePlan.intro')}</DialogDescription>
         </DialogHeader>
 
