@@ -4,10 +4,11 @@ import { BULGARIAN_DAYS, getHolidaysForDate, hasNonWorkingHoliday, Holiday } fro
 import { translateHolidayName } from '@/data/holidayTranslations';
 import { cn } from '@/lib/utils';
 import { HolidayModal } from './HolidayModal';
+import { LeaveTypeIcon } from './LeaveTypeIcon';
 import { CUSTOM_EVENT_COLORS, LEAVE_TYPE_STRIPE, suggestionVariantStripe } from './customEventColors';
 import { useCustomEventsContext } from '@/hooks/useCustomEventsContext';
 import { HolidayType } from './HolidayFilter';
-import { Leaf, StickyNote, Flag, Cross, Star, Flower2, Cake, Heart, Palmtree } from 'lucide-react';
+import { Leaf, StickyNote, Flag, Cross, Star, Flower2, Cake, Heart } from 'lucide-react';
 import { CalendarNote } from '@/hooks/useCalendarNotes';
 import { Birthday } from '@/hooks/useBirthdays';
 import { RecurringEvent, EventType, EventIcon, EventColor } from '@/hooks/useRecurringEvents';
@@ -530,7 +531,7 @@ export function CalendarGrid({
                   >
                     {seg.isStart && (
                       <>
-                        <Palmtree className="w-2.5 h-2.5 shrink-0" />
+                        <LeaveTypeIcon type={seg.isSuggestion ? 'paid' : seg.leaveType} className="w-2.5 h-2.5" />
                         <span className="truncate">{seg.isSuggestion ? translateHolidayName(seg.title, i18n.language) : seg.title}{!seg.allDay && seg.startTime ? ` ${seg.startTime}` : ''}</span>
                       </>
                     )}
