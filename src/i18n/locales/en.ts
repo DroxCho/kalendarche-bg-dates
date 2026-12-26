@@ -225,7 +225,9 @@ const en = {
     period: '{{count}} leave days for {{daysOff}} days off in a row',
     period_one: '{{count}} leave day for {{daysOff}} days off in a row',
     leaveOn: 'Leave on:',
-    summary: 'Days around holidays: {{used}} · Days for summer: {{summer}} · Unplanned days: {{left}}',
+    summaryUsed: 'Days around holidays:',
+    summarySummer: 'Days for summer:',
+    summaryLeft: 'Unplanned days:',
   },
 
   // Legend

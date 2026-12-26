@@ -225,7 +225,9 @@ const bg = {
     period: '{{count}} дни отпуск за {{daysOff}} поредни почивни дни',
     period_one: '{{count}} ден отпуск за {{daysOff}} поредни почивни дни',
     leaveOn: 'Отпуск на:',
-    summary: 'Дни около празници и ваканции: {{used}} · Дни за лятото: {{summer}} · Неразпределени дни: {{left}}',
+    summaryUsed: 'Дни около празници и ваканции:',
+    summarySummer: 'Дни за лятото:',
+    summaryLeft: 'Неразпределени дни:',
   },
 
   // Legend
