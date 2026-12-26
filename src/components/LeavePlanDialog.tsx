@@ -14,6 +14,8 @@ import { useCurrentDate } from '@/hooks/useCurrentDate';
 import { SuggestedLeaveButton } from './SuggestedLeaveButton';
 
 const green = 'bg-[hsl(var(--leave-plan))] text-white hover:bg-[hsl(var(--leave-plan))]/90';
+const greenText = 'text-[hsl(var(--leave-plan))] dark:text-emerald-400';
+const section = 'flex flex-col items-center gap-2 rounded-lg border border-[hsl(var(--leave-plan))]/35 bg-[hsl(var(--leave-plan))]/5 p-4 dark:border-emerald-400/35';
 const dayKey = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const wholeNumber = (value: string) => (/^\d{1,3}$/.test(value.trim()) ? Number(value) : null);
@@ -64,28 +66,28 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
           {t('leavePlan.open')}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-xl overflow-y-auto rounded-lg p-4 sm:p-6">
+      <DialogContent className={`max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-xl overflow-y-auto rounded-lg p-4 sm:p-6 ${greenText}`}>
         <DialogHeader>
-          <DialogTitle className="flex items-center justify-center gap-2 text-center text-[20px] text-[hsl(var(--leave-plan))] dark:text-emerald-400">
+          <DialogTitle className="flex items-center justify-center gap-2 text-center text-[20px]">
             <Palmtree className="h-5 w-5 shrink-0" aria-hidden="true" />
             {t('leavePlan.open')}
           </DialogTitle>
-          <DialogDescription className="text-center">{t('leavePlan.intro')}</DialogDescription>
+          <DialogDescription className={`text-center ${greenText}`}>{t('leavePlan.intro')}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={calculate} noValidate className="mt-2 flex flex-col items-center gap-5 text-center">
-          <div className="grid w-full grid-cols-1 items-start gap-5 sm:grid-cols-2 sm:gap-4">
-          <div className="flex flex-col items-center gap-2">
+          <div className="grid w-full grid-cols-1 items-stretch gap-4 sm:grid-cols-2">
+          <div className={section}>
             <Label htmlFor="leave-plan-year" className="text-lg font-semibold">{t('leavePlan.year')}</Label>
             <Select value={String(planYear)} onValueChange={(value) => { setPlanYear(Number(value)); setPlan(null); }}>
-              <SelectTrigger id="leave-plan-year" className="w-28"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="leave-plan-year" className={`w-28 bg-background ${greenText}`}><SelectValue /></SelectTrigger>
               <SelectContent>
                 {years.map((option) => <SelectItem key={option} value={String(option)}>{option}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
 
-          <div className="flex flex-col items-center gap-2">
+          <div className={section}>
             <Label htmlFor="leave-plan-remaining" className="text-lg font-semibold">{t('leavePlan.remaining')}</Label>
             <Input
               id="leave-plan-remaining"
@@ -97,15 +99,15 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
               value={remaining}
               onChange={(e) => setRemaining(e.target.value)}
               aria-describedby="leave-plan-remaining-hint"
-              className="w-28 text-center"
+              className={`w-28 bg-background text-center ${greenText}`}
             />
-            <p id="leave-plan-remaining-hint" className="text-sm italic text-muted-foreground">{t('leavePlan.remainingHint')}</p>
+            <p id="leave-plan-remaining-hint" className="text-sm italic opacity-80">{t('leavePlan.remainingHint')}</p>
           </div>
           </div>
 
-          <div className="flex flex-col items-center gap-2">
+          <div className={`w-full ${section}`}>
             <Label htmlFor="leave-plan-summer" className="text-lg font-semibold">{t('leavePlan.summer')}</Label>
-            <p id="leave-plan-summer-hint" className="text-sm italic text-muted-foreground">{t('leavePlan.summerHint')}</p>
+            <p id="leave-plan-summer-hint" className="text-sm italic opacity-80">{t('leavePlan.summerHint')}</p>
             <Input
               id="leave-plan-summer"
               type="number"
@@ -116,7 +118,7 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
               value={summer}
               onChange={(e) => setSummer(e.target.value)}
               aria-describedby="leave-plan-summer-hint"
-              className="w-28 text-center"
+              className={`w-28 bg-background text-center ${greenText}`}
             />
           </div>
 
@@ -126,7 +128,7 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
               <Label htmlFor="leave-plan-school" className="text-base font-normal">{t('leavePlan.school')}</Label>
             </div>
             {school && `${planYear}-12-31` > SCHOOL_BREAKS_KNOWN_THROUGH && (
-              <p className="text-xs text-muted-foreground">{t('leavePlan.schoolUnknown')}</p>
+              <p className="text-xs opacity-80">{t('leavePlan.schoolUnknown')}</p>
             )}
           </div>
 
@@ -139,7 +141,7 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
           <section aria-live="polite" data-testid="leave-plan-result" className="mt-2 border-t border-border pt-4">
             <h3 className="text-center text-lg font-semibold">{t('leavePlan.result', { year: planYear })}</h3>
             {plan.periods.length === 0 ? (
-              <p className="mt-2 text-center text-sm text-muted-foreground">{t('leavePlan.noPeriods')}</p>
+              <p className="mt-2 text-center text-sm opacity-80">{t('leavePlan.noPeriods')}</p>
             ) : (
               <ul className="mt-3 space-y-3">
                 {plan.periods.map((period) => (
@@ -150,7 +152,7 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
                         <span className="rounded-full bg-[hsl(var(--leave-plan))] px-2 py-0.5 text-xs font-normal text-white">{t('leavePlan.schoolBadge')}</span>
                       )}
                     </p>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm opacity-80">
                       {t('leavePlan.period', { count: period.leaveDates.length, daysOff: period.daysOff })}
                     </p>
                     <p className="mt-1 text-sm">{t('leavePlan.leaveOn')} {period.leaveDates.map(format).join(', ')}</p>
