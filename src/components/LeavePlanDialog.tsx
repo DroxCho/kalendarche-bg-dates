@@ -74,6 +74,7 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
         </DialogHeader>
 
         <form onSubmit={calculate} noValidate className="mt-2 flex flex-col items-center gap-5 text-center">
+          <div className="grid w-full grid-cols-1 items-start gap-5 sm:grid-cols-2 sm:gap-4">
           <div className="flex flex-col items-center gap-2">
             <Label htmlFor="leave-plan-year" className="text-lg font-semibold">{t('leavePlan.year')}</Label>
             <Select value={String(planYear)} onValueChange={(value) => { setPlanYear(Number(value)); setPlan(null); }}>
@@ -86,7 +87,6 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
 
           <div className="flex flex-col items-center gap-2">
             <Label htmlFor="leave-plan-remaining" className="text-lg font-semibold">{t('leavePlan.remaining')}</Label>
-            <p id="leave-plan-remaining-hint" className="text-sm italic text-muted-foreground">{t('leavePlan.remainingHint')}</p>
             <Input
               id="leave-plan-remaining"
               type="number"
@@ -99,6 +99,8 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
               aria-describedby="leave-plan-remaining-hint"
               className="w-28 text-center"
             />
+            <p id="leave-plan-remaining-hint" className="text-sm italic text-muted-foreground">{t('leavePlan.remainingHint')}</p>
+          </div>
           </div>
 
           <div className="flex flex-col items-center gap-2">
