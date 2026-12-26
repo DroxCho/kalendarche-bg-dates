@@ -11,8 +11,8 @@ import { planLeave, type LeavePlan, type LeavePlanPeriod } from "@/data/leavePla
 import { SCHOOL_BREAKS, SCHOOL_BREAKS_KNOWN_THROUGH } from "@/data/schoolHolidays";
 import { allHolidays, dayAndMonth, dayKey, rangeLabel } from "@/lib/calendar";
 import { success } from "@/lib/haptics";
-import { leavePlanColor, onKind, sectionSurface, useKindColor } from "@/lib/kinds";
-import { readable } from "@/lib/layout";
+import { leavePlanColor, leavePlanText, onKind, sectionSurface, summerColor, useKindColor } from "@/lib/kinds";
+import { readable, useIsTablet } from "@/lib/layout";
 import { missingLeaveDates, toRanges } from "@/lib/leave";
 import { addLeave, usePersonal } from "@/lib/personal";
 import { useAppColorScheme } from "@/lib/theme";
@@ -27,6 +27,9 @@ export default function PlanScreen() {
   const toast = useToast();
   const scheme = useAppColorScheme();
   const green = leavePlanColor[scheme];
+  const text = leavePlanText[scheme];
+  const orange = summerColor[scheme];
+  const tablet = useIsTablet();
   const suggestion = useKindColor()("vacation");
   const personal = usePersonal();
   const today = dayKey(useNow("hour"));
@@ -55,23 +58,20 @@ export default function PlanScreen() {
     toast.show({ message: "Отпуската е записана", action: { label: "Отмени", onPress: undo } });
   };
 
-  const field = (label: string, hint: string, value: string, onChange: (text: string) => void) => (
-    <View className="gap-stack">
-      <Text className="text-[17px] font-semibold text-foreground">{label}</Text>
-      <Text className="text-[15px] text-muted-foreground">{hint}</Text>
-      <Input
-        value={value}
-        onChangeText={(text) => {
-          onChange(text.replace(/[^0-9]/g, ""));
-          setError("");
-          setPlan(null);
-        }}
-        accessibilityLabel={label}
-        keyboardType="number-pad"
-        maxLength={3}
-        className="w-[120px] text-center"
-      />
-    </View>
+  const number = (label: string, value: string, onChange: (next: string) => void, color: string) => (
+    <Input
+      value={value}
+      onChangeText={(next) => {
+        onChange(next.replace(/[^0-9]/g, ""));
+        setError("");
+        setPlan(null);
+      }}
+      accessibilityLabel={label}
+      keyboardType="number-pad"
+      maxLength={3}
+      style={{ color }}
+      className="w-[120px] bg-background text-center"
+    />
   );
 
   return (
@@ -81,38 +81,68 @@ export default function PlanScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={[readable, { padding: 20, paddingBottom: insets.bottom + 32, gap: 20 }]}
       >
-        <Text className="text-[15px] text-muted-foreground">
+        <View className="flex-row items-center justify-center gap-inline">
+          <Icon sf="palm" color={text} size={20} />
+          <Text accessibilityRole="header" style={{ color: text }} className="text-[20px] font-semibold">
+            Планирай годишната си отпуска
+          </Text>
+        </View>
+        <Text style={{ color: text }} className="text-center text-[15px]">
           Въведи колко дни отпуск ти остават и колко пазиш за лятото – ще ти покажем как да уплътниш празниците.
         </Text>
 
-        <View className="gap-stack">
-          <Text className="text-[17px] font-semibold text-foreground">Година</Text>
-          <View className="flex-row gap-1 rounded-control bg-muted p-1" accessibilityRole="radiogroup" accessibilityLabel="Година">
-            {YEARS.map((y) => {
-              const checked = y === year;
-              return (
-                <Pressable
-                  key={y}
-                  accessibilityRole="radio"
-                  aria-checked={checked}
-                  onPress={() => {
-                    setYear(y);
-                    setPlan(null);
-                  }}
-                  style={{ minHeight: 44, borderColor: checked ? green : "transparent", backgroundColor: checked ? `${green}26` : "transparent" }}
-                  className="flex-1 items-center justify-center rounded-control border active:opacity-70"
-                >
-                  <Text style={{ color: green }} className={`text-[17px] ${checked ? "font-semibold" : ""}`}>
-                    {y}
-                  </Text>
-                </Pressable>
-              );
-            })}
+        <View className={tablet ? "flex-row gap-item" : "gap-item"}>
+          <View style={sectionSurface(text)} className={`items-center gap-stack rounded-card p-inset ${tablet ? "flex-1" : ""}`}>
+            <Text style={{ color: text }} className="text-[17px] font-semibold">
+              Година:
+            </Text>
+            <View className="flex-row gap-1 self-stretch rounded-control bg-background p-1" accessibilityRole="radiogroup" accessibilityLabel="Година">
+              {YEARS.map((y) => {
+                const checked = y === year;
+                return (
+                  <Pressable
+                    key={y}
+                    accessibilityRole="radio"
+                    aria-checked={checked}
+                    onPress={() => {
+                      setYear(y);
+                      setPlan(null);
+                    }}
+                    style={{ minHeight: 44, borderColor: checked ? text : "transparent", backgroundColor: checked ? `${text}26` : "transparent" }}
+                    className="flex-1 items-center justify-center rounded-control border active:opacity-70"
+                  >
+                    <Text style={{ color: text }} className={`text-[17px] ${checked ? "font-semibold" : ""}`}>
+                      {y}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          <View style={sectionSurface(text)} className={`items-center gap-stack rounded-card p-inset ${tablet ? "flex-1" : ""}`}>
+            <Text style={{ color: text }} className="text-center text-[17px] font-semibold">
+              Оставащи дни отпуск:
+            </Text>
+            {number("Оставащи дни отпуск", remaining, setRemaining, text)}
+            <Text style={{ color: text }} className="text-center text-[15px] italic">
+              Колко дни отпуск ти остават да ползваш.
+            </Text>
           </View>
         </View>
 
-        {field("Оставащи дни отпуск", "Колко дни отпуск ти остават да ползваш.", remaining, setRemaining)}
-        {field("Запазени дни за лятото", "Колко дни искаш да ползваш през лятото – море, планина, екскурзии. Не могат да надвишават оставащия отпуск.", summer, setSummer)}
+        <View style={sectionSurface(orange)} className="items-center gap-stack rounded-card p-inset">
+          <View className="flex-row items-center justify-center gap-inline">
+            <Icon sf="sun.max" android="light_mode" color={orange} size={20} />
+            <Text style={{ color: orange }} className="text-[17px] font-semibold">
+              Запазени дни за лятото:
+            </Text>
+          </View>
+          <Text style={{ color: orange }} className="text-center text-[15px] italic">
+            Колко дни искаш да ползваш през лятото – море, планина, екскурзии. Не могат да надвишават оставащия отпуск.
+          </Text>
+          {number("Запазени дни за лятото", summer, setSummer, orange)}
+        </View>
 
         <View>
           <Pressable
@@ -130,10 +160,10 @@ export default function PlanScreen() {
             >
               {school ? <Icon sf="checkmark" android="check" color={onKind} size={14} /> : null}
             </View>
-            <Text className="flex-1 text-[17px] text-foreground">За мен са важни и ученическите ваканции</Text>
+            <Text style={{ color: text }} className="flex-1 text-[17px]">За мен са важни и ученическите ваканции</Text>
           </Pressable>
           {school && `${year}-12-31` > SCHOOL_BREAKS_KNOWN_THROUGH ? (
-            <Text className="text-[13px] text-muted-foreground">Ваканциите след септември 2027 г. още не са обявени.</Text>
+            <Text style={{ color: text }} className="text-[13px]">Ваканциите след септември 2027 г. още не са обявени.</Text>
           ) : null}
         </View>
 
@@ -149,28 +179,36 @@ export default function PlanScreen() {
 
         {plan ? (
           <View testID="leave-plan-result" className="mt-item gap-item">
-            <Text accessibilityRole="header" className="text-[22px] font-semibold text-foreground">
+            <View testID="leave-plan-summary" style={sectionSurface(text)} className="rounded-card p-inset">
+              <Text style={{ color: text }} className="text-center text-[15px]">
+                Дни около празници и ваканции: <Text className="font-bold">{plan.used}</Text> · Дни за лятото:{" "}
+                <Text className="font-bold">{plan.summer}</Text> · <Text className="font-bold">Неразпределени дни: {plan.left}</Text>
+              </Text>
+            </View>
+            <Text accessibilityRole="header" style={{ color: text }} className="text-center text-[22px] font-semibold">
               План за {year}
             </Text>
             {plan.periods.length === 0 ? (
-              <Text className="text-[17px] text-muted-foreground">С тези дни няма подходяща седмица около празник до края на годината.</Text>
+              <Text style={{ color: text }} className="text-center text-[17px]">С тези дни няма подходяща седмица около празник до края на годината.</Text>
             ) : null}
             {plan.periods.map((period) => {
               const missing = missingLeaveDates(period.leaveDates, personal.leave);
               return (
                 <View key={period.start} style={sectionSurface(suggestion)} className="gap-stack rounded-card p-inset">
-                  <Text style={{ color: suggestion }} className="text-[17px] font-semibold">
+                  <Text style={{ color: text }} className="text-[17px] font-semibold">
                     {rangeLabel(period.start, period.finish)}
                   </Text>
                   {period.school ? (
-                    <Text style={{ color: green }} className="text-[15px] font-semibold">
-                      Ученическа ваканция
-                    </Text>
+                    <View style={{ backgroundColor: green }} className="self-start rounded-full px-[10px] py-[3px]">
+                      <Text style={{ color: onKind }} className="text-[13px]">
+                        Ученическа ваканция
+                      </Text>
+                    </View>
                   ) : null}
-                  <Text style={{ color: suggestion }} className="text-[15px]">
+                  <Text style={{ color: text }} className="text-[15px]">
                     {days(period.leaveDates.length)} отпуск за {period.daysOff} поредни почивни дни
                   </Text>
-                  <Text className="text-[15px] text-foreground">Отпуск на: {period.leaveDates.map(dayAndMonth).join(", ")}</Text>
+                  <Text style={{ color: text }} className="text-[15px]">Отпуск на: {period.leaveDates.map(dayAndMonth).join(", ")}</Text>
                   {missing.length > 0 ? (
                     <Button onPress={() => save(period)} tint={suggestion}>
                       Запиши в моята отпуска
@@ -183,11 +221,6 @@ export default function PlanScreen() {
                 </View>
               );
             })}
-            <View className="gap-inline">
-              <Text className="text-[15px] text-foreground">Около празници и ваканции: {days(plan.used)}</Text>
-              <Text className="text-[15px] text-foreground">За лятото: {days(plan.summer)}</Text>
-              <Text className="text-[15px] text-foreground">Неразпределени: {days(plan.left)}</Text>
-            </View>
           </View>
         ) : null}
       </ScrollView>
