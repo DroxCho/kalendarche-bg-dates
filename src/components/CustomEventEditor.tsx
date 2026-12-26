@@ -20,10 +20,11 @@ interface CustomEventEditorProps {
   onDelete: (id: string) => void;
 }
 
-const LEAVE_TYPE_STYLES: Record<LeaveType, { label: string; radio: string; chip: string }> = {
-  paid: { label: 'text-green-600', radio: 'border-green-600 text-green-600', chip: 'bg-green-500/20 text-green-600' },
-  sick: { label: 'text-purple-600', radio: 'border-purple-600 text-purple-600', chip: 'bg-purple-500/20 text-purple-600' },
-  unpaid: { label: 'text-red-600', radio: 'border-red-600 text-red-600', chip: 'bg-red-500/20 text-red-600' },
+// `save` and `toggle` colour the form's save button and "all day" switch to match the chosen type.
+const LEAVE_TYPE_STYLES: Record<LeaveType, { label: string; radio: string; chip: string; save: string; toggle: string }> = {
+  paid: { label: 'text-green-600', radio: 'border-green-600 text-green-600', chip: 'bg-green-500/20 text-green-600', save: 'bg-green-600 hover:bg-green-600/90', toggle: 'data-[state=checked]:bg-green-600' },
+  sick: { label: 'text-purple-600', radio: 'border-purple-600 text-purple-600', chip: 'bg-purple-500/20 text-purple-600', save: 'bg-purple-600 hover:bg-purple-600/90', toggle: 'data-[state=checked]:bg-purple-600' },
+  unpaid: { label: 'text-red-600', radio: 'border-red-600 text-red-600', chip: 'bg-red-500/20 text-red-600', save: 'bg-red-600 hover:bg-red-600/90', toggle: 'data-[state=checked]:bg-red-600' },
 };
 
 const emptyForm = (date: string): CustomEventInput => ({
@@ -115,7 +116,7 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
 
       <div className="flex items-center justify-between">
         <Label className="text-sm">{t('customEvents.allDay')}</Label>
-        <Switch checked={form.allDay} onCheckedChange={v => set('allDay', v)} className="data-[state=checked]:bg-green-600" />
+        <Switch checked={form.allDay} onCheckedChange={v => set('allDay', v)} className={LEAVE_TYPE_STYLES[normalizeLeaveType(form.leaveType)].toggle} />
       </div>
 
       {!form.allDay && (
@@ -132,7 +133,7 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
       )}
 
       <div className="flex items-center justify-end gap-2">
-        <Button size="sm" className="h-8 bg-green-600 text-white hover:bg-green-600/90" onClick={handleSave} aria-label={t('common.save')}>
+        <Button size="sm" data-testid="leave-save" className={cn('h-8 text-white', LEAVE_TYPE_STYLES[normalizeLeaveType(form.leaveType)].save)} onClick={handleSave} aria-label={t('common.save')}>
           <Check className="h-3.5 w-3.5" />
         </Button>
         <Button size="sm" variant="ghost" className="h-8" onClick={closeForm} aria-label={t('common.cancel')}>
