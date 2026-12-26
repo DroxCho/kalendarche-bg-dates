@@ -125,6 +125,7 @@ export function DayView(props: DayViewProps) {
   const hasVariants = suggestions.some(h => (h.vacationVariant ?? 0) > 0);
   // Saved leave sits right under the suggestions when the day has both; otherwise it stays with the personal sections.
   const leaveEvents = customEventsCtx?.getCustomEventsForDate(ds) ?? [];
+  const onLeave = leaveEvents.length > 0 && dayIdx < 5 && !hasNonWorkingHoliday(ds);
   const leaveAfterSuggestions = leaveEvents.length > 0 && suggestions.length > 0;
   const lastSuggestionIndex = insertAt + suggestions.length - 1;
   const leaveEditor = customEventsCtx ? (
@@ -164,13 +165,15 @@ export function DayView(props: DayViewProps) {
           <ChevronLeft className="h-5 w-5" />
         </Button>
         <div className="flex items-center gap-2 flex-wrap justify-center min-w-0">
-          <h2 className={cn(
-            'text-xl sm:text-2xl md:text-3xl font-display font-semibold text-center',
+          <h2 data-testid="day-date" data-on-leave={onLeave} className={cn(
+            'flex items-center justify-center gap-2 text-xl sm:text-2xl md:text-3xl font-display font-semibold text-center',
             dayIdx === 5 && 'text-[hsl(var(--day-saturday))]',
             dayIdx === 6 && 'text-[hsl(var(--day-sunday))]',
             hasNonWorking && !isWeekend && "text-[hsl(var(--holiday-nonworking))]",
-            !isWeekend && !hasNonWorking && 'text-foreground',
+            !isWeekend && !hasNonWorking && !onLeave && 'text-foreground',
+            onLeave && 'text-green-600 dark:text-green-400',
           )}>
+            {onLeave && <Palmtree className="h-6 w-6 shrink-0" />}
             {focusDate.getDate()} {monthName} {focusDate.getFullYear()}
           </h2>
           {!isToday && (

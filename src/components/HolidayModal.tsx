@@ -5,7 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Holiday, BULGARIAN_DAYS_FULL, BULGARIAN_MONTHS, getHolidaysForDate } from '@/data/bulgarianHolidays';
+import { Holiday, BULGARIAN_DAYS_FULL, BULGARIAN_MONTHS, getHolidaysForDate, hasNonWorkingHoliday } from '@/data/bulgarianHolidays';
 import { suggestionsCovering } from '@/data/leaveDisplayRanges';
 import { suggestionVariantBorder } from './customEventColors';
 import { translateHolidayName, translateHolidayDescription } from '@/data/holidayTranslations';
@@ -215,6 +215,8 @@ export function HolidayModal({
   const monthName = isEnglish ? ENGLISH_MONTHS_FULL[date.getMonth()] : BULGARIAN_MONTHS[date.getMonth()];
   const dateString = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   const leaveEvents = customEventsCtx?.getCustomEventsForDate(dateString) ?? [];
+  // Saved leave on a day that would otherwise be worked: the date turns leave green with a palm in front.
+  const onLeave = leaveEvents.length > 0 && dayIdx < 5 && !hasNonWorkingHoliday(dateString);
   // A suggestion is stored on its leave dates only; offer it on every day of its break, the long one before its shorter variants.
   const suggestions = suggestionsCovering(dateString, getHolidaysForDate);
   const hasVariants = suggestions.some(holiday => (holiday.vacationVariant ?? 0) > 0);
@@ -265,8 +267,8 @@ export function HolidayModal({
               </Button>
             )}
             </div>
-            <DialogTitle className="date-dialog-heading flex items-center gap-2 text-sm">
-              <Calendar className="h-5 w-5 text-primary" />
+            <DialogTitle data-testid="dialog-date" data-on-leave={onLeave} className={cn("date-dialog-heading flex items-center gap-2 text-sm", onLeave && "text-green-600 dark:text-green-400")}>
+              {onLeave ? <Palmtree className="h-5 w-5" /> : <Calendar className="h-5 w-5 text-primary" />}
               {date.getDate()} {monthName} {date.getFullYear()}
             </DialogTitle>
             <div className="flex items-center justify-start gap-2">
