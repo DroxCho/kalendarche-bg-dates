@@ -155,7 +155,7 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
           <h4 className="date-dialog-heading text-sm font-medium flex items-center gap-2 text-green-600">
             {sectionType === 'sick'
               ? <Cross data-testid="leave-section-icon" data-icon="cross" className="h-4 w-4 text-purple-600" />
-              : <Palmtree data-testid="leave-section-icon" data-icon="palm" className="h-4 w-4" />}
+              : <Palmtree data-testid="leave-section-icon" data-icon="palm" className={cn('h-4 w-4', sectionType === 'unpaid' && 'text-red-600')} />}
             {t('customEvents.title')}
           </h4>
         </div>
