@@ -117,7 +117,7 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
 
           <div className="flex flex-col items-center gap-1">
             <div className="flex items-center gap-2">
-              <Checkbox id="leave-plan-school" checked={school} onCheckedChange={(checked) => { setSchool(checked === true); setPlan(null); }} />
+              <Checkbox id="leave-plan-school" className="border-[hsl(var(--leave-plan))] data-[state=checked]:bg-[hsl(var(--leave-plan))] data-[state=checked]:text-white" checked={school} onCheckedChange={(checked) => { setSchool(checked === true); setPlan(null); }} />
               <Label htmlFor="leave-plan-school" className="text-base font-normal">{t('leavePlan.school')}</Label>
             </div>
             {school && `${planYear}-12-31` > SCHOOL_BREAKS_KNOWN_THROUGH && (
