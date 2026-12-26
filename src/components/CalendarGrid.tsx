@@ -531,7 +531,7 @@ export function CalendarGrid({
                   >
                     {seg.isStart && (
                       <>
-                        <LeaveTypeIcon type={seg.isSuggestion ? 'paid' : seg.leaveType} className="w-2.5 h-2.5" />
+                        <LeaveTypeIcon type={seg.isSuggestion ? 'paid' : seg.leaveType} className="w-3.5 h-3.5" />
                         <span className="truncate">{seg.isSuggestion ? translateHolidayName(seg.title, i18n.language) : seg.title}{!seg.allDay && seg.startTime ? ` ${seg.startTime}` : ''}</span>
                       </>
                     )}

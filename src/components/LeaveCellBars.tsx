@@ -47,7 +47,7 @@ export function LeaveCellBars({ segments, date, compact = false, onSuggestionCli
           },
         } : {})}
         title={title} data-testid={suggestion ? 'suggested-leave-bar' : 'saved-leave-bar'} data-date={date} data-range-id={event.id} data-variant={suggestion ? event.suggestionVariant ?? 0 : undefined} data-leave-type={suggestion ? undefined : event.leaveType ?? 'paid'}>
-        {isStart && <><LeaveTypeIcon type={suggestion ? 'paid' : event.leaveType} className={compact ? 'h-2 w-2' : 'h-2.5 w-2.5'} /><span className="truncate">{title}{!event.allDay && event.startTime ? ` ${event.startTime}` : ''}</span></>}
+        {isStart && <><LeaveTypeIcon type={suggestion ? 'paid' : event.leaveType} className={compact ? 'h-2.5 w-2.5' : 'h-3.5 w-3.5'} /><span className="truncate">{title}{!event.allDay && event.startTime ? ` ${event.startTime}` : ''}</span></>}
       </div>;
     })}
   </div>;
