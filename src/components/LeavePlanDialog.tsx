@@ -1,0 +1,165 @@
+import { useMemo, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Palmtree } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@/components/ui/button';
+import { getAllHolidays } from '@/data/bulgarianHolidays';
+import { planLeave, type LeavePlan } from '@/data/leavePlan';
+import { SCHOOL_BREAKS, SCHOOL_BREAKS_KNOWN_THROUGH } from '@/data/schoolHolidays';
+import { useCurrentDate } from '@/hooks/useCurrentDate';
+import { SuggestedLeaveButton } from './SuggestedLeaveButton';
+
+const green = 'bg-[hsl(var(--leave-plan))] text-white hover:bg-[hsl(var(--leave-plan))]/90';
+const dayKey = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const wholeNumber = (value: string) => (/^\d{1,3}$/.test(value.trim()) ? Number(value) : null);
+
+/** The yearly leave planner: how many days remain, how many to keep for summer, then the best holiday weeks. */
+export function LeavePlanDialog({ year, years }: { year: number; years: number[] }) {
+  const { t, i18n } = useTranslation();
+  const today = useCurrentDate();
+  const [open, setOpen] = useState(false);
+  const [planYear, setPlanYear] = useState(year);
+  const [remaining, setRemaining] = useState('20');
+  const [summer, setSummer] = useState('0');
+  const [school, setSchool] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [plan, setPlan] = useState<LeavePlan | null>(null);
+  const holidays = useMemo(() => (open ? getAllHolidays() : []), [open]);
+  const dayMonth = useMemo(
+    () => new Intl.DateTimeFormat(i18n.language === 'en' ? 'en-GB' : 'bg-BG', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
+    [i18n.language],
+  );
+  const format = (date: string) => dayMonth.format(new Date(`${date}T00:00:00Z`));
+
+  const openChange = (next: boolean) => {
+    setOpen(next);
+    if (next) {
+      setPlanYear(year);
+      setPlan(null);
+      setError(null);
+    }
+  };
+
+  const calculate = (event: FormEvent) => {
+    event.preventDefault();
+    const days = wholeNumber(remaining);
+    const kept = wholeNumber(summer);
+    setPlan(null);
+    if (days === null || kept === null) return setError(t('leavePlan.invalidNumber'));
+    if (kept > days) return setError(t('leavePlan.summerTooMany'));
+    setError(null);
+    setPlan(planLeave(holidays, { year: planYear, remaining: days, summer: kept, from: dayKey(today), ...(school ? { school: SCHOOL_BREAKS } : {}) }));
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={openChange}>
+      <DialogTrigger asChild>
+        <Button className={`h-auto min-h-10 gap-2 whitespace-normal px-5 font-medium ${green}`}>
+          <Palmtree className="h-4 w-4 shrink-0" />
+          {t('leavePlan.open')}
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-xl overflow-y-auto rounded-lg p-4 sm:p-6">
+        <DialogHeader>
+          <DialogTitle className="text-center">{t('leavePlan.open')}</DialogTitle>
+          <DialogDescription className="text-center">{t('leavePlan.intro')}</DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={calculate} noValidate className="mt-2 flex flex-col items-center gap-5 text-center">
+          <div className="flex flex-col items-center gap-2">
+            <Label htmlFor="leave-plan-year" className="text-lg font-semibold">{t('leavePlan.year')}</Label>
+            <Select value={String(planYear)} onValueChange={(value) => { setPlanYear(Number(value)); setPlan(null); }}>
+              <SelectTrigger id="leave-plan-year" className="w-28"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {years.map((option) => <SelectItem key={option} value={String(option)}>{option}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex flex-col items-center gap-2">
+            <Label htmlFor="leave-plan-remaining" className="text-lg font-semibold">{t('leavePlan.remaining')}</Label>
+            <p id="leave-plan-remaining-hint" className="text-sm italic text-muted-foreground">{t('leavePlan.remainingHint')}</p>
+            <Input
+              id="leave-plan-remaining"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={365}
+              step={1}
+              value={remaining}
+              onChange={(e) => setRemaining(e.target.value)}
+              aria-describedby="leave-plan-remaining-hint"
+              className="w-28 text-center"
+            />
+          </div>
+
+          <div className="flex flex-col items-center gap-2">
+            <Label htmlFor="leave-plan-summer" className="text-lg font-semibold">{t('leavePlan.summer')}</Label>
+            <p id="leave-plan-summer-hint" className="text-sm italic text-muted-foreground">{t('leavePlan.summerHint')}</p>
+            <Input
+              id="leave-plan-summer"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={365}
+              step={1}
+              value={summer}
+              onChange={(e) => setSummer(e.target.value)}
+              aria-describedby="leave-plan-summer-hint"
+              className="w-28 text-center"
+            />
+          </div>
+
+          <div className="flex flex-col items-center gap-1">
+            <div className="flex items-center gap-2">
+              <Checkbox id="leave-plan-school" checked={school} onCheckedChange={(checked) => { setSchool(checked === true); setPlan(null); }} />
+              <Label htmlFor="leave-plan-school" className="text-base font-normal">{t('leavePlan.school')}</Label>
+            </div>
+            {school && `${planYear}-12-31` > SCHOOL_BREAKS_KNOWN_THROUGH && (
+              <p className="text-xs text-muted-foreground">{t('leavePlan.schoolUnknown')}</p>
+            )}
+          </div>
+
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+
+          <Button type="submit" className={`min-h-10 px-8 font-semibold ${green}`}>{t('leavePlan.calculate')}</Button>
+        </form>
+
+        {plan && (
+          <section aria-live="polite" data-testid="leave-plan-result" className="mt-2 border-t border-border pt-4">
+            <h3 className="text-center text-lg font-semibold">{t('leavePlan.result', { year: planYear })}</h3>
+            {plan.periods.length === 0 ? (
+              <p className="mt-2 text-center text-sm text-muted-foreground">{t('leavePlan.noPeriods')}</p>
+            ) : (
+              <ul className="mt-3 space-y-3">
+                {plan.periods.map((period) => (
+                  <li key={period.start} className="rounded-md border border-[hsl(var(--holiday-vacation))]/40 bg-[hsl(var(--holiday-vacation))]/10 p-3">
+                    <p className="flex flex-wrap items-center gap-2 font-medium">
+                      {format(period.start)} – {format(period.finish)}
+                      {period.school && (
+                        <span className="rounded-full bg-[hsl(var(--leave-plan))] px-2 py-0.5 text-xs font-normal text-white">{t('leavePlan.schoolBadge')}</span>
+                      )}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {t('leavePlan.period', { count: period.leaveDates.length, daysOff: period.daysOff })}
+                    </p>
+                    <p className="mt-1 text-sm">{t('leavePlan.leaveOn')} {period.leaveDates.map(format).join(', ')}</p>
+                    <SuggestedLeaveButton holiday={period.holiday} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-3 text-center text-sm">
+              {t('leavePlan.summary', { used: plan.used, summer: plan.summer, left: plan.left })}
+            </p>
+          </section>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

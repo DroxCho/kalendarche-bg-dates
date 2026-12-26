@@ -205,6 +205,29 @@ const en = {
     noHolidays: 'No holidays registered for this day.',
   },
 
+  // Yearly leave planner
+  leavePlan: {
+    open: 'Plan your annual leave',
+    intro: 'Not sure when to take leave? Enter how many days you have left and how many you keep for summer, and we will show how to extend the public holidays.',
+    year: 'Year:',
+    remaining: 'Leave days left:',
+    remainingHint: 'Enter how many leave days you still have to use.',
+    summer: 'Days kept for summer:',
+    summerHint: 'Enter how many leave days you want to use in summer – sea, mountains, trips abroad. They cannot exceed the leave you have left.',
+    school: 'School holidays matter to me too',
+    schoolBadge: 'School holiday',
+    schoolUnknown: 'School holidays after September 2027 have not been announced yet.',
+    calculate: 'Calculate',
+    invalidNumber: 'Enter whole numbers from 0 up.',
+    summerTooMany: 'The days kept for summer cannot exceed the leave you have left.',
+    result: 'Plan for {{year}}',
+    noPeriods: 'With these days there is no suitable week around a holiday before the end of the year.',
+    period: '{{count}} leave days for {{daysOff}} days off in a row',
+    period_one: '{{count}} leave day for {{daysOff}} days off in a row',
+    leaveOn: 'Leave on:',
+    summary: 'Days around holidays: {{used}} · Days for summer: {{summer}} · Unplanned days: {{left}}',
+  },
+
   // Legend
   legend: {
     suggestedLeave: 'Suggested leave',

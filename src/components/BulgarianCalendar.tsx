@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Palmtree } from 'lucide-react';
 import { PlanningLoader } from './PlanningLoader';
+import { LeavePlanDialog } from './LeavePlanDialog';
 import { ViewModeButtons, type CalendarViewMode } from './ViewModeButtons';
 import { Button } from '@/components/ui/button';
 import { CalendarGrid } from './CalendarGrid';
@@ -52,6 +53,7 @@ interface BulgarianCalendarProps {
 export function BulgarianCalendar({ viewMode, setViewMode, planning = false, initialYear }: BulgarianCalendarProps) {
   const { t } = useTranslation();
   const months = useMemo(() => getMonthRange(), []);
+  const planYears = useMemo(() => [...new Set(months.filter(m => months.filter(o => o.year === m.year).length === 12).map(m => m.year))], [months]);
   const currentDate = useCurrentDate();
   const [currentIndex, setCurrentIndex] = useState(() => {
     const now = new Date();
@@ -255,6 +257,12 @@ export function BulgarianCalendar({ viewMode, setViewMode, planning = false, ini
             yearOnly={viewMode === 'year'}
             yearHeading={viewMode === 'year'}
           />
+        </div>
+      )}
+
+      {planning && (
+        <div className="flex justify-center print:hidden">
+          <LeavePlanDialog year={currentMonth.year} years={planYears} />
         </div>
       )}
 

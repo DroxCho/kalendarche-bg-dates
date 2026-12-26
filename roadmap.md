@@ -1,4 +1,5 @@
 # Tasks
+- [x] Leave planner modal: add the “school holidays matter to me” checkbox, using sourced school holiday dates.
 - [x] Add the iPhone app: today, month, day details, own entries on the device, search; checked in Quick view.
 - [ ] Phone sign-in and shared personal data with the website (waits for the phone's backend connection, created at the start of the next request).
 - [ ] Phone: daily wish, English language, reminders for birthdays (after sign-in and shared data).
