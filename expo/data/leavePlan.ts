@@ -97,3 +97,14 @@ export function planLeave(
   periods.sort((a, b) => a.start.localeCompare(b.start));
   return { periods, used: total - kept - budget, summer: kept, left: budget };
 }
+
+/** Every date of the weeks (Monday to Sunday) that a period touches, one week per row. */
+export function previewWeeks(start: string, finish: string): string[][] {
+  const first = time(start);
+  const monday = first - ((new Date(first).getUTCDay() + 6) % 7) * DAY;
+  const weeks: string[][] = [];
+  for (let week = monday; week <= time(finish); week += 7 * DAY) {
+    weeks.push(Array.from({ length: 7 }, (_, i) => key(week + i * DAY)));
+  }
+  return weeks;
+}

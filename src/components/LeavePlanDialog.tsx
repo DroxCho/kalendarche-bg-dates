@@ -11,6 +11,7 @@ import { getAllHolidays } from '@/data/bulgarianHolidays';
 import { planLeave, type LeavePlan } from '@/data/leavePlan';
 import { SCHOOL_BREAKS, SCHOOL_BREAKS_KNOWN_THROUGH } from '@/data/schoolHolidays';
 import { useCurrentDate } from '@/hooks/useCurrentDate';
+import { LeavePlanPreview } from './LeavePlanPreview';
 import { SuggestedLeaveButton } from './SuggestedLeaveButton';
 
 const green = 'bg-[hsl(var(--leave-plan))] text-white hover:bg-[hsl(var(--leave-plan))]/90';
@@ -166,7 +167,10 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
                       {t('leavePlan.period', { count: period.leaveDates.length, daysOff: period.daysOff })}
                     </p>
                     <p className="mt-1 text-sm">{t('leavePlan.leaveOn')} {period.leaveDates.map(format).join(', ')}</p>
-                    <SuggestedLeaveButton holiday={period.holiday} />
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <SuggestedLeaveButton holiday={period.holiday} className="mt-0" />
+                      <LeavePlanPreview period={period} label={`${format(period.start)} – ${format(period.finish)}`} />
+                    </div>
                   </li>
                 ))}
               </ul>

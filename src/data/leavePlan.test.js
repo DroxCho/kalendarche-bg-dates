@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { planLeave } from './leavePlan';
+import { planLeave, previewWeeks } from './leavePlan';
 import { getVacationSuggestions } from './vacationSuggestions';
 
 const holiday = date => ({ date, name: 'Празник', type: 'national', nonWorking: true });
@@ -42,5 +42,17 @@ describe('yearly leave plan', () => {
       ['2026-12-19', '2026-12-27', 3, false],
     ]);
     expect(plan({ remaining: 9, summer: 0 }).periods.map(p => [p.start, p.school])).toEqual([['2026-04-25', false], ['2026-12-19', false]]);
+  });
+});
+
+describe('leave preview weeks', () => {
+  test('a period inside one week shows that week, Monday to Sunday', () => {
+    expect(previewWeeks('2027-02-01', '2027-02-02')).toEqual([
+      ['2027-02-01', '2027-02-02', '2027-02-03', '2027-02-04', '2027-02-05', '2027-02-06', '2027-02-07'],
+    ]);
+  });
+  test('a period across two weeks shows both weeks as two rows', () => {
+    const weeks = previewWeeks('2027-04-03', '2027-04-11');
+    expect(weeks.map(week => [week[0], week[6]])).toEqual([['2027-03-29', '2027-04-04'], ['2027-04-05', '2027-04-11']]);
   });
 });
