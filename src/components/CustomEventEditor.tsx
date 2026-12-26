@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { DateField } from './DateField';
 import { Switch } from '@/components/ui/switch';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Palmtree, Plus, Trash2, Edit2, Check, X, Clock } from 'lucide-react';
+import { Cross, Palmtree, Plus, Trash2, Edit2, Check, X, Clock } from 'lucide-react';
 import { CustomEvent, CustomEventInput, DEFAULT_LEAVE_TYPE, LEAVE_TYPES, LeaveType, normalizeLeaveType } from '@/hooks/useCustomEvents';
 import { CUSTOM_EVENT_COLORS, LEAVE_TYPE_SECTION_BORDER } from './customEventColors';
 import { cn } from '@/lib/utils';
@@ -21,10 +21,10 @@ interface CustomEventEditorProps {
 }
 
 // `save` and `toggle` colour the form's save button and "all day" switch to match the chosen type.
-const LEAVE_TYPE_STYLES: Record<LeaveType, { label: string; radio: string; chip: string; save: string; toggle: string }> = {
-  paid: { label: 'text-green-600', radio: 'border-green-600 text-green-600', chip: 'bg-green-500/20 text-green-600', save: 'bg-green-600 hover:bg-green-600/90', toggle: 'data-[state=checked]:bg-green-600' },
-  sick: { label: 'text-purple-600', radio: 'border-purple-600 text-purple-600', chip: 'bg-purple-500/20 text-purple-600', save: 'bg-purple-600 hover:bg-purple-600/90', toggle: 'data-[state=checked]:bg-purple-600' },
-  unpaid: { label: 'text-red-600', radio: 'border-red-600 text-red-600', chip: 'bg-red-500/20 text-red-600', save: 'bg-red-600 hover:bg-red-600/90', toggle: 'data-[state=checked]:bg-red-600' },
+const LEAVE_TYPE_STYLES: Record<LeaveType, { label: string; radio: string; chip: string; save: string; toggle: string; bar: string }> = {
+  paid: { label: 'text-green-600', radio: 'border-green-600 text-green-600', chip: 'bg-green-500/20 text-green-600', save: 'bg-green-600 hover:bg-green-600/90', toggle: 'data-[state=checked]:bg-green-600', bar: '' },
+  sick: { label: 'text-purple-600', radio: 'border-purple-600 text-purple-600', chip: 'bg-purple-500/20 text-purple-600', save: 'bg-purple-600 hover:bg-purple-600/90', toggle: 'data-[state=checked]:bg-purple-600', bar: 'bg-purple-600' },
+  unpaid: { label: 'text-red-600', radio: 'border-red-600 text-red-600', chip: 'bg-red-500/20 text-red-600', save: 'bg-red-600 hover:bg-red-600/90', toggle: 'data-[state=checked]:bg-red-600', bar: 'bg-red-600' },
 };
 
 const emptyForm = (date: string): CustomEventInput => ({
@@ -153,7 +153,9 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
       <div className={cn("flex gap-2 mb-3", compact && events.length === 0 && !isAdding ? "flex-col items-start" : "items-center justify-between flex-wrap")}>
         <div className="min-w-0">
           <h4 className="date-dialog-heading text-sm font-medium flex items-center gap-2 text-green-600">
-            <Palmtree className="h-4 w-4" />
+            {sectionType === 'sick'
+              ? <Cross data-testid="leave-section-icon" data-icon="cross" className="h-4 w-4 text-purple-600" />
+              : <Palmtree data-testid="leave-section-icon" data-icon="palm" className="h-4 w-4" />}
             {t('customEvents.title')}
           </h4>
         </div>
@@ -177,7 +179,12 @@ export function CustomEventEditor({ date, events, onAdd, onUpdate, onDelete, com
               <div key={event.id}>{renderForm()}</div>
             ) : (
               <div key={event.id} data-testid="saved-leave-row" className="flex items-start gap-2 rounded-lg border border-green-500/30 p-2">
-                <span className={cn('mt-1 h-full min-h-[28px] w-1 rounded-full', CUSTOM_EVENT_COLORS[event.color].bar)} />
+                <span data-testid="saved-leave-bar" className={cn('relative mt-1 h-full min-h-[28px] w-1 overflow-hidden rounded-full', CUSTOM_EVENT_COLORS[event.color].bar)}>
+                  {/* The lower half names the leave type, like the stripe on the calendar bars. */}
+                  {LEAVE_TYPE_STYLES[normalizeLeaveType(event.leaveType)].bar && (
+                    <span data-testid="saved-leave-bar-type" className={cn('absolute inset-x-0 bottom-0 h-1/2', LEAVE_TYPE_STYLES[normalizeLeaveType(event.leaveType)].bar)} />
+                  )}
+                </span>
                 <div className="flex-1 min-w-0">
                   <p className="date-dialog-heading text-sm font-medium truncate text-[hsl(var(--holiday-vacation))]">{event.title}</p>
                   <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
