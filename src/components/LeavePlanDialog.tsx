@@ -138,7 +138,10 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
         </form>
 
         {plan && (
-          <section aria-live="polite" data-testid="leave-plan-result" className="mt-2 border-t border-border pt-4">
+          <section aria-live="polite" data-testid="leave-plan-result" className="mt-2">
+            <p data-testid="leave-plan-summary" className="mb-4 rounded-lg border border-[hsl(var(--leave-plan))]/35 bg-[hsl(var(--leave-plan))]/5 p-4 text-center text-sm font-medium dark:border-emerald-400/35">
+              {t('leavePlan.summary', { used: plan.used, summer: plan.summer, left: plan.left })}
+            </p>
             <h3 className="text-center text-lg font-semibold">{t('leavePlan.result', { year: planYear })}</h3>
             {plan.periods.length === 0 ? (
               <p className="mt-2 text-center text-sm opacity-80">{t('leavePlan.noPeriods')}</p>
@@ -161,9 +164,6 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
                 ))}
               </ul>
             )}
-            <p className="mt-3 text-center text-sm">
-              {t('leavePlan.summary', { used: plan.used, summer: plan.summer, left: plan.left })}
-            </p>
           </section>
         )}
       </DialogContent>
