@@ -41,4 +41,10 @@ describe('leave suggestions around official holidays', () => {
     expect(result).toEqual(['2026-04-27', '2026-04-28', '2026-04-29']);
     expect(new Set(result).size).toBe(result.length);
   });
+  test('each variant spans the days off around its leave dates: long first, then the short ones', () => {
+    const ideas = date => getHolidaysForDate(date).filter(h => h.type === 'vacation').map(h => [h.vacationVariant, ...h.vacationRange]);
+    expect(ideas('2026-12-22')).toEqual([[0, '2026-12-19', '2027-01-03'], [1, '2026-12-19', '2026-12-28']]);
+    expect(ideas('2026-12-30')).toEqual([[0, '2026-12-19', '2027-01-03'], [2, '2026-12-24', '2027-01-03']]);
+    expect(ideas('2026-03-02')).toEqual([[0, '2026-02-28', '2026-03-08']]);
+  });
 });

@@ -25,6 +25,8 @@ export interface CustomEvent {
   endTime?: string | undefined;   // HH:MM
   color: CustomEventColor;
   leaveType?: LeaveType | undefined;
+  /** Display-only, on leave-suggestion bars: 0 for the long (or only) break, 1, 2… for its shorter alternatives. */
+  suggestionVariant?: number | undefined;
 }
 
 export interface CustomEventInput {

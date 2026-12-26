@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { translateHolidayName } from '@/data/holidayTranslations';
 import type { LeaveCellSegment } from '@/data/leaveDisplayRanges';
-import { CUSTOM_EVENT_COLORS, LEAVE_TYPE_STRIPE } from './customEventColors';
+import { CUSTOM_EVENT_COLORS, LEAVE_TYPE_STRIPE, suggestionVariantStripe } from './customEventColors';
 
 export function LeaveCellBars({ segments, date, compact = false, onSuggestionClick }: {
   segments: (LeaveCellSegment | null)[];
@@ -31,6 +31,7 @@ export function LeaveCellBars({ segments, date, compact = false, onSuggestionCli
         className={cn('flex items-center gap-1 text-white leading-none overflow-hidden', compact ? 'h-2.5 px-0.5 text-[6px]' : 'h-5 px-1 text-[10px]',
           suggestion ? 'holiday-vacation' : (CUSTOM_EVENT_COLORS[event.color] ?? CUSTOM_EVENT_COLORS.blue).bar,
           !suggestion && !compact && LEAVE_TYPE_STRIPE[event.leaveType ?? 'paid'],
+          suggestion && suggestionVariantStripe(event.suggestionVariant, compact),
           isStart && 'rounded-l-sm', isEnd && 'rounded-r-sm', afterOther && 'border-l-2 border-card',
           open && 'cursor-pointer hover:brightness-110 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring')}
         {...(open ? {
@@ -45,7 +46,7 @@ export function LeaveCellBars({ segments, date, compact = false, onSuggestionCli
             }
           },
         } : {})}
-        title={title} data-testid={suggestion ? 'suggested-leave-bar' : 'saved-leave-bar'} data-date={date} data-range-id={event.id} data-leave-type={suggestion ? undefined : event.leaveType ?? 'paid'}>
+        title={title} data-testid={suggestion ? 'suggested-leave-bar' : 'saved-leave-bar'} data-date={date} data-range-id={event.id} data-variant={suggestion ? event.suggestionVariant ?? 0 : undefined} data-leave-type={suggestion ? undefined : event.leaveType ?? 'paid'}>
         {isStart && <><Palmtree className={cn('shrink-0', compact ? 'h-2 w-2' : 'h-2.5 w-2.5')} /><span className="truncate">{title}{!event.allDay && event.startTime ? ` ${event.startTime}` : ''}</span></>}
       </div>;
     })}

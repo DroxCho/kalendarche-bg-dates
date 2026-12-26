@@ -29,7 +29,7 @@ export function getLeaveCellSegments(dates: (string | null)[], events: CustomEve
     const rowDates = dates.slice(row, row + 7);
     const ranges = events.map(event => ({ event, indices: rowDates.flatMap((date, i) => date && event.startDate <= date && event.endDate >= date ? [i] : []) }))
       .filter(range => range.indices.length > 0)
-      .sort((a, b) => (a.indices[0] ?? 0) - (b.indices[0] ?? 0) || a.event.id.localeCompare(b.event.id));
+      .sort((a, b) => (a.indices[0] ?? 0) - (b.indices[0] ?? 0) || (a.event.suggestionVariant ?? 0) - (b.event.suggestionVariant ?? 0) || a.event.id.localeCompare(b.event.id));
     const placed = assignLanes(ranges.map(range => ({ ...range, from: range.indices[0] ?? 0, to: range.indices[range.indices.length - 1] ?? 0 })));
     const laneCount = Math.max(0, ...placed.map(range => range.lane + 1));
     rowDates.forEach((_, i) => {
@@ -77,7 +77,9 @@ export function getSuggestedLeaveDisplayEvents(holidays: Holiday[], savedLeave: 
     const lastDate = dates[dates.length - 1];
     if (!firstDate || !lastDate) continue;
     const id = `suggestion:${dates.join(',')}`;
-    ranges.set(id, { id, title: holiday.name, startDate: firstDate, endDate: lastDate, allDay: true, color: 'green' });
+    // The bar covers the whole break: the leave dates and the days off beside them.
+    const [startDate, endDate] = holiday.vacationRange ?? [firstDate, lastDate];
+    ranges.set(id, { id, title: holiday.name, startDate, endDate, allDay: true, color: 'green', suggestionVariant: holiday.vacationVariant ?? 0 });
   }
   return [...ranges.values()].flatMap(range => {
     const uncovered: CustomEvent[] = [];

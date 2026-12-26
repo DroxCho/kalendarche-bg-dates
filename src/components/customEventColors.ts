@@ -14,3 +14,18 @@ export const LEAVE_TYPE_STRIPE: Record<LeaveType, string> = {
   sick: 'shadow-[inset_0_-5px_0_0_var(--color-purple-600)]',
   unpaid: 'shadow-[inset_0_-5px_0_0_var(--color-red-600)]',
 };
+
+/** Lower stripe naming a shorter alternative inside a long leave suggestion: first yellow, second turquoise, then colours the calendar uses nowhere else. The long break keeps the plain bar. */
+const SUGGESTION_VARIANT_STRIPES = [
+  { full: 'shadow-[inset_0_-5px_0_0_var(--color-yellow-400)]', compact: 'shadow-[inset_0_-3px_0_0_var(--color-yellow-400)]' },
+  { full: 'shadow-[inset_0_-5px_0_0_var(--color-cyan-300)]', compact: 'shadow-[inset_0_-3px_0_0_var(--color-cyan-300)]' },
+  { full: 'shadow-[inset_0_-5px_0_0_var(--color-pink-400)]', compact: 'shadow-[inset_0_-3px_0_0_var(--color-pink-400)]' },
+  { full: 'shadow-[inset_0_-5px_0_0_var(--color-lime-300)]', compact: 'shadow-[inset_0_-3px_0_0_var(--color-lime-300)]' },
+  { full: 'shadow-[inset_0_-5px_0_0_var(--color-indigo-300)]', compact: 'shadow-[inset_0_-3px_0_0_var(--color-indigo-300)]' },
+] as const;
+
+export function suggestionVariantStripe(variant: number | undefined, compact = false): string {
+  if (!variant) return '';
+  const stripe = SUGGESTION_VARIANT_STRIPES[(variant - 1) % SUGGESTION_VARIANT_STRIPES.length];
+  return stripe ? stripe[compact ? 'compact' : 'full'] : '';
+}

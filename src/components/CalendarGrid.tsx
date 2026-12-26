@@ -4,7 +4,7 @@ import { BULGARIAN_DAYS, getHolidaysForDate, hasNonWorkingHoliday, Holiday } fro
 import { translateHolidayName } from '@/data/holidayTranslations';
 import { cn } from '@/lib/utils';
 import { HolidayModal } from './HolidayModal';
-import { CUSTOM_EVENT_COLORS, LEAVE_TYPE_STRIPE } from './customEventColors';
+import { CUSTOM_EVENT_COLORS, LEAVE_TYPE_STRIPE, suggestionVariantStripe } from './customEventColors';
 import { useCustomEventsContext } from '@/hooks/useCustomEventsContext';
 import { HolidayType } from './HolidayFilter';
 import { Leaf, StickyNote, Flag, Cross, Star, Flower2, Cake, Heart, Palmtree } from 'lucide-react';
@@ -64,6 +64,7 @@ type CustomEventSegData = {
   afterOther?: boolean;
   isEnd: boolean;
   isSuggestion: boolean;
+  variant: number;
 };
 
 function getDaysInMonth(year: number, month: number): number {
@@ -289,7 +290,7 @@ export function CalendarGrid({
       const inRow = assignLanes(ranges
         .filter(rg => rg.from <= rowEnd && rg.to >= rowStart)
         .map(rg => ({ ev: rg.ev, from: Math.max(rg.from, rowStart), to: Math.min(rg.to, rowEnd) }))
-        .sort((a, b) => a.from - b.from || a.to - b.to || a.ev.id.localeCompare(b.ev.id)))
+        .sort((a, b) => a.from - b.from || (a.ev.suggestionVariant ?? 0) - (b.ev.suggestionVariant ?? 0) || a.to - b.to || a.ev.id.localeCompare(b.ev.id)))
         .filter(rg => rg.lane < 4);
       const maxSlot = Math.max(0, ...inRow.map(rg => rg.lane + 1));
       for (let c = rowStart; c <= rowEnd; c++) {
@@ -316,6 +317,7 @@ export function CalendarGrid({
             afterOther: c === segFrom && c > rowStart && !!byCell[c - 1]?.[slot],
             isEnd: c === segTo,
             isSuggestion: rg.ev.id.startsWith('suggestion:'),
+            variant: rg.ev.suggestionVariant ?? 0,
           };
         }
       });
@@ -513,6 +515,7 @@ export function CalendarGrid({
                       'custom-event-bar',
                       seg.isSuggestion ? 'holiday-vacation' : color.bar,
                       !seg.isSuggestion && LEAVE_TYPE_STRIPE[seg.leaveType],
+                      seg.isSuggestion && suggestionVariantStripe(seg.variant),
                       seg.isStart ? 'rounded-l-sm' : 'rounded-l-none',
                       seg.afterOther && 'border-l-2 border-card',
                       seg.isEnd ? 'rounded-r-sm' : 'rounded-r-none',
@@ -522,6 +525,7 @@ export function CalendarGrid({
                     data-date={dateString}
                     data-range-id={seg.eventId}
                     data-leave-type={seg.isSuggestion ? undefined : seg.leaveType}
+                    data-variant={seg.isSuggestion ? seg.variant : undefined}
                   >
                     {seg.isStart && (
                       <>

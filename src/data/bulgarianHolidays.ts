@@ -12,6 +12,8 @@ export interface Holiday {
   description?: string | undefined;
   descriptionEn?: string;
   vacationDates?: string[]; // Working dates belonging to the same leave suggestion
+  vacationRange?: [string, string]; // Whole break of the suggestion: its leave dates plus the days off around them
+  vacationVariant?: number; // 0: the long (or only) suggestion; 1, 2…: the shorter alternatives inside a long one
   sourceUrl?: string;
 }
 
