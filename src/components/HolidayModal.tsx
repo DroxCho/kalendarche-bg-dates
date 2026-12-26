@@ -216,10 +216,9 @@ export function HolidayModal({
     ? suggestions
     : [...holidays.filter(holiday => holiday.type !== 'vacation'), ...suggestions].filter(holiday => !isSuggestedLeaveFullySaved(holiday, customEventsCtx?.customEvents ?? []));
   const leaveFirst = leaveEvents.length > 0;
-  const orderedHolidays = leaveFirst ? visibleHolidays : [
-    ...visibleHolidays.filter(holiday => holiday.type === 'vacation'),
-    ...visibleHolidays.filter(holiday => holiday.type !== 'vacation'),
-  ];
+  // Leave suggestions come first; saved leave follows them, then the holidays of the day.
+  const shownSuggestions = visibleHolidays.filter(holiday => holiday.type === 'vacation');
+  const orderedHolidays = [...shownSuggestions, ...visibleHolidays.filter(holiday => holiday.type !== 'vacation')];
   const leaveEditor = customEventsCtx ? (
     <CustomEventEditor
       compact
@@ -244,7 +243,7 @@ export function HolidayModal({
         </DialogHeader>
         
         <div className="space-y-4 mt-4">
-          {leaveFirst && leaveEditor}
+          {leaveFirst && shownSuggestions.length === 0 && leaveEditor}
           {visibleHolidays.length === 0 ? (
             <p className="text-muted-foreground text-center py-4">
               {t(planning ? 'holidays.noLeaveSuggestion' : 'holidays.noHolidays')}
@@ -252,6 +251,7 @@ export function HolidayModal({
           ) : (
             orderedHolidays.map((holiday, index) => (
               <Fragment key={index}>
+              {leaveFirst && shownSuggestions.length > 0 && index === shownSuggestions.length && leaveEditor}
               <div
                 className={cn(
                   "p-4 rounded-lg border",
@@ -325,6 +325,7 @@ export function HolidayModal({
               </Fragment>
             ))
           )}
+          {leaveFirst && shownSuggestions.length > 0 && orderedHolidays.length === shownSuggestions.length && leaveEditor}
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
