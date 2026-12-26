@@ -146,7 +146,7 @@ export function WeekView(props: WeekViewProps) {
 
   return (
     <div className="animate-fade-in space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-center gap-3">
         <Button variant="outline" size="icon" onClick={handlePrev} className="h-10 w-10 shrink-0">
           <ChevronLeft className="h-5 w-5" />
         </Button>
