@@ -29,3 +29,12 @@ export function suggestionVariantStripe(variant: number | undefined, compact = f
   const stripe = SUGGESTION_VARIANT_STRIPES[(variant - 1) % SUGGESTION_VARIANT_STRIPES.length];
   return stripe ? stripe[compact ? 'compact' : 'full'] : '';
 }
+
+/** The same variant colours as a lower border, for suggestion cards outside the calendar grid. */
+const SUGGESTION_VARIANT_BORDERS = ['border-b-yellow-400', 'border-b-cyan-300', 'border-b-pink-400', 'border-b-lime-300', 'border-b-indigo-300'] as const;
+
+export function suggestionVariantBorder(variant: number | undefined): string {
+  if (!variant) return '';
+  const border = SUGGESTION_VARIANT_BORDERS[(variant - 1) % SUGGESTION_VARIANT_BORDERS.length];
+  return border ? `border-b-4 ${border}` : '';
+}

@@ -16,6 +16,21 @@ export function holidaysNear(first: string, last: string, lookup: (date: string)
   return result;
 }
 
+/** Every leave suggestion whose whole break covers the date, the long one before its shorter variants. */
+export function suggestionsCovering(date: string, lookup: (date: string) => Holiday[]): Holiday[] {
+  const found = new Map<string, Holiday>();
+  for (const holiday of holidaysNear(date, date, lookup)) {
+    if (holiday.type !== 'vacation') continue;
+    const dates = [...(holiday.vacationDates ?? [holiday.date])].sort();
+    const [start, end] = holiday.vacationRange ?? [dates[0] ?? holiday.date, dates[dates.length - 1] ?? holiday.date];
+    if (start > date || end < date) continue;
+    const key = dates.join(',');
+    // Prefer the record stored on this very date, so its own details are shown.
+    if (!found.has(key) || holiday.date === date) found.set(key, holiday);
+  }
+  return [...found.values()].sort((a, b) => (a.vacationVariant ?? 0) - (b.vacationVariant ?? 0) || a.date.localeCompare(b.date));
+}
+
 export interface LeaveCellSegment {
   event: CustomEvent;
   isStart: boolean;

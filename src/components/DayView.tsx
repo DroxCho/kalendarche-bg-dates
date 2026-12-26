@@ -20,6 +20,8 @@ import { ShareButtons } from './ShareButtons';
 import { CustomEventEditor } from './CustomEventEditor';
 import { NamedayDetails } from './NamedayDetails';
 import { SuggestedLeaveButton } from './SuggestedLeaveButton';
+import { suggestionsCovering } from '@/data/leaveDisplayRanges';
+import { suggestionVariantBorder } from './customEventColors';
 import { useCustomEventsContext } from '@/hooks/useCustomEventsContext';
 import { CalendarNote } from '@/hooks/useCalendarNotes';
 import { Birthday } from '@/hooks/useBirthdays';
@@ -113,7 +115,14 @@ export function DayView(props: DayViewProps) {
   const ds = formatDateString(focusDate);
 
   const allHolidays = getHolidaysForDate(ds);
-  const holidays = activeFilters.length === 0 ? [] : allHolidays.filter(h => activeFilters.includes(h.type));
+  const shown = activeFilters.length === 0 ? [] : allHolidays.filter(h => activeFilters.includes(h.type));
+  // A suggestion is stored on its leave dates only; show it on every day of its break, as the bars in the other views do.
+  const suggestions = activeFilters.includes('vacation') ? suggestionsCovering(ds, getHolidaysForDate) : [];
+  const firstSuggestion = shown.findIndex(h => h.type === 'vacation');
+  const others = shown.filter(h => h.type !== 'vacation');
+  const insertAt = firstSuggestion === -1 ? others.length : firstSuggestion;
+  const holidays = [...others.slice(0, insertAt), ...suggestions, ...others.slice(insertAt)];
+  const hasVariants = suggestions.some(h => (h.vacationVariant ?? 0) > 0);
   const hasNonWorking = !props.suggestionsOnly && hasNonWorkingHoliday(ds);
   const dayNotes = notes[ds] || [];
   const dayBirthdays = birthdays.filter(b => b.month === focusDate.getMonth() + 1 && b.day === focusDate.getDate());
@@ -174,6 +183,7 @@ export function DayView(props: DayViewProps) {
             return (
               <div
                 key={idx}
+                {...(holiday.type === 'vacation' ? { 'data-testid': 'day-suggestion', 'data-variant': holiday.vacationVariant ?? 0 } : {})}
                 className={cn(
                   'p-4 rounded-lg border flex items-start gap-3',
                   holiday.type === 'national' && 'bg-[hsl(var(--holiday-national))]/10 border-[hsl(var(--holiday-national))]/30',
@@ -183,12 +193,14 @@ export function DayView(props: DayViewProps) {
                   holiday.type === 'fasting' && 'bg-[hsl(var(--holiday-fasting))]/10 border-[hsl(var(--holiday-fasting))]/30',
                   holiday.type === 'vacation' && 'bg-[hsl(var(--holiday-vacation))]/10 border-[hsl(var(--holiday-vacation))]/30',
                   holiday.type === 'nonworking' && 'bg-[hsl(var(--holiday-nonworking))]/10 border-[hsl(var(--holiday-nonworking))]/30',
+                  holiday.type === 'vacation' && suggestionVariantBorder(holiday.vacationVariant),
                 )}
               >
                 <Icon className={cn('w-5 h-5 mt-0.5 shrink-0', holidayTextColor[holiday.type])} />
                 <div className="flex-1 min-w-0">
                   <h3 className={cn('font-semibold', holidayTextColor[holiday.type])}>{translateHolidayName(holiday.name, i18n.language)}</h3>
                   <span data-testid="day-holiday-badge" className={cn('inline-block text-xs capitalize px-2 py-0.5 rounded-full mt-1', holidayTextColor[holiday.type], holidayBadgeBg[holiday.type])}>{t(`holidays.${holiday.type}`)}</span>
+                  {holiday.type === 'vacation' && hasVariants && <span data-testid="day-suggestion-variant" className={cn('inline-block text-xs px-2 py-0.5 rounded-full mt-1 ml-1', holidayTextColor[holiday.type], holidayBadgeBg[holiday.type])}>{t((holiday.vacationVariant ?? 0) > 0 ? 'leavePlan.variantPart' : 'leavePlan.variantCombined')}</span>}
                   {desc && <p data-testid="day-holiday-description" className={cn('text-sm mt-2 leading-relaxed', holidayTextColor[holiday.type])}>{desc}</p>}
                   <NamedayDetails holiday={holiday} language={i18n.language} textClassName={holidayTextColor[holiday.type]} />
                   {holiday.type === 'vacation' && <SuggestedLeaveButton holiday={holiday} />}
