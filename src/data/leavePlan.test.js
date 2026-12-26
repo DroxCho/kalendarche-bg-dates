@@ -45,6 +45,30 @@ describe('yearly leave plan', () => {
   });
 });
 
+describe('neighbouring holiday weeks', () => {
+  // 2027: Good Friday 30 April, Easter Monday 3 May, 4 May (for 1 May), St George 6 May.
+  const days = ['2027-04-30', '2027-05-03', '2027-05-04', '2027-05-06'].map(holiday);
+  const all = [...days, ...getVacationSuggestions(days, 2027, 2027)];
+  test('offers the joined break first, then the two weeks, counting the days once', () => {
+    const result = planLeave(all, { year: 2027, remaining: 20, summer: 0 });
+    expect(result.periods.map(p => [p.variant, p.start, p.finish, p.leaveDates.length, p.daysOff])).toEqual([
+      ['combined', '2027-04-24', '2027-05-09', 6, 16],
+      ['part', '2027-04-24', '2027-05-04', 4, 11],
+      ['part', '2027-04-30', '2027-05-09', 2, 10],
+    ]);
+    expect(result.periods[0].leaveDates).toEqual(['2027-04-26', '2027-04-27', '2027-04-28', '2027-04-29', '2027-05-05', '2027-05-07']);
+    expect(result.used).toBe(6);
+  });
+  test('without enough days for both weeks there is no joined variant', () => {
+    const result = planLeave(all, { year: 2027, remaining: 3, summer: 0 });
+    expect(result.periods.map(p => [p.variant, p.leaveDates])).toEqual([[undefined, ['2027-05-05', '2027-05-07']]]);
+  });
+  test('the calendar lists the joined suggestion before the weekly one on the same date', () => {
+    const onDay = all.filter(h => h.type === 'vacation' && h.date === '2027-05-05').map(h => h.vacationDates.length);
+    expect(onDay).toEqual([6, 2]);
+  });
+});
+
 describe('leave preview weeks', () => {
   test('a period inside one week shows that week, Monday to Sunday', () => {
     expect(previewWeeks('2027-02-01', '2027-02-02')).toEqual([

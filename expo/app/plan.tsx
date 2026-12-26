@@ -195,10 +195,17 @@ export default function PlanScreen() {
             {plan.periods.map((period) => {
               const missing = missingLeaveDates(period.leaveDates, personal.leave);
               return (
-                <View key={period.start} style={sectionSurface(suggestion)} className="gap-stack rounded-card p-inset">
+                <View key={period.leaveDates.join()} style={sectionSurface(suggestion)} className="gap-stack rounded-card p-inset">
                   <Text style={{ color: text }} className="text-[17px] font-semibold">
                     {rangeLabel(period.start, period.finish)}
                   </Text>
+                  {period.variant ? (
+                    <View style={{ borderColor: green, borderWidth: 1 }} className="self-start rounded-full px-[10px] py-[3px]">
+                      <Text style={{ color: text }} className="text-[13px]">
+                        {period.variant === "combined" ? "Вариант: една дълга почивка" : "Вариант: отделно"}
+                      </Text>
+                    </View>
+                  ) : null}
                   {period.school ? (
                     <View style={{ backgroundColor: green }} className="self-start rounded-full px-[10px] py-[3px]">
                       <Text style={{ color: onKind }} className="text-[13px]">

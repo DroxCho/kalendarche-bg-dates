@@ -10,6 +10,8 @@ export interface LeavePlanPeriod {
   daysOff: number;
   /** Falls in a school holiday; set only when school holidays are taken into account. */
   school: boolean;
+  /** 'combined' joins the neighbouring periods listed after it ('part') into one break; their days count once. */
+  variant?: 'combined' | 'part';
 }
 
 export interface LeavePlan {
@@ -60,8 +62,9 @@ export function planLeave(
     if (holiday.type !== 'vacation') continue;
     const leaveDates = [...new Set(holiday.vacationDates ?? [holiday.date])].sort();
     const first = leaveDates[0];
-    if (!first || seen.has(first)) continue;
-    seen.add(first);
+    const id = leaveDates.join(',');
+    if (!first || seen.has(id)) continue;
+    seen.add(id);
     for (const date of leaveDates) suggested.add(date);
     if (first.startsWith(`${year}-`)) add(holiday, leaveDates);
   }
@@ -81,20 +84,32 @@ export function planLeave(
     }, leaveDates);
   }
 
-  candidates.sort((a, b) =>
+  // A combined suggestion holds the same days as its weeks: plan the weeks, then offer it as a variant.
+  const contains = (whole: LeavePlanPeriod, part: LeavePlanPeriod) =>
+    whole.leaveDates.length > part.leaveDates.length && part.leaveDates.every(date => whole.leaveDates.includes(date));
+  const combined = candidates.filter(whole => candidates.some(part => contains(whole, part)));
+  const single = candidates.filter(candidate => !combined.includes(candidate));
+
+  single.sort((a, b) =>
     Number(b.school) - Number(a.school) ||
     b.daysOff / b.leaveDates.length - a.daysOff / a.leaveDates.length ||
     a.leaveDates.length - b.leaveDates.length ||
     a.start.localeCompare(b.start));
 
   let budget = total - kept;
-  const periods: LeavePlanPeriod[] = [];
-  for (const candidate of candidates) {
+  let periods: LeavePlanPeriod[] = [];
+  for (const candidate of single) {
     if (candidate.leaveDates.length > budget) continue;
     budget -= candidate.leaveDates.length;
     periods.push(candidate);
   }
-  periods.sort((a, b) => a.start.localeCompare(b.start));
+  for (const whole of combined) {
+    const planned = new Set(periods.flatMap(period => period.leaveDates));
+    if (!whole.leaveDates.every(date => planned.has(date))) continue;
+    periods = periods.map(period => contains(whole, period) ? { ...period, variant: 'part' as const } : period);
+    periods.push({ ...whole, variant: 'combined' });
+  }
+  periods.sort((a, b) => a.start.localeCompare(b.start) || b.leaveDates.length - a.leaveDates.length);
   return { periods, used: total - kept - budget, summer: kept, left: budget };
 }
 

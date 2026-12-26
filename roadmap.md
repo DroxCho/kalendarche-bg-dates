@@ -23,3 +23,4 @@
 - [x] Integrate supplementary information into the calendar and holiday details.
 - [x] Verify fixed and movable dates and the holiday details screen.
 - [x] Add „Преглед“ beside each planned leave period on the website and in the phone app: the weeks of the period, one row per week, with the holiday filters; verified in the browser and Quick view.
+- [x] Offer neighbouring holiday weeks first as one joined break, then as separate variants, in the planner, the calendar and date details on the website and phone; tests and browser check on 2027.

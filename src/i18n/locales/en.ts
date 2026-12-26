@@ -216,6 +216,8 @@ const en = {
     summerHint: 'Enter how many leave days you want to use in summer – sea, mountains, trips abroad. They cannot exceed the leave you have left.',
     school: 'School holidays matter to me too',
     schoolBadge: 'School holiday',
+    variantCombined: 'Option: one long break',
+    variantPart: 'Option: separately',
     preview: 'Preview',
     previewTitle: 'Leave preview',
     leaveDay: 'Leave',

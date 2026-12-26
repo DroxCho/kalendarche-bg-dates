@@ -10,32 +10,61 @@ export function getVacationSuggestions(holidays: Holiday[], firstYear: number, l
   const isOff = (date: Date) => date.getUTCDay() === 0 || date.getUTCDay() === 6 || official.has(dateKey(date));
   const result: Holiday[] = [];
   const end = new Date(Date.UTC(lastYear + 1, 0, 1));
-
   const firstDay = new Date(Date.UTC(firstYear, 0, 1));
+  const plural = (count: number) => count === 1 ? 'ден' : 'дни';
+  type Week = { working: Date[]; start: Date; finish: Date };
+
+  const emit = (working: Date[], description: string, descriptionEn: string) => {
+    const vacationDates = working.map(dateKey);
+    for (const date of working) {
+      result.push({ date: dateKey(date), name: 'Предложение за отпуск', type: 'vacation', vacationDates, description, descriptionEn });
+    }
+  };
+  // Weeks joined only by days off form one long break: offered first, then each week on its own.
+  const flush = (chain: Week[]) => {
+    const first = chain[0];
+    const last = chain[chain.length - 1];
+    if (!first || !last) return;
+    if (chain.length > 1) {
+      const working = chain.flatMap(week => week.working);
+      const total = Math.round((last.finish.getTime() - first.start.getTime()) / 86400000) + 1;
+      emit(working,
+        `${working.length} ${plural(working.length)} отпуска за ${total} последователни дни почивка (${dateKey(first.start)} – ${dateKey(last.finish)}). Обединен вариант: свързва съседните празнични седмици в една дълга почивка. Предложение за стандартна работна седмица понеделник–петък, не официален почивен ден.`,
+        `${working.length} day(s) of leave for ${total} consecutive days off (${dateKey(first.start)} – ${dateKey(last.finish)}). Combined option: joins the neighbouring holiday weeks into one long break. Suggested for a Monday–Friday workweek; not an official non-working day.`);
+    }
+    for (const { working, start, finish } of chain) {
+      const total = Math.round((finish.getTime() - start.getTime()) / 86400000) + 1;
+      emit(working,
+        `${working.length} ${plural(working.length)} отпуска за цяла свободна седмица и ${total} последователни дни почивка (${dateKey(start)} – ${dateKey(finish)}). Предложение за стандартна работна седмица понеделник–петък, не официален почивен ден.`,
+        `${working.length} day(s) of leave to complete a full week off and get ${total} consecutive days off (${dateKey(start)} – ${dateKey(finish)}). Suggested for a Monday–Friday workweek; not an official non-working day.`);
+    }
+  };
+
+  let chain: Week[] = [];
   const firstMonday = shift(firstDay, -((firstDay.getUTCDay() + 6) % 7));
   for (let monday = firstMonday; monday < end; monday = shift(monday, 7)) {
-    const working: Date[] = [];
+    const weekdays: Date[] = [];
     let hasOfficialWeekday = false;
     for (let offset = 0; offset < 5; offset++) {
       const day = shift(monday, offset);
       if (official.has(dateKey(day))) hasOfficialWeekday = true;
-      else working.push(day);
+      else weekdays.push(day);
     }
-    if (!hasOfficialWeekday || working.length === 0 || working.length > 4) continue;
+    if (!hasOfficialWeekday || weekdays.length === 0 || weekdays.length > 4) continue;
     let start = monday;
     while (isOff(shift(start, -1))) start = shift(start, -1);
     let finish = shift(monday, 6);
     while (isOff(shift(finish, 1))) finish = shift(finish, 1);
-    const total = Math.round((finish.getTime() - start.getTime()) / 86400000) + 1;
-    for (const date of working) {
-      if (date < firstDay || date >= end) continue;
-      result.push({
-        date: dateKey(date), name: 'Предложение за отпуск', type: 'vacation',
-        vacationDates: working.filter(day => day >= firstDay && day < end).map(dateKey),
-        description: `${working.length} ${working.length === 1 ? 'ден' : 'дни'} отпуска за цяла свободна седмица и ${total} последователни дни почивка (${dateKey(start)} – ${dateKey(finish)}). Предложение за стандартна работна седмица понеделник–петък, не официален почивен ден.`,
-        descriptionEn: `${working.length} day(s) of leave to complete a full week off and get ${total} consecutive days off (${dateKey(start)} – ${dateKey(finish)}). Suggested for a Monday–Friday workweek; not an official non-working day.`,
-      });
+    const working = weekdays.filter(day => day >= firstDay && day < end);
+    const firstWorking = working[0];
+    if (!firstWorking) continue;
+    const previous = chain[chain.length - 1];
+    if (previous && shift(firstWorking, -1) > previous.finish) {
+      flush(chain);
+      chain = [];
     }
+    chain.push({ working, start, finish });
   }
+  flush(chain);
   return result;
 }

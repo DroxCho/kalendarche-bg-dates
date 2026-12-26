@@ -156,9 +156,12 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
             ) : (
               <ul className="mt-3 space-y-3">
                 {plan.periods.map((period) => (
-                  <li key={period.start} className="rounded-md border border-[hsl(var(--holiday-vacation))]/40 bg-[hsl(var(--holiday-vacation))]/10 p-3">
+                  <li key={period.leaveDates.join()} data-variant={period.variant} className="rounded-md border border-[hsl(var(--holiday-vacation))]/40 bg-[hsl(var(--holiday-vacation))]/10 p-3">
                     <p className="flex flex-wrap items-center gap-2 font-medium">
                       {format(period.start)} – {format(period.finish)}
+                      {period.variant && (
+                        <span className="rounded-full border border-[hsl(var(--leave-plan))] px-2 py-0.5 text-xs font-normal dark:border-emerald-400">{t(period.variant === 'combined' ? 'leavePlan.variantCombined' : 'leavePlan.variantPart')}</span>
+                      )}
                       {period.school && (
                         <span className="rounded-full bg-[hsl(var(--leave-plan))] px-2 py-0.5 text-xs font-normal text-white">{t('leavePlan.schoolBadge')}</span>
                       )}

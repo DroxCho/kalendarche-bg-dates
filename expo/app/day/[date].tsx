@@ -30,12 +30,15 @@ export default function DayScreen() {
   const mine = entriesOn(personal, key);
 
   const holidays = holidaysOn(key);
-  const idea = holidays.find((h) => h.type === "vacation");
-  const missing = missingLeaveDates(idea?.vacationDates ?? [], personal.leave);
+  // A date can belong to a joined break and to its own week: both are offered, the joined one first.
+  const ideas = holidays
+    .filter((h) => h.type === "vacation")
+    .map((idea) => ({ idea, missing: missingLeaveDates(idea.vacationDates ?? [], personal.leave) }))
+    .filter(({ missing }) => missing.length > 0);
   const rest = holidays.filter((h) => h.type !== "vacation");
   const add = (kind: PersonalKind) => router.push({ pathname: "/add", params: { kind, date: key } });
 
-  const saveIdea = () => {
+  const saveIdea = (missing: string[]) => {
     const undo = addLeave(toRanges(missing));
     success();
     toast.show({ message: "Отпуската е записана", action: { label: "Отмени", onPress: undo } });
@@ -110,8 +113,8 @@ export default function DayScreen() {
         <Numeral dayKey={key} size={56} style={{ textAlign: "center" }} />
       </View>
 
-      {idea && missing.length > 0 ? (
-        <View style={sectionSurface(color("vacation"))} className="mt-inset gap-item rounded-card p-inset">
+      {ideas.map(({ idea, missing }) => (
+        <View key={(idea.vacationDates ?? []).join()} style={sectionSurface(color("vacation"))} className="mt-inset gap-item rounded-card p-inset">
           <View className="flex-row items-start gap-item">
             <KindIcon type="vacation" size={22} />
             <View className="flex-1">
@@ -123,11 +126,11 @@ export default function DayScreen() {
               </Text>
             </View>
           </View>
-          <Button onPress={saveIdea} tint={color("vacation")}>
+          <Button onPress={() => saveIdea(missing)} tint={color("vacation")}>
             Запиши в моята отпуска
           </Button>
         </View>
-      ) : null}
+      ))}
 
       {own
         .filter((s) => s.rows.length > 0)
