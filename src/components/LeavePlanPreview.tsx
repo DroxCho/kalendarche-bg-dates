@@ -83,7 +83,7 @@ export function LeavePlanPreview({ period, label }: { period: LeavePlanPeriod; l
                         (idx === 6 || (nonWorking && !weekend)) && 'bg-[hsl(var(--day-sunday-bg))]',
                       )}
                     >
-                      <div className="mb-2 flex items-baseline justify-between">
+                      <div className="mb-2 flex h-10 items-start justify-between">
                         <div className="flex flex-col">
                           <span className={cn(
                             'text-[11px] font-medium uppercase tracking-wide',
