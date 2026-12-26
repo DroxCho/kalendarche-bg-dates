@@ -25,6 +25,8 @@ export const FILTER_ORDER: HolidayType[] = ["national", "orthodox", "nameday", "
 // The website's own section colors and icons: palm for leave, cake for birthdays.
 /** Saved leave, the light green of the website. */
 export const leaveColor = { light: "#16a34a", dark: "#4ade80" };
+// The dark green of the yearly leave planner, as on the website.
+export const leavePlanColor = { light: "#135335", dark: "#1e6745" };
 /** Kinds of leave with the website's names and colors: paid green, sick purple, unpaid red. */
 export const leaveTypes = {
   paid: { label: "Платен годишен", ...leaveColor },

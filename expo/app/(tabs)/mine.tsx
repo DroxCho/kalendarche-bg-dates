@@ -7,7 +7,7 @@ import { useNow } from "@/components/native";
 import { AccountButton, AddButton, FloatingAddButton } from "@/components/calendar/AddButton";
 import { Button } from "@/components/ui/Button";
 import { dayAndMonth, dayKey, longDate, rangeLabel } from "@/lib/calendar";
-import { leaveColor, leaveTypes, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
+import { leaveColor, leavePlanColor, leaveTypes, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
 import { readable, useIsTablet } from "@/lib/layout";
 import { type LeaveType, normalizeLeaveType } from "@/lib/leave";
 import { leaveDayCount, type PersonalKind, usePersonal, type YearlyEntry } from "@/lib/personal";
@@ -94,6 +94,9 @@ export default function MineScreen() {
                 {p.account ? "Профил" : "Вход"}
               </Text>
             </Pressable>
+            <Button onPress={() => router.push("/plan")} tint={leavePlanColor[scheme]} className="mt-stack">
+              Планирай годишната си отпуска
+            </Button>
           </View>
         }
         ListEmptyComponent={
