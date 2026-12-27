@@ -34,10 +34,18 @@ describe('fasting entries in the right-hand holiday list', () => {
 
   test('keeps other holidays and the daily calendar fasting entries unchanged', () => {
     const sidebar = getSidebarHolidays(all, 2026, 11);
-    expect(sidebar.filter(h => h.type !== 'fasting')).toEqual(
-      all.filter(h => h.date.startsWith('2026-12') && h.type !== 'fasting')
+    const kept = h => h.type !== 'fasting' && h.type !== 'vacation';
+    expect(sidebar.filter(kept)).toEqual(
+      all.filter(h => h.date.startsWith('2026-12') && kept(h))
         .sort((a, b) => a.date.localeCompare(b.date)),
     );
     expect(getHolidaysForDate('2026-12-18').some(h => h.name === 'Коледен пост')).toBe(true);
+  });
+
+  test('lists a suggested leave date once when a long break and a shorter one both offer it', () => {
+    expect(all.filter(h => h.type === 'vacation' && h.date === '2027-04-26').length).toBe(2);
+    const dates = month => getSidebarHolidays(all, 2027, month).filter(h => h.type === 'vacation').map(h => h.date);
+    expect(dates(3)).toEqual(['2027-04-26', '2027-04-27', '2027-04-28', '2027-04-29']);
+    expect(dates(4)).toEqual(['2027-05-05', '2027-05-07', '2027-05-25', '2027-05-26', '2027-05-27', '2027-05-28']);
   });
 });

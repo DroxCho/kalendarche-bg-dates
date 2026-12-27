@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getAllHolidays, BULGARIAN_MONTHS, Holiday } from '@/data/bulgarianHolidays';
 import { translateHolidayName } from '@/data/holidayTranslations';
+import { withoutRepeatedSuggestions } from '@/data/sidebarHolidays';
 import { Flag, Cross, Star, Leaf, Flower2, Palmtree } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { HolidayType } from './HolidayFilter';
@@ -34,7 +35,7 @@ export function MonthHolidayList({ year, month, activeFilters }: MonthHolidayLis
   const isEnglish = i18n.language === 'en';
 
   const holidays = useMemo(() => {
-    const all = getAllHolidays();
+    const all = withoutRepeatedSuggestions(getAllHolidays());
     const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
     return all
       .filter(h => h.date.startsWith(prefix) && activeFilters.includes(h.type))
