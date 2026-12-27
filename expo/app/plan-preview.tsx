@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon, KindIcon } from "@/components/calendar/KindIcon";
 import { Numeral } from "@/components/calendar/Numeral";
+import { WeekGrid } from "@/components/calendar/WeekGrid";
 import { previewWeeks } from "@/data/leavePlan";
 import { isIntermediateFastingDay } from "@/data/sidebarHolidays";
 import { type HolidayType, holidaysOn, isRestDay, rangeLabel, weekdayName, weekLabel } from "@/lib/calendar";
@@ -26,6 +27,9 @@ export default function PlanPreviewScreen() {
   const [filters, setFilters] = useState<HolidayType[]>(FILTER_ORDER);
   const all = filters.length === FILTER_ORDER.length;
   const showLeave = filters.includes("vacation");
+  // The sheet is narrower than the window on a tablet, so the layout follows the sheet's own width.
+  const [width, setWidth] = useState(0);
+  const grid = width >= 680;
 
   const chip = (label: string, checked: boolean, fill: string, onPress: () => void, type?: HolidayType) => (
     <Pressable
@@ -60,7 +64,7 @@ export default function PlanPreviewScreen() {
   );
 
   return (
-    <View className="flex-1 bg-background">
+    <View className="flex-1 bg-background" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <FlatList
         testID="leave-plan-preview"
         contentInsetAdjustmentBehavior="automatic"
@@ -68,13 +72,25 @@ export default function PlanPreviewScreen() {
         keyExtractor={(week) => week[0] ?? ""}
         ListHeaderComponent={header}
         ItemSeparatorComponent={() => <View className="h-[32px]" />}
-        contentContainerStyle={[readable, { padding: space.margin, paddingBottom: insets.bottom + 32 }]}
+        contentContainerStyle={[grid ? null : readable, { padding: space.margin, paddingBottom: insets.bottom + 32 }]}
         renderItem={({ item: week }) => (
           <View testID="leave-plan-preview-week" className="gap-stack">
             <Text accessibilityRole="header" className="text-[17px] font-semibold text-foreground">
               {weekLabel(week[0] ?? start)}
             </Text>
-            {week.map((key) => {
+            {/* Wide enough for seven columns: the week as the website's preview draws it, the leave as one bar. */}
+            {grid ? (
+              <WeekGrid
+                days={week}
+                shows={(h) => filters.includes(h.type === "nonworking" ? "national" : h.type)}
+                tinted={(key) => showLeave && key >= start && key <= finish}
+                bars={(key) => (showLeave && leave.has(key) ? [{ id: "leave", color: color("vacation"), label: "Отпуск", icon: <Icon sf="palm" color={onKind} size={14} />, testID: "leave-plan-preview-leave" }] : [])}
+                minHeight={180}
+                shortNames={width < 900}
+                cellTestID={(key) => `leave-plan-preview-day-${key}`}
+              />
+            ) : null}
+            {(grid ? [] : week).map((key) => {
               const every = holidaysOn(key);
               const holidays = every.filter((h) => filters.includes(h.type) && h.type !== "vacation" && !isIntermediateFastingDay(h));
               const fasting = filters.includes("fasting") && every.some((h) => h.type === "fasting");

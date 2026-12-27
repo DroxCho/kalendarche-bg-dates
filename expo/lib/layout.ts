@@ -26,3 +26,7 @@ export function useColumns(minWidth: number, gap: number = space.item, margin: n
   const columns = Math.max(1, Math.floor((inner + gap) / (minWidth + gap)));
   return { columns, width: (inner - gap * (columns - 1)) / columns };
 }
+
+/** Landscape tablets and wider: there a week is seven columns side by side, as on the website. */
+export const WIDE_WIDTH = 900;
+export const useIsWide = () => useWindowDimensions().width >= WIDE_WIDTH;

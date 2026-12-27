@@ -3,15 +3,16 @@ import { useMemo, useState } from "react";
 import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
 
 import { DayRow } from "@/components/calendar/DayRow";
-import { Icon, KindIcon } from "@/components/calendar/KindIcon";
+import { Icon, KindIcon, LeaveIcon } from "@/components/calendar/KindIcon";
+import { type GridBar, WeekGrid } from "@/components/calendar/WeekGrid";
 import { useNow } from "@/components/native";
 import { AccountButton, AddButton, FloatingAddButton } from "@/components/calendar/AddButton";
 import { BULGARIAN_DAYS, type Holiday, type HolidayType } from "@/data/bulgarianHolidays";
 import { getSidebarHolidays } from "@/data/sidebarHolidays";
 import { allHolidays, dayKey, FIRST_MONTH, holidaysOn, isRestDay, LAST_MONTH, monthTitle } from "@/lib/calendar";
 import { tick } from "@/lib/haptics";
-import { FILTER_ORDER, kinds, leaveColor, leaveTypes, useKindColor } from "@/lib/kinds";
-import { readable, useIsTablet } from "@/lib/layout";
+import { FILTER_ORDER, kinds, leaveColor, leaveTypes, onKind, personalColors, useKindColor } from "@/lib/kinds";
+import { readable, useIsTablet, useIsWide } from "@/lib/layout";
 import { leaveTypeOn } from "@/lib/leave";
 import { entriesOn, hasEntries, usePersonal } from "@/lib/personal";
 import { useTabInsets } from "@/lib/tabInsets";
@@ -25,6 +26,7 @@ const two = (n: number) => String(n).padStart(2, "0");
 export default function MonthScreen() {
   const c = useThemeColors();
   const tablet = useIsTablet();
+  const wide = useIsWide();
   const scheme = useAppColorScheme();
   const color = useKindColor();
   const pad = useTabInsets();
@@ -62,8 +64,8 @@ export default function MonthScreen() {
   };
   const toggle = (type: HolidayType) => setActive((a) => (a.includes(type) ? a.filter((t) => t !== type) : [...a, type]));
 
-  const header = (
-    <View>
+  const title = (
+    <View style={wide ? readable : undefined}>
       <View className="flex-row items-center gap-stack px-margin">
         <AccountButton />
         <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: tablet ? 34 : 30, lineHeight: 44, color: c.foreground }} className={tablet ? "flex-1" : "flex-1 text-center"} numberOfLines={1}>
@@ -102,14 +104,45 @@ export default function MonthScreen() {
           <Icon sf="chevron.right" color={c.primary} size={20} />
         </Pressable>
       </View>
+    </View>
+  );
 
-      <View className="mt-stack flex-row px-stack">
-        {BULGARIAN_DAYS.map((d, i) => (
-          <Text key={d} style={{ color: i > 4 ? c.primary : c.mutedForeground }} className="flex-1 text-center text-[13px]">
-            {d}
-          </Text>
-        ))}
-      </View>
+  const weekdays = (
+    <View className={wide ? "mt-stack flex-row" : "mt-stack flex-row px-stack"}>
+      {BULGARIAN_DAYS.map((d, i) => (
+        <Text key={d} style={{ color: i > 4 ? c.primary : c.mutedForeground }} className="flex-1 text-center text-[13px]">
+          {d}
+        </Text>
+      ))}
+    </View>
+  );
+
+  const filterChips = (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: wide ? 0 : 20, gap: 8, paddingTop: 12, paddingBottom: 12 }}>
+      {FILTER_ORDER.map((type) => {
+        const on = active.includes(type);
+        return (
+          <Pressable
+            key={type}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: on }}
+            accessibilityLabel={kinds[type].label}
+            onPress={() => toggle(type)}
+            style={{ opacity: on ? 1 : 0.5 }}
+            className="min-h-[44px] flex-row items-center gap-inline rounded-full bg-secondary px-item active:opacity-60"
+          >
+            <KindIcon type={type} size={15} />
+            <Text className="text-[15px] text-foreground">{kinds[type].label}</Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+
+  const header = (
+    <View>
+      {title}
+      {weekdays}
       <View className="px-stack">
         {weeks.map((week, r) => (
           <View key={r} className="flex-row">
@@ -163,27 +196,78 @@ export default function MonthScreen() {
         ))}
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 8, paddingTop: 12, paddingBottom: 12 }}>
-        {FILTER_ORDER.map((type) => {
-          const on = active.includes(type);
-          return (
-            <Pressable
-              key={type}
-              accessibilityRole="switch"
-              accessibilityState={{ checked: on }}
-              accessibilityLabel={kinds[type].label}
-              onPress={() => toggle(type)}
-              style={{ opacity: on ? 1 : 0.5 }}
-              className="min-h-[44px] flex-row items-center gap-inline rounded-full bg-secondary px-item active:opacity-60"
-            >
-              <KindIcon type={type} size={15} />
-              <Text className="text-[15px] text-foreground">{kinds[type].label}</Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      {filterChips}
     </View>
   );
+
+  // Landscape tablets: the month as the website draws it, cells that name their holidays beside the month's list.
+  if (wide) {
+    const barsOn = (key: string): GridBar[] => {
+      const leaveType = leaveTypeOn(key, personal.leave);
+      if (leaveType) {
+        const other = leaveType !== "paid";
+        return [
+          {
+            id: `saved-${leaveType}`,
+            color: leaveColor[scheme],
+            label: other ? leaveTypes[leaveType].label : "Отпуска",
+            stripe: other ? leaveTypes[leaveType].light : undefined,
+            icon: other ? <LeaveIcon type={leaveType} color={leaveTypes[leaveType].light} outline={onKind} size={14} /> : <Icon sf="palm" color={onKind} size={14} />,
+            testID: `leave-bar-${leaveType}`,
+          },
+        ];
+      }
+      if (!active.includes("vacation") || !holidaysOn(key).some((h) => h.type === "vacation")) return [];
+      return [{ id: "suggested", color: color("vacation"), label: "Предложение", icon: <Icon sf="palm" color={onKind} size={14} />, testID: "suggested-bar" }];
+    };
+    const iconsOn = (key: string) => {
+      const mine = entriesOn(personal, key);
+      return [
+        ...(mine.birthdays.length ? [{ id: "b", sf: "birthday.cake.fill" as const, android: "cake" as const, tint: personalColors.birthday[scheme], text: "" }] : []),
+        ...(mine.anniversaries.length ? [{ id: "a", sf: "heart.fill" as const, android: "favorite" as const, tint: personalColors.anniversary[scheme], text: "" }] : []),
+        ...(mine.notes.length ? [{ id: "n", sf: "note.text" as const, android: "sticky_note_2" as const, tint: personalColors.note[scheme], text: "" }] : []),
+      ];
+    };
+    return (
+      <View className="flex-1 flex-row bg-background">
+        <ScrollView className="flex-1" contentInsetAdjustmentBehavior="automatic" contentContainerStyle={[pad, { paddingLeft: 20 }]}>
+          {title}
+          {filterChips}
+          {weekdays}
+          <View testID="month-grid" className="mt-inline">
+            {weeks.map((week, r) => (
+              // Each row's top line sits on the one above, so the grid has single lines.
+              <View key={r} style={r ? { marginTop: -1 } : undefined}>
+                <WeekGrid
+                  days={week}
+                  today={today}
+                  shows={shows}
+                  bars={barsOn}
+                  entries={iconsOn}
+                  minHeight={104}
+                  max={3}
+                  compact
+                  onPress={(key) => router.push({ pathname: "/day/[date]", params: { date: key } })}
+                />
+              </View>
+            ))}
+          </View>
+        </ScrollView>
+        <FlatList
+          style={{ width: 360, flexGrow: 0 }}
+          contentInsetAdjustmentBehavior="automatic"
+          data={rows}
+          keyExtractor={(r) => r.key}
+          ListHeaderComponent={<Text accessibilityRole="header" className="px-margin pb-item text-[22px] font-semibold text-foreground">Празници</Text>}
+          ListEmptyComponent={<Text className="px-margin py-group text-[15px] text-muted-foreground">Няма празници за избраните видове през този месец.</Text>}
+          ItemSeparatorComponent={() => <View className="h-[8px]" />}
+          renderItem={({ item }) => <DayRow dayKey={item.key} holidays={item.holidays} />}
+          contentContainerStyle={pad}
+        />
+        <FloatingAddButton offset={0} />
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-background">

@@ -1,16 +1,17 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 
 import { AccountButton, AddButton, FloatingAddButton } from "@/components/calendar/AddButton";
 import { Icon, KindIcon, LeaveIcon } from "@/components/calendar/KindIcon";
 import { Numeral } from "@/components/calendar/Numeral";
+import { type GridBar, WeekGrid } from "@/components/calendar/WeekGrid";
 import { useNow } from "@/components/native";
 import { isIntermediateFastingDay } from "@/data/sidebarHolidays";
 import { addDays, dayAndMonth, dayKey, FIRST_DAY, holidaysOn, LAST_DAY, weekdayName, weekLabel, weekStart } from "@/lib/calendar";
 import { tick } from "@/lib/haptics";
 import { leaveColor, leaveTypes, onKind, personalColors, sectionSurface, useKindColor } from "@/lib/kinds";
-import { readable, useIsTablet } from "@/lib/layout";
+import { readable, useIsTablet, useIsWide } from "@/lib/layout";
 import { leaveTypeOn } from "@/lib/leave";
 import { entriesOn, usePersonal, yearsOn } from "@/lib/personal";
 import { useTabInsets } from "@/lib/tabInsets";
@@ -21,6 +22,8 @@ const MAX_HOLIDAYS = 4;
 export default function WeekScreen() {
   const c = useThemeColors();
   const tablet = useIsTablet();
+  const wide = useIsWide();
+  const { height } = useWindowDimensions();
   const scheme = useAppColorScheme();
   const color = useKindColor();
   const pad = useTabInsets();
@@ -62,8 +65,37 @@ export default function WeekScreen() {
     setStart(next);
   };
 
+  const ownOn = (key: string) => {
+    const mine = entriesOn(personal, key);
+    return [
+      ...mine.birthdays.map((b) => ({ id: `b${b.id}`, sf: "birthday.cake.fill" as const, android: "cake" as const, tint: personalColors.birthday[scheme], text: `${b.name}${yearsOn(b, key) ? ` (${yearsOn(b, key)})` : ""}` })),
+      ...mine.anniversaries.map((a) => ({ id: `a${a.id}`, sf: "heart.fill" as const, android: "favorite" as const, tint: personalColors.anniversary[scheme], text: `${a.name}${yearsOn(a, key) ? ` (${yearsOn(a, key)})` : ""}` })),
+      ...mine.notes.map((n) => ({ id: `n${n.id}`, sf: "note.text" as const, android: "sticky_note_2" as const, tint: personalColors.note[scheme], text: n.text })),
+    ];
+  };
+
+  // Saved leave, or the suggestion for a day without it; the same bar on neighbouring days joins into one.
+  const barsOn = (key: string): GridBar[] => {
+    const leaveType = leaveTypeOn(key, personal.leave);
+    if (leaveType) {
+      const other = leaveType !== "paid";
+      return [
+        {
+          id: `saved-${leaveType}`,
+          color: leaveColor[scheme],
+          label: other ? leaveTypes[leaveType].label : "Отпуска",
+          stripe: other ? leaveTypes[leaveType].light : undefined,
+          icon: other ? <LeaveIcon type={leaveType} color={leaveTypes[leaveType].light} outline={onKind} size={14} /> : <Icon sf="palm" color={onKind} size={14} />,
+          testID: `leave-bar-${leaveType}`,
+        },
+      ];
+    }
+    if (!holidaysOn(key).some((h) => h.type === "vacation")) return [];
+    return [{ id: "suggested", color: color("vacation"), label: "Предложение", icon: <Icon sf="palm" color={onKind} size={14} />, testID: "suggested-bar" }];
+  };
+
   const header = (
-    <View className="px-margin pb-item">
+    <View style={wide ? readable : undefined} className="px-margin pb-item">
       <View className="flex-row items-center gap-stack">
         <AccountButton onOpen={() => (away.current = true)} style={{ top: -6 }} />
         <Text accessibilityRole="header" style={{ fontFamily: display, fontSize: 26, lineHeight: 32, color: c.foreground }} className={tablet ? "flex-1" : "flex-1 text-center"}>
@@ -105,6 +137,32 @@ export default function WeekScreen() {
     </View>
   );
 
+  // Landscape tablets: the week as seven columns, like the website's weekly calendar.
+  if (wide) {
+    return (
+      <View className="flex-1 bg-background">
+        <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={pad}>
+          {header}
+          <View className="px-margin">
+            <WeekGrid
+              testID="week-grid"
+              days={days}
+              today={today}
+              bars={barsOn}
+              entries={ownOn}
+              minHeight={Math.max(320, height - pad.paddingTop - pad.paddingBottom - 150)}
+              onPress={(key) => {
+                away.current = true;
+                router.push({ pathname: "/day/[date]", params: { date: key } });
+              }}
+            />
+          </View>
+        </ScrollView>
+        <FloatingAddButton offset={-6} onOpen={() => (away.current = true)} />
+      </View>
+    );
+  }
+
   return (
     <View className="flex-1 bg-background">
       <FlatList
@@ -124,13 +182,8 @@ export default function WeekScreen() {
           const leaveType = leaveTypeOn(key, personal.leave);
           const saved = leaveType !== null;
           const suggested = !saved && all.some((h) => h.type === "vacation");
-          const mine = entriesOn(personal, key);
           const isToday = key === today;
-          const own = [
-            ...mine.birthdays.map((b) => ({ id: `b${b.id}`, sf: "birthday.cake.fill" as const, android: "cake" as const, tint: personalColors.birthday[scheme], text: `${b.name}${yearsOn(b, key) ? ` (${yearsOn(b, key)})` : ""}` })),
-            ...mine.anniversaries.map((a) => ({ id: `a${a.id}`, sf: "heart.fill" as const, android: "favorite" as const, tint: personalColors.anniversary[scheme], text: `${a.name}${yearsOn(a, key) ? ` (${yearsOn(a, key)})` : ""}` })),
-            ...mine.notes.map((n) => ({ id: `n${n.id}`, sf: "note.text" as const, android: "sticky_note_2" as const, tint: personalColors.note[scheme], text: n.text })),
-          ];
+          const own = ownOn(key);
           return (
             <Pressable
               accessibilityRole="button"
