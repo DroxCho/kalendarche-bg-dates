@@ -234,7 +234,7 @@ export function HolidayModal({
     return next >= new Date(2025, 11, 1) && next <= new Date(2028, 0, 31);
   };
   const step = (delta: number) => { if (canStep(delta)) onDateChange?.(neighbour(delta)); };
-  // Today sits before the arrow that leads towards it: the right one when today is ahead, the left one when it is behind.
+  // Today sits between the arrows, on the side that leads towards it: after the left arrow or before the right one.
   const todayOffset = today.getTime() - new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   const todayButton = (
     <Button variant="secondary" size="sm" data-testid="dialog-today" onClick={() => onDateChange?.(today)} className="h-10 shrink-0 gap-1.5 bg-emerald-100 text-emerald-700 border-2 border-emerald-700 hover:bg-emerald-200 hover:text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-400 dark:hover:bg-emerald-900/60">
@@ -260,12 +260,12 @@ export function HolidayModal({
         <DialogHeader className="items-center sm:text-center">
           <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
             <div className="flex items-center justify-end gap-2">
-            {onDateChange && todayOffset < 0 && todayButton}
             {onDateChange && (
               <Button variant="outline" size="icon" aria-label={t('calendar.previousDay')} disabled={!canStep(-1)} onClick={() => step(-1)} className="h-10 w-10 shrink-0">
                 <ChevronLeft className="h-5 w-5" />
               </Button>
             )}
+            {onDateChange && todayOffset < 0 && todayButton}
             </div>
             <DialogTitle data-testid="dialog-date" data-on-leave={onLeave} className={cn("date-dialog-heading flex items-center gap-2 text-sm", onLeave && "text-green-600 dark:text-green-400")}>
               {onLeave ? <Palmtree className="h-5 w-5" /> : <Calendar className="h-5 w-5 text-primary" />}
