@@ -1,7 +1,9 @@
 import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
 
+import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
+import { Glass, hasLiquidGlass } from "./Glass";
 import { Text } from "./Text";
 
 interface ButtonProps extends Omit<PressableProps, "style"> {
@@ -29,9 +31,31 @@ const textVariantStyles = {
   ghost: "text-primary",
 };
 
+// A 6-digit hex at 15%, the same wash the tinted variant uses elsewhere; other color formats stay clear glass.
+const toned = (color: string) => (/^#[0-9a-f]{6}$/i.test(color) ? `${color}26` : undefined);
+
 export function Button({ variant = "default", tint, children, className, style, ...props }: ButtonProps) {
   // 8-digit hex: the tint at 15% behind a tinted label, solid behind a default one.
   const fill = tint && variant !== "ghost" ? { backgroundColor: variant === "tinted" ? `${tint}26` : tint } : undefined;
+  const colors = useThemeColors();
+  // iOS and iPadOS 26: the system's Liquid Glass capsule, filled with the color for a main action and lightly toned for a
+  // secondary one. The press feedback is the glass's own; opacity on the button would make the glass disappear.
+  if (hasLiquidGlass() && variant !== "ghost") {
+    const accent = tint ?? colors.primary;
+    return (
+      <Pressable accessibilityRole="button" className={cn("min-h-[44px]", className)} style={style} {...props}>
+        <Glass
+          interactive={!props.disabled}
+          tint={variant === "default" ? accent : toned(accent)}
+          style={{ flexGrow: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12 }}
+        >
+          <Text className={textVariantStyles[variant]} style={tint && variant !== "default" ? { color: tint } : undefined}>
+            {children}
+          </Text>
+        </Glass>
+      </Pressable>
+    );
+  }
   return (
     <Pressable
       accessibilityRole="button"

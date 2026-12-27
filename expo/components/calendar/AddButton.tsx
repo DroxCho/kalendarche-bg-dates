@@ -7,7 +7,13 @@ import { usePersonal } from "@/lib/personal";
 import { tabAction } from "@/lib/tabs";
 import { space, useThemeColors } from "@/lib/theme";
 
+import { Glass, hasLiquidGlass } from "@/components/ui/Glass";
+
 import { Icon } from "./KindIcon";
+
+// iOS and iPadOS 26 draw the round buttons as Liquid Glass; everywhere else they keep the app's soft fill.
+const round = "h-[44px] w-[44px] items-center justify-center rounded-full";
+const circle = { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" } as const;
 
 /** Room in a tab's title row for the "+" that {@link FloatingAddButton} pins over it, so the title never runs under the button. */
 export function AddButton() {
@@ -24,6 +30,8 @@ export function FloatingAddButton({ offset = 0, onOpen }: { offset?: number; onO
   const insets = useSafeAreaInsets();
   // On tablets the same action is a tab beside Search.
   if (useIsTablet()) return null;
+  const glass = hasLiquidGlass();
+  const icon = <Icon sf="plus" android="add" color={c.primary} size={22} />;
   return (
     <Pressable
       accessibilityRole="button"
@@ -33,9 +41,15 @@ export function FloatingAddButton({ offset = 0, onOpen }: { offset?: number; onO
         router.push(tabAction.href);
       }}
       style={{ position: "absolute", top: insets.top + space.inset + offset, right: space.margin, borderColor: c.border }}
-      className="h-[44px] w-[44px] items-center justify-center rounded-full border-hairline bg-secondary active:opacity-60"
+      className={glass ? round : `${round} border-hairline bg-secondary active:opacity-60`}
     >
-      <Icon sf="plus" android="add" color={c.primary} size={22} />
+      {glass ? (
+        <Glass interactive style={circle}>
+          {icon}
+        </Glass>
+      ) : (
+        icon
+      )}
     </Pressable>
   );
 }
@@ -49,6 +63,8 @@ export function AccountButton({ onOpen, style }: { onOpen?: () => void; style?: 
   const { account } = usePersonal();
   // On tablets sign-in stays in the row under the "Моите записи" title.
   if (useIsTablet()) return null;
+  const glass = hasLiquidGlass();
+  const icon = <Icon sf={account ? "person.fill" : "person"} android="person" color={c.primary} size={22} />;
   return (
     <Pressable
       accessibilityRole="button"
@@ -58,9 +74,15 @@ export function AccountButton({ onOpen, style }: { onOpen?: () => void; style?: 
         router.push("/account");
       }}
       style={[{ borderColor: c.border }, style]}
-      className="h-[44px] w-[44px] items-center justify-center rounded-full border-hairline bg-secondary active:opacity-60"
+      className={glass ? round : `${round} border-hairline bg-secondary active:opacity-60`}
     >
-      <Icon sf={account ? "person.fill" : "person"} android="person" color={c.primary} size={22} />
+      {glass ? (
+        <Glass interactive style={circle}>
+          {icon}
+        </Glass>
+      ) : (
+        icon
+      )}
     </Pressable>
   );
 }

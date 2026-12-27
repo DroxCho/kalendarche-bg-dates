@@ -4,6 +4,7 @@ import { SymbolView } from "expo-symbols";
 import { Platform, Pressable, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Glass, hasLiquidGlass } from "@/components/ui/Glass";
 import { useAppColorScheme, useThemeColors } from "@/lib/theme";
 import { useToastClearance } from "@/lib/toast-clearance";
 
@@ -95,10 +96,11 @@ export function FloatingTabBar({
             maxWidth: "100%",
           }}
         >
-          <View
+          {/* iPadOS 26: the capsule is Liquid Glass, like the system bar on iPhone; elsewhere it keeps its own frosted fill. */}
+          <Glass
             accessibilityRole="tablist"
             style={[
-              glass,
+              hasLiquidGlass() ? null : glass,
               {
                 flexDirection: "row",
                 height: BAR_HEIGHT,
@@ -188,7 +190,7 @@ export function FloatingTabBar({
                 </Pressable>
               );
             })}
-          </View>
+          </Glass>
           {action ? (
             <Pressable
               accessibilityRole="button"
