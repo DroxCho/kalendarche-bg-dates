@@ -114,16 +114,21 @@ export function nextLeaveSuggestion(from: string): Holiday | null {
   return best;
 }
 
+/** A leave idea's identity (its leave dates), its whole break and which variant it is: 0 for the long or only one. */
+export function leaveIdeaSpan(h: Holiday) {
+  const dates = [...(h.vacationDates ?? [h.date])].sort();
+  const [start, end] = h.vacationRange ?? [dates[0] ?? h.date, dates[dates.length - 1] ?? h.date];
+  return { id: dates.join(","), start, end, variant: h.vacationVariant ?? 0 };
+}
+
 /** Every leave idea whose whole break covers the day, the long one before its shorter variants. An idea is stored on its leave dates only. */
 export function leaveIdeasOn(key: string): Holiday[] {
   const found = new Map<string, Holiday>();
   for (let offset = -14; offset <= 14; offset++) {
     for (const h of holidaysOn(addDays(key, offset))) {
       if (h.type !== "vacation") continue;
-      const dates = [...(h.vacationDates ?? [h.date])].sort();
-      const [start, end] = h.vacationRange ?? [dates[0] ?? h.date, dates[dates.length - 1] ?? h.date];
+      const { id, start, end } = leaveIdeaSpan(h);
       if (start > key || end < key) continue;
-      const id = dates.join(",");
       if (!found.has(id)) found.set(id, h);
     }
   }

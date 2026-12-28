@@ -5,10 +5,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon, KindIcon } from "@/components/calendar/KindIcon";
 import { Numeral } from "@/components/calendar/Numeral";
+import { useSuggestionBars } from "@/components/calendar/leaveBars";
 import { WeekGrid } from "@/components/calendar/WeekGrid";
 import { previewWeeks } from "@/data/leavePlan";
 import { isIntermediateFastingDay } from "@/data/sidebarHolidays";
-import { type HolidayType, holidaysOn, isRestDay, rangeLabel, weekdayName, weekLabel } from "@/lib/calendar";
+import { addDays, type Holiday, type HolidayType, holidaysOn, isRestDay, leaveIdeaSpan, leaveIdeasOn, rangeLabel, weekdayName, weekLabel } from "@/lib/calendar";
 import { tick } from "@/lib/haptics";
 import { FILTER_ORDER, kinds, onKind, sectionSurface, useKindColor } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
@@ -23,7 +24,25 @@ export default function PlanPreviewScreen() {
   const start = params.start ?? "";
   const finish = params.finish ?? start;
   const leave = useMemo(() => new Set((params.leave ?? "").split(",").filter(Boolean)), [params.leave]);
-  const weeks = useMemo(() => (start ? previewWeeks(start, finish) : []), [start, finish]);
+  // A break that has variants is shown whole: the long break and every shorter variant inside it, each as its own bar.
+  const family = useMemo(() => {
+    const found = new Map<string, Holiday>();
+    let from = start;
+    let to = finish;
+    // Twice: the first pass reaches the long break from a short one, the second its other short variants.
+    for (let pass = 0; start && pass < 2; pass++) {
+      for (let key = from; key <= to; key = addDays(key, 1)) for (const idea of leaveIdeasOn(key)) found.set(leaveIdeaSpan(idea).id, idea);
+      for (const idea of found.values()) {
+        const span = leaveIdeaSpan(idea);
+        if (span.start < from) from = span.start;
+        if (span.end > to) to = span.end;
+      }
+    }
+    const ideas = [...found.values()];
+    return ideas.some((idea) => leaveIdeaSpan(idea).variant > 0) ? { ideas, from, to } : null;
+  }, [start, finish]);
+  const ideaBar = useSuggestionBars();
+  const weeks = useMemo(() => (start ? previewWeeks(family?.from ?? start, family?.to ?? finish) : []), [start, finish, family]);
   const [filters, setFilters] = useState<HolidayType[]>(FILTER_ORDER);
   const all = filters.length === FILTER_ORDER.length;
   const showLeave = filters.includes("vacation");
@@ -84,7 +103,15 @@ export default function PlanPreviewScreen() {
                 days={week}
                 shows={(h) => filters.includes(h.type === "nonworking" ? "national" : h.type)}
                 tinted={(key) => showLeave && key >= start && key <= finish}
-                bars={(key) => (showLeave && leave.has(key) ? [{ id: "leave", color: color("vacation"), label: "Отпуск", icon: <Icon sf="palm" color={onKind} size={14} />, testID: "leave-plan-preview-leave" }] : [])}
+                bars={(key) => {
+                  if (!showLeave) return [];
+                  if (!family) return leave.has(key) ? [{ id: "leave", color: color("vacation"), label: "Отпуск", icon: <Icon sf="palm" color={onKind} size={14} />, testID: "leave-plan-preview-leave" }] : [];
+                  return [
+                    ...family.ideas.filter((idea) => leaveIdeaSpan(idea).start <= key && key <= leaveIdeaSpan(idea).end).map(ideaBar),
+                    // The leave days of the previewed period, one outlined chip a day as on the website.
+                    ...(leave.has(key) ? [{ id: `leave-${key}`, color: color("vacation"), label: "Отпуск", outline: true, icon: <Icon sf="palm" color={color("vacation")} size={14} />, testID: "leave-plan-preview-leave" }] : []),
+                  ];
+                }}
                 minHeight={180}
                 shortNames={width < 900}
                 cellTestID={(key) => `leave-plan-preview-day-${key}`}

@@ -4,13 +4,14 @@ import { Pressable, Text, View } from "react-native";
 import { isIntermediateFastingDay } from "@/data/sidebarHolidays";
 import { dayAndMonth, type Holiday, holidaysOn, isRestDay, weekdayName } from "@/lib/calendar";
 import { onKind, useKindColor } from "@/lib/kinds";
+import { barLanes } from "@/lib/lanes";
 import { useThemeColors } from "@/lib/theme";
 
 import { Icon, type AppSymbol, KindIcon } from "./KindIcon";
 import { Numeral } from "./Numeral";
 
 /** A leave bar in a day's cell. Neighbouring days with the same `id` join into one continuous bar, as on the website. */
-export type GridBar = { id: string; color: string; label: string; icon?: ReactNode; stripe?: string | undefined; testID?: string };
+export type GridBar = { id: string; color: string; label: string; icon?: ReactNode; stripe?: string | undefined; testID?: string; /** Drawn as an outline in its color instead of filled. */ outline?: boolean };
 export type GridEntry = { id: string; sf: AppSymbol; android?: Parameters<typeof Icon>[0]["android"]; tint: string; text: string };
 
 type Props = {
@@ -41,7 +42,9 @@ const PAD = 8;
 export function WeekGrid({ days, today, shows, bars, entries, tinted, onPress, minHeight, compact, shortNames, max = 4, testID, cellTestID }: Props) {
   const c = useThemeColors();
   const color = useKindColor();
-  const barsOf = days.map((key) => (key && bars ? bars(key) : []));
+  // Each bar keeps its row across the week, so a long suggestion and its shorter variants read as separate lines.
+  const barsOf = barLanes(days.map((key) => (key && bars ? bars(key) : [])));
+  const named = (i: number) => barsOf[i]?.find((b) => b)?.label;
   return (
     <View testID={testID} style={{ borderColor: c.border }} className="flex-row border-b border-r border-t">
       {days.map((key, i) => {
@@ -75,15 +78,16 @@ export function WeekGrid({ days, today, shows, bars, entries, tinted, onPress, m
                 {compact ? own.slice(0, 3).map((e) => <Icon key={e.id} sf={e.sf} android={e.android} color={e.tint} size={13} />) : null}
               </View>
             </View>
-            {barsOf[i]?.map((bar) => {
-              const joinsPrev = barsOf[i - 1]?.some((b) => b.id === bar.id) ?? false;
-              const joinsNext = barsOf[i + 1]?.some((b) => b.id === bar.id) ?? false;
+            {barsOf[i]?.map((bar, lane) => {
+              if (!bar) return <View key={lane} className="mb-[4px] h-[24px]" />;
+              const joinsPrev = barsOf[i - 1]?.[lane]?.id === bar.id;
+              const joinsNext = barsOf[i + 1]?.[lane]?.id === bar.id;
               return (
                 <View
                   key={bar.id}
                   testID={bar.testID}
                   style={{
-                    backgroundColor: bar.color,
+                    ...(bar.outline ? { borderWidth: 1, borderColor: bar.color } : { backgroundColor: bar.color }),
                     // Joined days reach over the cell's own border, so the bar reads as one piece.
                     marginLeft: joinsPrev ? -(PAD + 1) : -4,
                     marginRight: joinsNext ? -PAD : -4,
@@ -98,7 +102,7 @@ export function WeekGrid({ days, today, shows, bars, entries, tinted, onPress, m
                   {joinsPrev ? null : (
                     <>
                       {bar.icon}
-                      <Text style={{ color: onKind }} className="flex-1 text-[13px]" numberOfLines={1}>
+                      <Text style={{ color: bar.outline ? c.foreground : onKind }} className="flex-1 text-[13px]" numberOfLines={1}>
                         {bar.label}
                       </Text>
                     </>
@@ -138,7 +142,7 @@ export function WeekGrid({ days, today, shows, bars, entries, tinted, onPress, m
             key={key}
             testID={cellTestID?.(key)}
             accessibilityRole="button"
-            accessibilityLabel={`${weekdayName(key)}, ${dayAndMonth(key)}${isToday ? ", днес" : ""}${holidays[0] ? `, ${holidays[0].name}` : ""}${barsOf[i]?.[0] ? `, ${barsOf[i]?.[0]?.label}` : ""}. Отвори деня`}
+            accessibilityLabel={`${weekdayName(key)}, ${dayAndMonth(key)}${isToday ? ", днес" : ""}${holidays[0] ? `, ${holidays[0].name}` : ""}${named(i) ? `, ${named(i)}` : ""}. Отвори деня`}
             onPress={() => onPress(key)}
             style={style}
             className={`${className} active:opacity-70`}

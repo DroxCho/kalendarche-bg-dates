@@ -4,7 +4,8 @@ import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
 
 import { DayRow } from "@/components/calendar/DayRow";
 import { Icon, KindIcon, LeaveIcon } from "@/components/calendar/KindIcon";
-import { type GridBar, WeekGrid } from "@/components/calendar/WeekGrid";
+import { useLeaveBars } from "@/components/calendar/leaveBars";
+import { WeekGrid } from "@/components/calendar/WeekGrid";
 import { useNow } from "@/components/native";
 import { AccountButton, AddButton, FloatingAddButton } from "@/components/calendar/AddButton";
 import { BULGARIAN_DAYS, type Holiday, type HolidayType } from "@/data/bulgarianHolidays";
@@ -38,6 +39,7 @@ export default function MonthScreen() {
   const [active, setActive] = useState<HolidayType[]>(FILTER_ORDER);
   const year = Math.floor(at / 12);
   const month = at % 12;
+  const barsOn = useLeaveBars(active.includes("vacation"));
   const shows = (h: Holiday) => active.includes(h.type === "nonworking" ? "national" : h.type);
 
   const weeks = useMemo(() => {
@@ -202,24 +204,6 @@ export default function MonthScreen() {
 
   // Landscape tablets: the month as the website draws it, cells that name their holidays beside the month's list.
   if (wide) {
-    const barsOn = (key: string): GridBar[] => {
-      const leaveType = leaveTypeOn(key, personal.leave);
-      if (leaveType) {
-        const other = leaveType !== "paid";
-        return [
-          {
-            id: `saved-${leaveType}`,
-            color: leaveColor[scheme],
-            label: other ? leaveTypes[leaveType].label : "Отпуска",
-            stripe: other ? leaveTypes[leaveType].light : undefined,
-            icon: other ? <LeaveIcon type={leaveType} color={leaveTypes[leaveType].light} outline={onKind} size={14} /> : <Icon sf="palm" color={onKind} size={14} />,
-            testID: `leave-bar-${leaveType}`,
-          },
-        ];
-      }
-      if (!active.includes("vacation") || !holidaysOn(key).some((h) => h.type === "vacation")) return [];
-      return [{ id: "suggested", color: color("vacation"), label: "Предложение", icon: <Icon sf="palm" color={onKind} size={14} />, testID: "suggested-bar" }];
-    };
     const iconsOn = (key: string) => {
       const mine = entriesOn(personal, key);
       return [
