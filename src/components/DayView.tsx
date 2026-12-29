@@ -138,7 +138,7 @@ export function DayView(props: DayViewProps) {
       onDelete={customEventsCtx.deleteCustomEvent}
     />
   ) : null;
-  const hasNonWorking = !props.suggestionsOnly && hasNonWorkingHoliday(ds);
+  const hasNonWorking = hasNonWorkingHoliday(ds);
   const dayNotes = notes[ds] || [];
   const dayBirthdays = birthdays.filter(b => b.month === focusDate.getMonth() + 1 && b.day === focusDate.getDate());
   const dayEvents = recurringEvents.filter(e => e.month === focusDate.getMonth() + 1 && e.day === focusDate.getDate());
