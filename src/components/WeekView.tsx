@@ -192,26 +192,27 @@ export function WeekView(props: WeekViewProps) {
               className={cn(
                 'flex flex-col items-stretch text-left bg-card border-y border-l last:border-r border-border p-3 min-h-[480px] hover:bg-secondary/40 transition-colors',
                 isToday && 'ring-2 ring-primary ring-inset',
-                idx === 5 && 'bg-[hsl(var(--day-saturday-bg))]',
+                idx === 5 && !hasNonWorking && 'bg-[hsl(var(--day-saturday-bg))]',
                 idx === 6 && 'bg-[hsl(var(--day-sunday-bg))]',
-                hasNonWorking && !isWeekend && 'bg-[hsl(var(--day-sunday-bg))]',
+                hasNonWorking && idx !== 6 && 'bg-[hsl(var(--day-sunday-bg))]',
               )}
             >
               <div className="flex h-10 items-start justify-between mb-2">
                 <div className="flex flex-col">
                   <span className={cn(
                     'text-[11px] uppercase tracking-wide font-medium',
-                    idx === 5 && 'text-[hsl(var(--day-saturday))]',
+                    idx === 5 && !hasNonWorking && 'text-[hsl(var(--day-saturday))]',
                     idx === 6 && 'text-[hsl(var(--day-sunday))]',
-                    !isWeekend && 'text-muted-foreground',
+                    !isWeekend && !hasNonWorking && 'text-muted-foreground',
+                    hasNonWorking && idx !== 6 && 'text-[hsl(var(--holiday-nonworking))]',
                   )}>
                     {dayName}
                   </span>
                   <span className={cn(
                     'text-2xl font-semibold leading-none mt-1',
-                    idx === 5 && 'text-[hsl(var(--day-saturday))]',
+                    idx === 5 && !hasNonWorking && 'text-[hsl(var(--day-saturday))]',
                     idx === 6 && 'text-[hsl(var(--day-sunday))]',
-                    hasNonWorking && !isWeekend && "text-[hsl(var(--holiday-nonworking))]",
+                    hasNonWorking && idx !== 6 && "text-[hsl(var(--holiday-nonworking))]",
                   )}>
                     {date.getDate()}
                   </span>

@@ -140,7 +140,6 @@ function MiniMonth({ year, month, onMonthClick, onDateClick, onSuggestionClick, 
           const isSaturday = dayOfWeek === 6;
           const isSunday = dayOfWeek === 0;
           const isNonWorking = day.isCurrentMonth && hasNonWorkingHoliday(formatDateString(day.date));
-          const hasNonWorking = !suggestionsOnly && isNonWorking;
           const hasNational = !suggestionsOnly && day.holidays.some(h => h.type === 'national');
           const hasOrthodox = !suggestionsOnly && day.holidays.some(h => h.type === 'orthodox');
           const hasFolk = !suggestionsOnly && day.holidays.some(h => h.type === 'folk');
@@ -172,15 +171,15 @@ function MiniMonth({ year, month, onMonthClick, onDateClick, onSuggestionClick, 
                 "relative w-full min-h-8 flex flex-col justify-start text-center text-[9px]",
                 clickable && "cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                 !day.isCurrentMonth && "opacity-30",
-                day.isCurrentMonth && isSaturday && "text-[hsl(var(--day-saturday))]",
+                day.isCurrentMonth && isSaturday && !isNonWorking && "text-[hsl(var(--day-saturday))]",
                 day.isCurrentMonth && isSunday && "text-[hsl(var(--day-sunday))]",
-                day.isCurrentMonth && isSaturday && "calendar-day-saturday",
+                day.isCurrentMonth && isSaturday && !isNonWorking && "calendar-day-saturday",
                 day.isCurrentMonth && isSunday && "calendar-day-sunday",
-                hasNonWorking && !isSaturday && !isSunday && "calendar-day-nonworking",
+                isNonWorking && !isSunday && "calendar-day-nonworking",
                 isNonWorking && !isToday && "text-[hsl(var(--holiday-nonworking))] font-bold",
                 clickable && "rounded-sm hover:bg-secondary",
-                hasNational && day.isCurrentMonth && !isToday && "bg-[hsl(var(--holiday-national)/0.3)] rounded-sm",
-                hasOrthodox && day.isCurrentMonth && !isToday && !hasNational && "bg-[hsl(var(--holiday-orthodox)/0.3)] rounded-sm"
+                hasNational && day.isCurrentMonth && !isToday && !isNonWorking && "bg-[hsl(var(--holiday-national)/0.3)] rounded-sm",
+                hasOrthodox && day.isCurrentMonth && !isToday && !hasNational && !isNonWorking && "bg-[hsl(var(--holiday-orthodox)/0.3)] rounded-sm"
               )}
               title={suggestionsOnly ? undefined : day.holidays.map(h => h.name).join(', ')}
             >
