@@ -53,6 +53,7 @@ describe('neighbouring holiday weeks', () => {
     const result = planLeave(all, { year: 2027, remaining: 20, summer: 0 });
     expect(result.periods.map(p => [p.variant, p.start, p.finish, p.leaveDates.length, p.daysOff])).toEqual([
       ['combined', '2027-04-24', '2027-05-09', 6, 16],
+      ['bridge', '2027-04-24', '2027-05-06', 5, 13],
       ['part', '2027-04-24', '2027-05-04', 4, 11],
       ['part', '2027-04-30', '2027-05-09', 2, 10],
     ]);
@@ -65,7 +66,7 @@ describe('neighbouring holiday weeks', () => {
   });
   test('the calendar lists the joined suggestion before the weekly one on the same date', () => {
     const onDay = all.filter(h => h.type === 'vacation' && h.date === '2027-05-05').map(h => h.vacationDates.length);
-    expect(onDay).toEqual([6, 2]);
+    expect(onDay).toEqual([6, 2, 5]);
   });
 });
 

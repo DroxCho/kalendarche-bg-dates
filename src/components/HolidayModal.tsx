@@ -345,7 +345,7 @@ export function HolidayModal({
                     </span>
                     {holiday.type === 'vacation' && hasVariants && (
                       <span className="ml-1 text-xs px-2 py-0.5 rounded-full bg-[hsl(var(--holiday-vacation))]/20 text-[hsl(var(--holiday-vacation))]">
-                        {t((holiday.vacationVariant ?? 0) > 0 ? 'leavePlan.variantPart' : 'leavePlan.variantCombined')}
+                        {t(holiday.vacationBridge ? 'leavePlan.variantBridge' : (holiday.vacationVariant ?? 0) > 0 ? 'leavePlan.variantPart' : 'leavePlan.variantCombined')}
                       </span>
                     )}
                     {(() => {

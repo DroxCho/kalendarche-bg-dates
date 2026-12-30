@@ -220,6 +220,7 @@ const bg = {
     schoolBadge: 'Ученическа ваканция',
     variantCombined: 'Вариант: една дълга почивка',
     variantPart: 'Вариант: отделно',
+    variantBridge: 'Вариант: с ден мост',
     preview: 'Преглед',
     previewTitle: 'Преглед на отпуската',
     leaveDay: 'Отпуск',

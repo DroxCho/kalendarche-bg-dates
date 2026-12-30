@@ -217,7 +217,7 @@ export function DayView(props: DayViewProps) {
                 <div className="flex-1 min-w-0">
                   <h3 className={cn('font-semibold', holidayTextColor[holiday.type])}>{translateHolidayName(holiday.name, i18n.language)}</h3>
                   <span data-testid="day-holiday-badge" className={cn('inline-block text-xs capitalize px-2 py-0.5 rounded-full mt-1', holidayTextColor[holiday.type], holidayBadgeBg[holiday.type])}>{t(`holidays.${holiday.type}`)}</span>
-                  {holiday.type === 'vacation' && hasVariants && <span data-testid="day-suggestion-variant" className={cn('inline-block text-xs px-2 py-0.5 rounded-full mt-1 ml-1', holidayTextColor[holiday.type], holidayBadgeBg[holiday.type])}>{t((holiday.vacationVariant ?? 0) > 0 ? 'leavePlan.variantPart' : 'leavePlan.variantCombined')}</span>}
+                  {holiday.type === 'vacation' && hasVariants && <span data-testid="day-suggestion-variant" className={cn('inline-block text-xs px-2 py-0.5 rounded-full mt-1 ml-1', holidayTextColor[holiday.type], holidayBadgeBg[holiday.type])}>{t(holiday.vacationBridge ? 'leavePlan.variantBridge' : (holiday.vacationVariant ?? 0) > 0 ? 'leavePlan.variantPart' : 'leavePlan.variantCombined')}</span>}
                   {desc && <p data-testid="day-holiday-description" className={cn('text-sm mt-2 leading-relaxed', holidayTextColor[holiday.type])}>{desc}</p>}
                   <NamedayDetails holiday={holiday} language={i18n.language} textClassName={holidayTextColor[holiday.type]} />
                   {holiday.type === 'vacation' && <SuggestionActions holiday={holiday} />}

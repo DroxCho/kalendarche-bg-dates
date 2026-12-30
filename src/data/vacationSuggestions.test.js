@@ -47,4 +47,11 @@ describe('leave suggestions around official holidays', () => {
     expect(ideas('2026-12-30')).toEqual([[0, '2026-12-19', '2027-01-03'], [2, '2026-12-24', '2027-01-03']]);
     expect(ideas('2026-03-02')).toEqual([[0, '2026-02-28', '2026-03-08']]);
   });
+  test('offers a week together with a single working day caught between days off beside it', () => {
+    const ideas = date => getHolidaysForDate(date).filter(h => h.type === 'vacation').map(h => [h.vacationVariant, h.vacationDates.length, ...h.vacationRange]);
+    // 5 May 2027 is the only working day between 4 May (day off) and 6 May (St George's Day).
+    expect(ideas('2027-05-05')).toEqual([[0, 6, '2027-04-24', '2027-05-09'], [2, 2, '2027-04-30', '2027-05-09'], [3, 5, '2027-04-24', '2027-05-06']]);
+    expect(ideas('2027-04-26')).toEqual([[0, 6, '2027-04-24', '2027-05-09'], [1, 4, '2027-04-24', '2027-05-04'], [3, 5, '2027-04-24', '2027-05-06']]);
+    expect(ideas('2027-05-07')).toEqual([[0, 6, '2027-04-24', '2027-05-09'], [2, 2, '2027-04-30', '2027-05-09']]);
+  });
 });

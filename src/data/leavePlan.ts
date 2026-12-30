@@ -10,8 +10,8 @@ export interface LeavePlanPeriod {
   daysOff: number;
   /** Falls in a school holiday; set only when school holidays are taken into account. */
   school: boolean;
-  /** 'combined' joins the neighbouring periods listed after it ('part') into one break; their days count once. */
-  variant?: 'combined' | 'part';
+  /** 'combined' joins the neighbouring periods listed after it ('part') into one break; 'bridge' is a week plus one bridge day; their days count once. */
+  variant?: 'combined' | 'bridge' | 'part';
 }
 
 export interface LeavePlan {
@@ -106,8 +106,9 @@ export function planLeave(
   for (const whole of combined) {
     const planned = new Set(periods.flatMap(period => period.leaveDates));
     if (!whole.leaveDates.every(date => planned.has(date))) continue;
-    periods = periods.map(period => contains(whole, period) ? { ...period, variant: 'part' as const } : period);
-    periods.push({ ...whole, variant: 'combined' });
+    const bridge = Boolean(whole.holiday.vacationBridge);
+    if (!bridge) periods = periods.map(period => contains(whole, period) ? { ...period, variant: 'part' as const } : period);
+    periods.push({ ...whole, variant: bridge ? 'bridge' : 'combined' });
   }
   periods.sort((a, b) => a.start.localeCompare(b.start) || b.leaveDates.length - a.leaveDates.length);
   return { periods, used: total - kept - budget, summer: kept, left: budget };

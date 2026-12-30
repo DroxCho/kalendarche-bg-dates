@@ -220,6 +220,7 @@ const en = {
     schoolBadge: 'School holiday',
     variantCombined: 'Option: one long break',
     variantPart: 'Option: separately',
+    variantBridge: 'Option: with a bridge day',
     preview: 'Preview',
     previewTitle: 'Leave preview',
     leaveDay: 'Leave',

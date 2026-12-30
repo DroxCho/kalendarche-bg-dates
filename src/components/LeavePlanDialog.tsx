@@ -160,7 +160,7 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
                     <p className="flex flex-wrap items-center gap-2 font-medium">
                       {format(period.start)} – {format(period.finish)}
                       {period.variant && (
-                        <span className="rounded-full border border-[hsl(var(--leave-plan))] px-2 py-0.5 text-xs font-normal dark:border-emerald-400">{t(period.variant === 'combined' ? 'leavePlan.variantCombined' : 'leavePlan.variantPart')}</span>
+                        <span className="rounded-full border border-[hsl(var(--leave-plan))] px-2 py-0.5 text-xs font-normal dark:border-emerald-400">{t(period.variant === 'combined' ? 'leavePlan.variantCombined' : period.variant === 'bridge' ? 'leavePlan.variantBridge' : 'leavePlan.variantPart')}</span>
                       )}
                       {period.school && (
                         <span className="rounded-full bg-[hsl(var(--leave-plan))] px-2 py-0.5 text-xs font-normal text-white">{t('leavePlan.schoolBadge')}</span>

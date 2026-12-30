@@ -14,6 +14,7 @@ export interface Holiday {
   vacationDates?: string[]; // Working dates belonging to the same leave suggestion
   vacationRange?: [string, string]; // Whole break of the suggestion: its leave dates plus the days off around them
   vacationVariant?: number; // 0: the long (or only) suggestion; 1, 2…: the shorter alternatives inside a long one
+  vacationBridge?: string; // the single working day between days off that this variant adds to a week
   sourceUrl?: string;
 }
 

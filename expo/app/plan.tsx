@@ -202,7 +202,7 @@ export default function PlanScreen() {
                   {period.variant ? (
                     <View style={{ borderColor: green, borderWidth: 1 }} className="self-start rounded-full px-[10px] py-[3px]">
                       <Text style={{ color: text }} className="text-[13px]">
-                        {period.variant === "combined" ? "Вариант: една дълга почивка" : "Вариант: отделно"}
+                        {period.variant === "combined" ? "Вариант: една дълга почивка" : period.variant === "bridge" ? "Вариант: с ден мост" : "Вариант: отделно"}
                       </Text>
                     </View>
                   ) : null}
