@@ -1,9 +1,9 @@
 import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { Palmtree } from 'lucide-react';
 import { PlanningLoader } from './PlanningLoader';
 import { LeavePlanDialog } from './LeavePlanDialog';
-import { LeaveLegend } from './LeaveLegend';
 import { ViewModeButtons, type CalendarViewMode } from './ViewModeButtons';
 import { Button } from '@/components/ui/button';
 import { CalendarGrid } from './CalendarGrid';
@@ -270,7 +270,24 @@ export function BulgarianCalendar({ viewMode, setViewMode, planning = false, ini
         <ViewModeButtons active={viewMode} onSelect={setViewMode} {...(planning ? {} : { planningYear: currentMonth.year })} />
         <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
         {planning ? (
-          <LeaveLegend />
+          <>
+            <span className="text-sm text-muted-foreground">{t('legend.label')}</span>
+            <span
+              data-testid="leave-planning-legend"
+              title={t('holidays.vacationHint')}
+              className="flex items-center gap-1.5 rounded-full border border-[hsl(var(--holiday-vacation))] bg-[hsl(var(--holiday-vacation))] px-2.5 py-1 text-xs text-white"
+            >
+              <Palmtree className="w-3 h-3" />
+              {t('legend.suggestedLeave')}
+            </span>
+            <span
+              data-testid="saved-leave-legend"
+              className="flex items-center gap-1.5 rounded-full border border-green-500 bg-green-500 px-2.5 py-1 text-xs text-white"
+            >
+              <Palmtree className="w-3 h-3" />
+              {t('legend.savedLeave')}
+            </span>
+          </>
         ) : (
           <HolidayFilter
             activeFilters={activeFilters}

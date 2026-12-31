@@ -10,7 +10,6 @@ import { isIntermediateFastingDay } from '@/data/sidebarHolidays';
 import { getLeaveCellSegments, suggestionsCovering } from '@/data/leaveDisplayRanges';
 import { previewWeeks, type LeavePlanPeriod } from '@/data/leavePlan';
 import { HolidayFilter, type HolidayType } from './HolidayFilter';
-import { LeaveLegend } from './LeaveLegend';
 import { LeaveCellBars } from './LeaveCellBars';
 import { SuggestedLeaveButton } from './SuggestedLeaveButton';
 
@@ -79,7 +78,6 @@ export function LeavePlanPreview({ period, label }: { period: LeavePlanPeriod; l
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-6xl overflow-y-auto rounded-lg p-4 sm:p-6">
-        <LeaveLegend dialog />
         <DialogHeader>
           <DialogTitle className="text-center text-[20px]">{t('leavePlan.previewTitle')}</DialogTitle>
           <DialogDescription className="text-center">{label}</DialogDescription>
