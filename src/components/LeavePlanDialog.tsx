@@ -11,6 +11,7 @@ import { getAllHolidays } from '@/data/bulgarianHolidays';
 import { planLeave, type LeavePlan } from '@/data/leavePlan';
 import { SCHOOL_BREAKS, SCHOOL_BREAKS_KNOWN_THROUGH } from '@/data/schoolHolidays';
 import { useCurrentDate } from '@/hooks/useCurrentDate';
+import { LeaveLegend } from './LeaveLegend';
 import { LeavePlanPreview } from './LeavePlanPreview';
 import { SuggestedLeaveButton } from './SuggestedLeaveButton';
 
@@ -68,6 +69,7 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
         </Button>
       </DialogTrigger>
       <DialogContent className={`max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-xl overflow-y-auto rounded-lg p-4 sm:p-6 ${greenText}`}>
+        <LeaveLegend dialog />
         <DialogHeader>
           <DialogTitle className="flex items-center justify-center gap-2 text-center text-[20px]">
             <Palmtree className="h-5 w-5 shrink-0" aria-hidden="true" />

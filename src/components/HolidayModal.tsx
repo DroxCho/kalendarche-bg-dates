@@ -1,3 +1,4 @@
+import { LeaveLegend } from './LeaveLegend';
 import { Fragment } from 'react';
 import {
   Dialog,
@@ -256,7 +257,7 @@ export function HolidayModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="date-dialog w-[calc(100%-1.5rem)] max-w-3xl max-h-[90dvh] overflow-y-auto rounded-lg p-4 sm:p-6">
-        {!planning && <DailyWish language={lang} />}
+        {planning ? <LeaveLegend dialog /> : <DailyWish language={lang} />}
         <DialogHeader className="items-center sm:text-center">
           <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
             <div className="flex items-center justify-end gap-2">
