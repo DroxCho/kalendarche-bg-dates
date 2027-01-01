@@ -236,6 +236,10 @@ const bg = {
     summaryUsed: 'Дни около празници и ваканции:',
     summarySummer: 'Дни за лятото:',
     summaryLeft: 'Неразпределени дни:',
+    balanceTotal: 'Платен отпуск за {{year}}:',
+    balanceUsed: 'Ползвани:',
+    balanceLeft: 'Остават:',
+    balanceSaveError: 'Дните отпуск не можаха да се запазят. Опитайте отново.',
   },
 
   // Legend

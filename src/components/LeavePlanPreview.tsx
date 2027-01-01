@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarRange, Leaf, Palmtree } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,11 +9,11 @@ import { translateHolidayName } from '@/data/holidayTranslations';
 import { isIntermediateFastingDay } from '@/data/sidebarHolidays';
 import { getLeaveCellSegments, suggestionsCovering } from '@/data/leaveDisplayRanges';
 import { previewWeeks, type LeavePlanPeriod } from '@/data/leavePlan';
-import { HolidayFilter, type HolidayType } from './HolidayFilter';
+import type { HolidayType } from './HolidayFilter';
 import { LeaveCellBars } from './LeaveCellBars';
+import { LeaveSummary, type LeavePlanTotals } from './LeaveSummary';
 import { SuggestedLeaveButton } from './SuggestedLeaveButton';
 
-const ALL_TYPES: HolidayType[] = ['national', 'orthodox', 'nameday', 'folk', 'fasting', 'vacation'];
 const ENGLISH_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const CHIP: Partial<Record<HolidayType, string>> = {
   national: 'bg-[hsl(var(--holiday-national))]',
@@ -25,9 +25,8 @@ const CHIP: Partial<Record<HolidayType, string>> = {
 };
 
 /** “Преглед”: the weeks of one planned period as the weekly calendar, opened on top of the planner. */
-export function LeavePlanPreview({ period, label }: { period: LeavePlanPeriod; label: string }) {
+export function LeavePlanPreview({ period, label, plan }: { period: LeavePlanPeriod; label: string; plan?: LeavePlanTotals | null }) {
   const { t, i18n } = useTranslation();
-  const [filters, setFilters] = useState<HolidayType[]>(ALL_TYPES);
   const english = i18n.language === 'en';
   // A short variant is previewed together with the long break it belongs to, so both can be compared.
   const longer = useMemo(() => {
@@ -40,9 +39,8 @@ export function LeavePlanPreview({ period, label }: { period: LeavePlanPeriod; l
   const last = longer?.finish ?? period.finish;
   const weeks = useMemo(() => previewWeeks(first, last), [first, last]);
   const dates = useMemo(() => weeks.flat(), [weeks]);
-  const showLeave = filters.includes('vacation');
   const segments = useMemo(
-    () => getLeaveCellSegments(dates, showLeave ? [
+    () => getLeaveCellSegments(dates, [
       ...(longer ? [{
         id: `suggestion:long:${longer.start}`,
         title: longer.name,
@@ -61,8 +59,8 @@ export function LeavePlanPreview({ period, label }: { period: LeavePlanPeriod; l
         color: 'green' as const,
         suggestionVariant: period.holiday.vacationVariant ?? 0,
       },
-    ] : []),
-    [dates, showLeave, period, longer],
+    ]),
+    [dates, period, longer],
   );
   const dayMonth = useMemo(
     () => new Intl.DateTimeFormat(english ? 'en-GB' : 'bg-BG', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
@@ -83,7 +81,7 @@ export function LeavePlanPreview({ period, label }: { period: LeavePlanPeriod; l
           <DialogDescription className="text-center">{label}</DialogDescription>
         </DialogHeader>
 
-        <HolidayFilter activeFilters={filters} onFilterChange={setFilters} />
+        <LeaveSummary year={Number((period.leaveDates[0] ?? period.start).slice(0, 4))} plan={plan ?? null} />
 
         <div className="overflow-x-auto">
           <div className="min-w-[840px] space-y-3" data-testid="leave-plan-preview">
@@ -91,10 +89,10 @@ export function LeavePlanPreview({ period, label }: { period: LeavePlanPeriod; l
               <div key={week[0]} className="grid grid-cols-7 gap-0" data-testid="leave-plan-preview-week">
                 {week.map((date, idx) => {
                   const all = getHolidaysForDate(date);
-                  const visible = all.filter(h => filters.includes(h.type) && !isIntermediateFastingDay(h) && h.type !== 'vacation');
+                  const visible = all.filter(h => !isIntermediateFastingDay(h) && h.type !== 'vacation');
                   const weekend = idx >= 5;
                   const nonWorking = hasNonWorkingHoliday(date);
-                  const leave = showLeave && period.leaveDates.includes(date);
+                  const leave = period.leaveDates.includes(date);
                   return (
                     <div
                       key={date}
@@ -124,7 +122,7 @@ export function LeavePlanPreview({ period, label }: { period: LeavePlanPeriod; l
                             {dayMonth.format(new Date(`${date}T00:00:00Z`))}
                           </span>
                         </div>
-                        {filters.includes('fasting') && all.some(h => h.type === 'fasting') && (
+                        {all.some(h => h.type === 'fasting') && (
                           <Leaf className="h-3.5 w-3.5 text-[hsl(var(--holiday-fasting))]" />
                         )}
                       </div>

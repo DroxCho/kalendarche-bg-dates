@@ -1,17 +1,22 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Palmtree, Sun } from 'lucide-react';
+import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
-import { getAllHolidays } from '@/data/bulgarianHolidays';
+import { getAllHolidays, hasNonWorkingHoliday } from '@/data/bulgarianHolidays';
+import { leaveBalanceFor } from '@/data/leaveBalance';
 import { planLeave, type LeavePlan } from '@/data/leavePlan';
 import { SCHOOL_BREAKS, SCHOOL_BREAKS_KNOWN_THROUGH } from '@/data/schoolHolidays';
 import { useCurrentDate } from '@/hooks/useCurrentDate';
+import { useCustomEventsContext } from '@/hooks/useCustomEventsContext';
+import { useLeaveBalance } from '@/hooks/useLeaveBalance';
 import { LeavePlanPreview } from './LeavePlanPreview';
+import { LeaveSummary } from './LeaveSummary';
 import { SuggestedLeaveButton } from './SuggestedLeaveButton';
 
 const green = 'bg-[hsl(var(--leave-plan))] text-white hover:bg-[hsl(var(--leave-plan))]/90';
@@ -33,6 +38,16 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
   const [error, setError] = useState<string | null>(null);
   const [plan, setPlan] = useState<LeavePlan | null>(null);
   const holidays = useMemo(() => (open ? getAllHolidays() : []), [open]);
+  const { balances, saveBalance } = useLeaveBalance();
+  const events = useCustomEventsContext()?.customEvents ?? [];
+  const usedIn = (target: number) => leaveBalanceFor(events, target, 0, hasNonWorkingHoliday).used;
+  /** A saved balance fills the form: what is left of the year's paid leave and the days kept for summer. */
+  const fill = (target: number) => {
+    const saved = balances[target];
+    if (!saved) return;
+    setRemaining(String(Math.max(0, saved.total - usedIn(target))));
+    setSummer(String(saved.summer));
+  };
   const dayMonth = useMemo(
     () => new Intl.DateTimeFormat(i18n.language === 'en' ? 'en-GB' : 'bg-BG', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
     [i18n.language],
@@ -43,6 +58,7 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
     setOpen(next);
     if (next) {
       setPlanYear(year);
+      fill(year);
       setPlan(null);
       setError(null);
     }
@@ -57,6 +73,10 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
     if (kept > days) return setError(t('leavePlan.summerTooMany'));
     setError(null);
     setPlan(planLeave(holidays, { year: planYear, remaining: days, summer: kept, from: dayKey(today), ...(school ? { school: SCHOOL_BREAKS } : {}) }));
+    // The year's paid leave is what is still left plus what is already saved in the calendar.
+    void saveBalance(planYear, { total: days + usedIn(planYear), summer: kept }).then((saved) => {
+      if (!saved) toast.error(t('leavePlan.balanceSaveError'));
+    });
   };
 
   return (
@@ -80,7 +100,7 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
           <div className="grid w-full grid-cols-1 items-stretch gap-4 sm:grid-cols-2">
           <div className={section}>
             <Label htmlFor="leave-plan-year" className="text-lg font-semibold">{t('leavePlan.year')}</Label>
-            <Select value={String(planYear)} onValueChange={(value) => { setPlanYear(Number(value)); setPlan(null); }}>
+            <Select value={String(planYear)} onValueChange={(value) => { setPlanYear(Number(value)); fill(Number(value)); setPlan(null); }}>
               <SelectTrigger id="leave-plan-year" className={`w-28 bg-background ${greenText}`}><SelectValue /></SelectTrigger>
               <SelectContent>
                 {years.map((option) => <SelectItem key={option} value={String(option)}>{option}</SelectItem>)}
@@ -143,13 +163,7 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
 
         {plan && (
           <section aria-live="polite" data-testid="leave-plan-result" className="mt-2">
-            <p data-testid="leave-plan-summary" className="mb-4 rounded-lg border border-[hsl(var(--leave-plan))]/35 bg-[hsl(var(--leave-plan))]/5 p-4 text-center text-sm dark:border-emerald-400/35">
-              {t('leavePlan.summaryUsed')} <strong className="font-bold">{plan.used}</strong>
-              {' · '}
-              {t('leavePlan.summarySummer')} <strong className="font-bold">{plan.summer}</strong>
-              {' · '}
-              <strong className="font-bold">{t('leavePlan.summaryLeft')} {plan.left}</strong>
-            </p>
+            <div className="mb-4"><LeaveSummary year={planYear} plan={plan} /></div>
             <h3 className="text-center text-lg font-semibold">{t('leavePlan.result', { year: planYear })}</h3>
             {plan.periods.length === 0 ? (
               <p className="mt-2 text-center text-sm opacity-80">{t('leavePlan.noPeriods')}</p>
@@ -172,7 +186,7 @@ export function LeavePlanDialog({ year, years }: { year: number; years: number[]
                     <p className="mt-1 text-sm">{t('leavePlan.leaveOn')} {period.leaveDates.map(format).join(', ')}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <SuggestedLeaveButton holiday={period.holiday} className="mt-0" />
-                      <LeavePlanPreview period={period} label={`${format(period.start)} – ${format(period.finish)}`} />
+                      <LeavePlanPreview period={period} label={`${format(period.start)} – ${format(period.finish)}`} plan={plan} />
                     </div>
                   </li>
                 ))}

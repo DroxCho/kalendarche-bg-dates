@@ -8,6 +8,13 @@
       "when": 1797759580956,
       "tag": "0000_add_leave_type_to_custom_events",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798780266083,
+      "tag": "0001_create_leave_balances",
+      "breakpoints": true
     }
   ]
 }

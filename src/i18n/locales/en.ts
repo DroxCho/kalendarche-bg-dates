@@ -236,6 +236,10 @@ const en = {
     summaryUsed: 'Days around holidays:',
     summarySummer: 'Days for summer:',
     summaryLeft: 'Unplanned days:',
+    balanceTotal: 'Paid leave for {{year}}:',
+    balanceUsed: 'Used:',
+    balanceLeft: 'Left:',
+    balanceSaveError: 'Your leave days could not be saved. Please try again.',
   },
 
   // Legend

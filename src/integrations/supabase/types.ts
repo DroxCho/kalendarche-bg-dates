@@ -119,6 +119,37 @@ export type Database = {
         }
         Relationships: []
       }
+      leave_balances: {
+        Row: {
+          created_at: string
+          id: string
+          summer_days: number
+          total_days: number
+          updated_at: string
+          user_id: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          summer_days?: number
+          total_days: number
+          updated_at?: string
+          user_id: string
+          year: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          summer_days?: number
+          total_days?: number
+          updated_at?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: []
+      }
       notification_preferences: {
         Row: {
           created_at: string
